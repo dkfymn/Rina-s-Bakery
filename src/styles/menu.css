@@ -2,16 +2,28 @@
  * Stylesheet section Menu dan dialog detail produk Rina's Bakery (Issue #5).
  * Prefix `.rb-menu*`, `.rb-dialog*`, dan `--rb-menu-*` menjaga isolasi dari section rekan tim.
  *
- * Arah visual & gerak (UI/UX mockup + paritas kesbeke.onform.studio/#zuur + PRD/TSD):
- * - Grid besar hampir full-bleed (max-width 1480px) dengan kartu rasio 4:5 yang tegas.
- * - Marquee latar penuh kontras & solid (`#8c1d0e` di gold, `#f2b349` di espresso, `#fff1b8` di terracotta).
- * - Kursor bulat `"LIHAT"` mengikuti pointer di atas kartu desktop aktif seperti `"BEKIJK"` di Kesbeke #zuur.
- * - Kartu produk pada `<dialog>` detail memakai animasi `clip-path`, marquee naik, dan miring/terangkat yang sama.
- * - Latar `<dialog>` diberi tipografi editorial penuh `"RINA’S BAKERY"` di balik panel detail berkontras tinggi.
+ * Arah visual & gerak (paritas kesbeke.onform.studio/#zuur + revisi user + TSD):
+ * - Kartu besar rasio 4:5 bersih tanpa blok nama/harga di bawah kartu (info lengkap tampil di `<dialog>`).
+ * - Marquee 4 baris terstruktur (`RINA’S BAKERY / NAMA / TULUNGAGUNG / JAJANAN`) dengan padding aman 7%
+ *   dan auto-fit font-size agar tidak pernah menabrak pinggir kartu untuk nama panjang sekalipun.
+ * - Hover/fokus digerakkan eksplisit oleh `[data-on='true']` sehingga saat menutup dialog kartu langsung
+ *   kembali ke tampilan semula tanpa tertinggal dalam kondisi hover/miring.
  */
 
 html.rb-dialog-lock {
   overflow: hidden;
+}
+
+.rb-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .rb-menu {
@@ -145,7 +157,7 @@ html.rb-dialog-lock {
   transform: translate3d(0, 26px, 0);
 }
 
-/* Kartu besar rasio 4:5 bergaya Kesbeke #zuur tanpa 3D tilt */
+/* Kartu besar rasio 4:5 bersih seperti Kesbeke #zuur (tanpa 3D tilt, tanpa footer nama/harga) */
 .rb-menu-card {
   --card-bg: var(--rb-menu-gold);
   --card-ink: var(--rb-menu-gold-ink);
@@ -158,14 +170,12 @@ html.rb-dialog-lock {
   isolation: isolate;
   container-type: inline-size;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+  justify-content: center;
   aspect-ratio: 4 / 5;
   min-height: 360px;
   height: 100%;
-  padding: 20px 20px 24px;
+  padding: 20px;
   color: var(--card-ink);
   text-align: center;
   transition: transform 280ms ease-out;
@@ -206,7 +216,7 @@ html.rb-dialog-lock {
   opacity: 0.78;
 }
 
-/* Layer warna latar mengecil masuk via clip-path seperti Kesbeke #zuur */
+/* Layer warna latar mengecil masuk via clip-path hanya saat data-on="true" */
 .rb-menu-bg {
   position: absolute;
   inset: 0;
@@ -218,13 +228,11 @@ html.rb-dialog-lock {
   transition: clip-path 700ms var(--rb-menu-ease-expo);
 }
 
-.rb-menu-card:not(.rb-menu-card--unavailable)[data-on='true'] .rb-menu-bg,
-.rb-menu-card:not(.rb-menu-card--unavailable):hover .rb-menu-bg,
-.rb-menu-card:not(.rb-menu-card--unavailable):focus-within .rb-menu-bg {
+.rb-menu-card:not(.rb-menu-card--unavailable)[data-on='true'] .rb-menu-bg {
   clip-path: inset(3.8% round 22px);
 }
 
-/* Marquee tipografi solid dan tegas di latar (berjalan naik hanya saat hover/fokus) */
+/* Marquee tipografi terstruktur 4 baris (sub / BIG / sub / BIG) dengan ruang tepi aman 7% */
 @keyframes rb-words-up {
   from {
     transform: translate3d(0, 0, 0);
@@ -239,21 +247,24 @@ html.rb-dialog-lock {
   inset: 0 0 auto;
   display: flex;
   flex-direction: column;
-  align-items: center;
   width: 100%;
   pointer-events: none;
   user-select: none;
   opacity: 0;
   transition: opacity 420ms var(--rb-menu-ease-out);
-  animation: rb-words-up 20s linear infinite paused;
+  animation: rb-words-up 22s linear infinite paused;
   will-change: transform;
 }
 
-.rb-menu-card:not(.rb-menu-card--unavailable)[data-on='true'] .rb-menu-words,
-.rb-menu-card:not(.rb-menu-card--unavailable):hover .rb-menu-words,
-.rb-menu-card:not(.rb-menu-card--unavailable):focus-within .rb-menu-words {
+.rb-menu-card:not(.rb-menu-card--unavailable)[data-on='true'] .rb-menu-words {
   opacity: 1;
   animation-play-state: running;
+}
+
+.rb-menu-words-half {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
 }
 
 .rb-menu-words-block {
@@ -261,60 +272,30 @@ html.rb-dialog-lock {
   flex-direction: column;
   align-items: center;
   width: 100%;
-  gap: 1.8cqw;
-  padding-block: 2.5cqw;
+  padding: 3.5cqw 7%;
+  gap: 2.2cqw;
   color: var(--card-pattern);
 }
 
 .rb-menu-words-sub {
-  font-size: 6.5cqw;
+  display: block;
+  max-width: 100%;
+  font-size: 5.2cqw;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   line-height: 1.05;
-}
-
-.rb-menu-words-big {
-  font-family: Fraunces, Georgia, 'Times New Roman', serif;
-  font-size: 21cqw;
-  font-weight: 900;
-  line-height: 0.86;
-  letter-spacing: -0.025em;
   white-space: nowrap;
 }
 
-/* Baris atas kartu */
-.rb-menu-top {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  padding-inline: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  transition: opacity 200ms var(--rb-menu-ease-out);
-}
-
-.rb-menu-no {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--card-ink);
-  opacity: 0.92;
-}
-
-.rb-menu-cue {
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: var(--card-ink);
-  opacity: 0.92;
-  text-align: right;
-}
-
-.rb-menu-card:not(.rb-menu-card--unavailable)[data-on='true'] .rb-menu-top,
-.rb-menu-card:not(.rb-menu-card--unavailable):hover .rb-menu-top,
-.rb-menu-card:not(.rb-menu-card--unavailable):focus-within .rb-menu-top {
-  opacity: 0;
+.rb-menu-words-big {
+  display: block;
+  max-width: 100%;
+  font-family: Fraunces, Georgia, 'Times New Roman', serif;
+  font-size: 16cqw;
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .rb-menu-status {
@@ -332,11 +313,10 @@ html.rb-dialog-lock {
   line-height: 1.2;
 }
 
-/* Wadah foto produk besar di tengah kartu */
+/* Wadah foto produk besar tepat di tengah kartu */
 .rb-menu-stage {
   position: relative;
-  z-index: 2;
-  flex: 1 1 auto;
+  z-index: 1;
   width: 100%;
   display: flex;
   align-items: center;
@@ -345,7 +325,7 @@ html.rb-dialog-lock {
 }
 
 .rb-menu-media {
-  width: min(74%, 290px);
+  width: min(74%, 296px);
   aspect-ratio: 1 / 1;
   border-radius: 18px;
   overflow: hidden;
@@ -366,14 +346,12 @@ html.rb-dialog-lock {
   background-color: var(--rb-menu-cream-tile);
 }
 
-.rb-menu-card:not(.rb-menu-card--unavailable)[data-on='true'] .rb-menu-media,
-.rb-menu-card:not(.rb-menu-card--unavailable):hover .rb-menu-media,
-.rb-menu-card:not(.rb-menu-card--unavailable):focus-within .rb-menu-media {
+.rb-menu-card:not(.rb-menu-card--unavailable)[data-on='true'] .rb-menu-media {
   background-color: var(--rb-menu-cream-tile);
   color: var(--rb-menu-gold-ink);
   border-style: solid;
   border-color: rgba(255, 250, 240, 0.96);
-  transform: translateY(-6px) scale(1.1) rotate(-4deg);
+  transform: translateY(-4px) scale(1.09) rotate(-4deg);
   box-shadow: 0 24px 36px -14px rgba(42, 22, 10, 0.48);
 }
 
@@ -419,7 +397,7 @@ html.rb-dialog-lock {
 
 .rb-menu-placeholder-title {
   font-family: Fraunces, Georgia, 'Times New Roman', serif;
-  font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+  font-size: clamp(1.15rem, 1.6vw, 1.45rem);
   font-weight: 700;
   line-height: 1.2;
 }
@@ -430,67 +408,25 @@ html.rb-dialog-lock {
   opacity: 0.9;
 }
 
-/* Footer nama & harga solid (static agar ::after tombol mencakup seluruh kartu) */
-.rb-menu-footer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  min-width: min(82%, 230px);
-  padding: 6px 18px 10px;
-  border-radius: 14px;
-  background-color: var(--card-bg);
-}
-
-.rb-menu-name {
-  margin: 0;
-  font-family: Fraunces, Georgia, 'Times New Roman', serif;
-  font-size: clamp(1.5rem, 2.3vw, 1.85rem);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  color: var(--card-ink);
-}
-
+/* Tombol transparan penuh kartu: area klik/tap penuh & focus ring rapi mengelilingi kartu */
 .rb-menu-trigger {
   appearance: none;
-  background: none;
-  border: 0;
-  padding: 0 8px;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: 0;
   margin: 0;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font: inherit;
-  color: inherit;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
   cursor: pointer;
 }
 
-/* Area klik & focus ring mencakup penuh permukaan kartu */
-.rb-menu-trigger::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 16px;
-  z-index: 2;
-}
-
 .rb-menu-trigger:focus-visible {
-  outline: none;
-}
-
-.rb-menu-trigger:focus-visible::after {
   outline: 3px solid var(--rb-menu-ink);
-  outline-offset: 2px;
-}
-
-.rb-menu-price {
-  margin: 0;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--card-ink);
-  font-variant-numeric: tabular-nums;
+  outline-offset: 3px;
 }
 
 /* Badge kursor bulat "LIHAT" seperti "BEKIJK" di Kesbeke #zuur (desktop pointer presisi) */
@@ -752,7 +688,7 @@ html.rb-dialog-lock {
   align-items: start;
 }
 
-/* Kartu visual produk di dalam dialog dengan animasi seperti kartu katalog */
+/* Kartu visual produk di dialog dengan animasi seperti kartu katalog */
 .rb-dialog-visual {
   position: relative;
   isolation: isolate;
@@ -781,8 +717,7 @@ html.rb-dialog-lock {
   transition: clip-path 700ms var(--rb-menu-ease-expo);
 }
 
-.rb-dialog-visual[data-on='true'] .rb-dialog-visual-bg,
-.rb-dialog-visual:hover .rb-dialog-visual-bg {
+.rb-dialog-visual[data-on='true'] .rb-dialog-visual-bg {
   clip-path: inset(3.5% round 26px);
 }
 
@@ -791,17 +726,15 @@ html.rb-dialog-lock {
   inset: 0 0 auto;
   display: flex;
   flex-direction: column;
-  align-items: center;
   width: 100%;
   pointer-events: none;
   user-select: none;
   opacity: 0.92;
-  animation: rb-words-up 20s linear infinite paused;
+  animation: rb-words-up 22s linear infinite paused;
   will-change: transform;
 }
 
-.rb-dialog-visual[data-on='true'] .rb-dialog-words,
-.rb-dialog-visual:hover .rb-dialog-words {
+.rb-dialog-visual[data-on='true'] .rb-dialog-words {
   opacity: 1;
   animation-play-state: running;
 }
@@ -826,8 +759,7 @@ html.rb-dialog-lock {
     box-shadow 700ms var(--rb-menu-ease-expo);
 }
 
-.rb-dialog-visual[data-on='true'] .rb-dialog-media,
-.rb-dialog-visual:hover .rb-dialog-media {
+.rb-dialog-visual[data-on='true'] .rb-dialog-media {
   transform: translateY(-6px) scale(1.08) rotate(-4deg);
   box-shadow: 0 28px 46px -14px rgba(42, 22, 10, 0.52);
 }
@@ -875,7 +807,7 @@ html.rb-dialog-lock {
   color: var(--rb-menu-ink-soft);
 }
 
-/* Panel detail terangkat di atas latar tipografi "RINA’S BAKERY" agar kontras terjaga */
+/* Panel detail terangkat di atas latar tipografi "RINA’S BAKERY" */
 .rb-dialog-details {
   display: flex;
   flex-direction: column;
@@ -1098,7 +1030,6 @@ html.rb-dialog-lock {
   .rb-menu-card,
   .rb-menu-bg,
   .rb-menu-words,
-  .rb-menu-top,
   .rb-menu-media,
   .rb-menu-cursor,
   .rb-dialog,
@@ -1126,24 +1057,18 @@ html.rb-dialog-lock {
   .rb-menu-card:active,
   .rb-menu-stage,
   .rb-menu-card:not(.rb-menu-card--unavailable)[data-on='true'] .rb-menu-media,
-  .rb-menu-card:not(.rb-menu-card--unavailable):hover .rb-menu-media,
-  .rb-menu-card:not(.rb-menu-card--unavailable):focus-within .rb-menu-media,
   .rb-dialog-shell,
   .rb-dialog[data-state='open'] .rb-dialog-shell,
   .rb-dialog[data-state='closing'] .rb-dialog-shell,
   .rb-dialog-visual:active,
   .rb-dialog-visual[data-on='true'] .rb-dialog-media,
-  .rb-dialog-visual:hover .rb-dialog-media,
   .rb-dialog-wa:hover:not([aria-disabled='true']),
   .rb-dialog-wa:active:not([aria-disabled='true']) {
     transform: none;
   }
 
   .rb-menu-card:not(.rb-menu-card--unavailable)[data-on='true'] .rb-menu-bg,
-  .rb-menu-card:not(.rb-menu-card--unavailable):hover .rb-menu-bg,
-  .rb-menu-card:not(.rb-menu-card--unavailable):focus-within .rb-menu-bg,
-  .rb-dialog-visual[data-on='true'] .rb-dialog-visual-bg,
-  .rb-dialog-visual:hover .rb-dialog-visual-bg {
+  .rb-dialog-visual[data-on='true'] .rb-dialog-visual-bg {
     clip-path: inset(0 round 16px);
   }
 }
