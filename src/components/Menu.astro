@@ -1,0 +1,226 @@
+---
+import '../styles/menu.css';
+import { MENU_ITEMS, formatMenuPrice } from '../data/menu';
+import { store } from '../data/store';
+
+// Data dikirim ke script klien via JSON aman agar tidak ada duplikasi sumber data.
+const payloadJson = JSON.stringify({
+  items: MENU_ITEMS,
+  whatsappE164: store.whatsappE164,
+}).replace(/</g, '\\u003c');
+---
+
+<section id="menu" class="rb-menu" aria-labelledby="rb-menu-heading">
+  <div class="rb-menu-inner">
+    <header class="rb-menu-header">
+      <h2 id="rb-menu-heading" class="rb-menu-heading">Menu {store.name.replace("'", '’')}</h2>
+      <p class="rb-menu-lead">
+        Pilih jajanan favorit untuk melihat foto, harga, bahan, dan info alergen sebelum memesan.
+      </p>
+    </header>
+
+    {MENU_ITEMS.length === 0 ? (
+      <div class="rb-menu-empty" role="status">
+        <p>Daftar menu sedang disiapkan. Silakan kembali beberapa saat lagi.</p>
+      </div>
+    ) : (
+      <ul class="rb-menu-grid" role="list">
+        {MENU_ITEMS.map((item, index) => {
+          const formattedIndex = String(index + 1).padStart(2, '0');
+          const priceLabel = formatMenuPrice(item.priceIdr, item.unitLabel);
+          const caption = item.description
+            ? item.description
+            : !item.available
+              ? 'Sementara belum bisa dipesan.'
+              : 'Buka untuk cek harga, bahan, dan info alergen.';
+
+          return (
+            <li class="rb-menu-item" id={`menu-${item.id}`}>
+              <article
+                class:list={['rb-menu-card', !item.available && 'rb-menu-card--unavailable']}
+                data-menu-card
+                data-product-id={item.id}
+              >
+                <div class="rb-menu-media">
+                  {item.image ? (
+                    <img
+                      src={item.image}
+                      alt={`Foto ${item.name} dari ${store.name}`}
+                      width="640"
+                      height="480"
+                      loading="lazy"
+                      decoding="async"
+                      class="rb-menu-img"
+                    />
+                  ) : (
+                    <div
+                      class="rb-menu-placeholder"
+                      role="img"
+                      aria-label={`Foto ${item.name} menyusul`}
+                    >
+                      <svg
+                        class="rb-menu-placeholder-icon"
+                        viewBox="0 0 64 64"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <ellipse cx="32" cy="40" rx="22" ry="8" />
+                        <path d="M16 38c0-10 7.2-18 16-18s16 8 16 18" />
+                        <path d="M24 27c2.4-2.2 5.2-3.2 8-3.2s5.6 1 8 3.2" />
+                        <path d="M12 43c0 5.5 9 10 20 10s20-4.5 20-10" />
+                      </svg>
+                      <span class="rb-menu-placeholder-label">Foto menyusul</span>
+                    </div>
+                  )}
+
+                  {!item.available && (
+                    <span class="rb-menu-status">Sedang tidak tersedia</span>
+                  )}
+                </div>
+
+                <div class="rb-menu-content">
+                  <span class="rb-menu-index" aria-hidden="true">{formattedIndex}</span>
+                  <h3 class="rb-menu-name">
+                    <button
+                      type="button"
+                      class="rb-menu-trigger"
+                      data-menu-trigger
+                      data-product-id={item.id}
+                      aria-haspopup="dialog"
+                      aria-controls="rb-menu-dialog"
+                    >
+                      {item.name}
+                    </button>
+                  </h3>
+                  <p class="rb-menu-caption">{caption}</p>
+                  <div class="rb-menu-meta">
+                    <p class="rb-menu-price">{priceLabel}</p>
+                    <span class="rb-menu-open-hint" aria-hidden="true">Detail</span>
+                  </div>
+                </div>
+              </article>
+            </li>
+          );
+        })}
+      </ul>
+    )}
+  </div>
+</section>
+
+<dialog
+  id="rb-menu-dialog"
+  class="rb-dialog"
+  aria-labelledby="rb-dialog-title"
+  aria-describedby="rb-dialog-desc"
+>
+  <div class="rb-dialog-shell">
+    <div class="rb-dialog-bar">
+      <span class="rb-dialog-brand">{store.name.replace("'", '’')}</span>
+      <button type="button" class="rb-dialog-close" data-dialog-close aria-label="Tutup detail produk">
+        <svg
+          class="rb-dialog-close-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+        <span>Tutup</span>
+      </button>
+    </div>
+
+    <div class="rb-dialog-scroll">
+      <div class="rb-dialog-grid">
+        <div class="rb-dialog-media" data-dialog-media></div>
+
+        <div class="rb-dialog-details">
+          <div class="rb-dialog-heading-group">
+            <span class="rb-dialog-status" data-dialog-status hidden>Sedang tidak tersedia</span>
+            <h3 id="rb-dialog-title" class="rb-dialog-title" data-dialog-title></h3>
+            <p class="rb-dialog-price" data-dialog-price></p>
+          </div>
+
+          <p id="rb-dialog-desc" class="rb-dialog-desc" data-dialog-desc></p>
+
+          <section class="rb-dialog-panel" aria-labelledby="rb-dialog-ingredients-heading">
+            <h4 id="rb-dialog-ingredients-heading" class="rb-dialog-subtitle">Daftar Bahan</h4>
+            <div data-dialog-ingredients></div>
+          </section>
+
+          <section class="rb-dialog-panel" aria-labelledby="rb-dialog-allergens-heading">
+            <h4 id="rb-dialog-allergens-heading" class="rb-dialog-subtitle">Info Alergen</h4>
+            <div data-dialog-allergens></div>
+          </section>
+
+          <div class="rb-dialog-actions">
+            <a
+              class="rb-dialog-wa"
+              data-dialog-wa
+              role="link"
+              aria-disabled="true"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg
+                class="rb-dialog-wa-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 21l1.3-4.5A9.4 9.4 0 1 1 8 19.9Z" />
+                <path
+                  fill="currentColor"
+                  stroke="none"
+                  d="M8 7q1-.6 1.5.4l1 2q.2.6-1 1.6 1.2 2.3 3.6 3.2l1.2-1.4 2.7 1.3q.6 2.1-2.2 2.8C11 17 6 12 6.8 8.7Q7 7.6 8 7"
+                />
+              </svg>
+              <span data-dialog-wa-label>Pesan via WhatsApp</span>
+            </a>
+            <p class="rb-dialog-note" data-dialog-note></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<template id="rb-dialog-placeholder-tpl">
+  <div class="rb-dialog-placeholder" role="img" data-placeholder-frame>
+    <svg
+      class="rb-menu-placeholder-icon"
+      viewBox="0 0 64 64"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <ellipse cx="32" cy="40" rx="22" ry="8" />
+      <path d="M16 38c0-10 7.2-18 16-18s16 8 16 18" />
+      <path d="M24 27c2.4-2.2 5.2-3.2 8-3.2s5.6 1 8 3.2" />
+      <path d="M12 43c0 5.5 9 10 20 10s20-4.5 20-10" />
+    </svg>
+    <span class="rb-menu-placeholder-label">Foto menyusul</span>
+  </div>
+</template>
+
+<script type="application/json" id="rb-menu-payload" set:html={payloadJson}></script>
+
+<script>
+  import { initMenuCatalog } from '../scripts/menu-dialog';
+  initMenuCatalog();
+</script>
