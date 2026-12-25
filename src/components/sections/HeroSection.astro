@@ -1,0 +1,167 @@
+---
+import '@fontsource/fraunces/latin-900.css';
+import poster from '../../assets/images/hero-pastel-fallback.webp';
+import { store } from '../../data/store';
+
+const whatsapp = store.whatsappE164 && /^[1-9]\d{7,14}$/.test(store.whatsappE164)
+  ? `https://wa.me/${store.whatsappE164}`
+  : undefined;
+---
+
+<section aria-labelledby="bakery">
+  <div class="hero">
+    <div class="copy">
+      <p class="location">{store.codArea}, Jawa Timur</p>
+      <h1 id="bakery">{store.name.replace("'", '’')}</h1>
+      <p class="intro">Yuk, cicipi pastel renyah dan aneka jajanan untuk teman minum teh sore ini.</p>
+      <div class="actions">
+        <a href={whatsapp} role="link" aria-disabled={!whatsapp} aria-describedby={!whatsapp ? 'pending' : undefined}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 21l1.3-4.5A9.4 9.4 0 1 1 8 19.9Z"/>
+            <path fill="currentColor" stroke="none" d="M8 7q1-.6 1.5.4l1 2q.2.6-1 1.6 1.2 2.3 3.6 3.2l1.2-1.4 2.7 1.3q.6 2.1-2.2 2.8C11 17 6 12 6.8 8.7Q7 7.6 8 7"/>
+          </svg>
+          Pesan via WhatsApp
+        </a>
+        <a href="#menu">Lihat Menu
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg>
+        </a>
+      </div>
+      {!whatsapp && <small id="pending">Nomor WhatsApp belum tersedia.</small>}
+    </div>
+    <div class="visual">
+      <img src={poster.src} width={poster.width} height={poster.height} fetchpriority="high"
+        alt="Pastel terbelah dengan isian wortel, kentang, telur, daun bawang, dan seledri" />
+      <canvas aria-hidden="true"></canvas>
+      <svg class="accents" viewBox="0 0 600 500" aria-hidden="true">
+        <path d="M72 160l-29-13m47-6-18-31m41 21-4-25M478 396l11 21m9-34 28 20m-16-42 31 4"/>
+        <path fill="currentColor" stroke="none" d="M443 53q2 23 19 24-17 2-19 24-3-22-20-24 17-1 20-24M558 212q2 16 14 17-12 1-14 17-2-16-14-17 12-1 14-17"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { enhanceHero } from '../../scripts/hero';
+  const canvas = document.querySelector('.visual canvas');
+  if (canvas instanceof HTMLCanvasElement) enhanceHero(canvas);
+</script>
+
+<style>
+  section {
+    --ink: #502617;
+    --red: #a72d19;
+    background: radial-gradient(ellipse at 74% 46%, #ffe5ab, transparent 49%), #fff4dc;
+    color: var(--ink);
+    font: 1rem/1.5 system-ui, sans-serif;
+  }
+  section::after {
+    content: '';
+    display: block;
+    height: 32px;
+    background: repeating-linear-gradient(90deg, #c9432938 0 16px, transparent 16px 32px),
+      linear-gradient(#c9432938 50%, transparent 50%);
+  }
+  .hero {
+    box-sizing: border-box;
+    margin: auto;
+    max-width: 1440px;
+    min-height: calc(100svh - 32px);
+    padding: 4svh 5%;
+    display: grid;
+    align-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  p, h1 { margin: 0 auto; }
+  .location {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1em;
+    color: var(--red);
+    text-transform: uppercase;
+    font-size: clamp(.68rem, 1vw, .85rem);
+    font-weight: 750;
+    letter-spacing: .15em;
+  }
+  .location::before, .location::after {
+    content: '';
+    width: 2em;
+    border-top: 2px solid;
+  }
+  h1 {
+    color: var(--red);
+    font: 900 clamp(3.2rem, 20vw, 6rem)/.91 Fraunces, Georgia, serif;
+    letter-spacing: -.045em;
+    max-width: 5em;
+    margin-block: .2em;
+  }
+  .intro { max-width: 36ch; font-size: clamp(1rem, 1.45vw, 1.25rem); }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem; margin-top: 1.5rem; }
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5em;
+    padding: .85em 1.2em;
+    min-height: 44px;
+    box-sizing: border-box;
+    border: 2px solid var(--red);
+    color: var(--red);
+    border-radius: 3em;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: clamp(.875rem, 1.15vw, 1rem);
+  }
+  a:first-child { color: white; background: var(--red); }
+  a[aria-disabled=true] { background: #815043; border-color: transparent; cursor: not-allowed; }
+  a:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+  a[href]:is(:hover,:focus-visible,:active) { background: var(--ink); color: white; border-color: var(--ink); }
+  small { display: block; margin-top: .65rem; }
+  svg { width: 1.3em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .visual {
+    position: relative;
+    width: min(100%, 46svh);
+    aspect-ratio: 6/5;
+    margin: auto;
+  }
+  .visual::before {
+    content: '';
+    position: absolute;
+    inset: 83% 20% 5%;
+    background: radial-gradient(ellipse, #88370738, transparent 70%);
+  }
+  canvas, img, .accents { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  canvas { visibility: hidden; }
+  .visual:has(canvas[data-ready]) img { visibility: hidden; }
+  canvas[data-ready] { visibility: visible; }
+  .accents { color: #d05723; stroke-width: 6; }
+  @media (min-width: 800px), (min-width: 560px) and (orientation: landscape) {
+    .hero { grid-template-columns: 46% 54%; padding-inline: 4%; }
+    h1 { font-size: min(11.4vw, 19svh, 10rem); }
+    .visual { width: 100%; }
+  }
+  @media (max-width: 420px) {
+    .actions { gap: .45rem; }
+    a { padding-inline: .7em; font-size: .82rem; }
+  }
+  @media (max-width: 360px) {
+    h1 { font-size: 15vw; max-width: none; }
+  }
+  @media (max-height: 480px) {
+    .hero { padding-block: 1rem; }
+    .actions { margin-top: .65rem; gap: .3rem; }
+    a { font-size: .8rem; padding: .45rem; }
+    .intro { font-size: .9rem; }
+    h1 { font-size: min(10vw, 13svh); }
+  }
+  @media (min-width: 560px) and (max-height: 360px) {
+    .hero { padding-block: .4rem; }
+    h1 { font-size: 10svh; max-width: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    a[href] { transition: transform .18s, background .18s, color .18s; }
+    a[href]:hover { transform: translateY(-2px); }
+    a[href]:active { transform: scale(.97); }
+  }
+</style>
