@@ -1,14 +1,15 @@
 /**
  * Interaksi katalog menu dan dialog detail produk Rina's Bakery (Issue #5).
  *
- * Fitur sesuai PRD (AC4.1-AC4.8), TSD (bagian 4 & 6), dan referensi kesbeke.onform.studio/#zuur:
- * - Kartu 2D tanpa 3D tilt: state `data-on="true"` memicu `clip-path` mengecil, marquee naik,
+ * Fitur sesuai PRD (AC4.1-AC4.8), TSD (bagian 4 & 6), dan paritas kesbeke.onform.studio/#zuur:
+ * - Kartu 2D besar tanpa 3D tilt: state `data-on="true"` memicu `clip-path` mengecil, marquee naik,
  *   dan foto miring/terangkat saat hover maupun fokus keyboard.
+ * - Badge kursor bulat `"LIHAT"` mengikuti pointer di atas kartu desktop aktif (`pointer: fine`).
+ * - Kartu produk di dalam `<dialog>` memakai animasi hover yang sama (`clip-path` + marquee + tilt).
  * - Reveal heading & staggered card rise sekali main via IntersectionObserver (aman tanpa JS).
  * - Drift vertikal halus pada foto saat scroll (rAF passive listener, mati pada reduced-motion).
- * - Dialog `<dialog>` full-viewport dengan animasi FLIP dari kartu pembuka tanpa kedipan.
- * - Pengisian konten aman via DOM API (`textContent` / `createElement`, tanpa `innerHTML`).
- * - Penutupan lewat tombol Tutup, backdrop, Escape, atau Back HP (`history.pushState`/`popstate`).
+ * - Dialog `<dialog>` full-viewport dengan animasi FLIP, isi aman DOM API (tanpa `innerHTML`),
+ *   dan tutup via tombol Tutup, backdrop, Escape, atau Back HP (`history.pushState`/`popstate`).
  */
 
 import {
@@ -116,23 +117,34 @@ function renderAllergens(container: HTMLElement, item: MenuItem): void {
   container.replaceChildren(list);
 }
 
-function renderDialogBackdrop(container: HTMLElement, productName: string): void {
+function renderDialogMarquee(container: HTMLElement, productName: string): void {
   const upper = productName.toUpperCase();
-  const lines = [
-    `${upper} ${upper}`,
-    'RINA’S BAKERY',
-    `${upper} ${upper}`,
-    'TULUNGAGUNG',
-    `${upper} ${upper}`,
-  ];
+  const blocks: HTMLElement[] = [];
 
-  const nodes = lines.map((line) => {
-    const span = document.createElement('span');
-    span.textContent = line;
-    return span;
-  });
+  for (let i = 0; i < 2; i += 1) {
+    const block = document.createElement('span');
+    block.className = 'rb-menu-words-block';
 
-  container.replaceChildren(...nodes);
+    const rows: Array<{ cls: string; text: string }> = [
+      { cls: 'rb-menu-words-sub', text: 'RINA’S BAKERY' },
+      { cls: 'rb-menu-words-big', text: upper },
+      { cls: 'rb-menu-words-sub', text: 'TULUNGAGUNG' },
+      { cls: 'rb-menu-words-big', text: upper },
+      { cls: 'rb-menu-words-sub', text: 'JAJANAN RUMAHAN' },
+      { cls: 'rb-menu-words-big', text: upper },
+    ];
+
+    for (const row of rows) {
+      const span = document.createElement('span');
+      span.className = row.cls;
+      span.textContent = row.text;
+      block.append(span);
+    }
+
+    blocks.push(block);
+  }
+
+  container.replaceChildren(...blocks);
 }
 
 function renderDialogMedia(
@@ -188,7 +200,7 @@ function setFlipOriginFromCard(shell: HTMLElement, trigger: HTMLButtonElement): 
   const vh = window.innerHeight || 1;
   const dx = cardRect.left + cardRect.width / 2 - vw / 2;
   const dy = cardRect.top + cardRect.height / 2 - vh / 2;
-  const sx = Math.min(0.96, Math.max(0.75, cardRect.width / Math.min(vw, 1280)));
+  const sx = Math.min(0.96, Math.max(0.75, cardRect.width / Math.min(vw, 1360)));
   const sy = Math.min(0.96, Math.max(0.75, cardRect.height / vh));
 
   shell.style.setProperty('--rb-flip-x', `${Math.round(dx * 0.25)}px`);
@@ -197,10 +209,55 @@ function setFlipOriginFromCard(shell: HTMLElement, trigger: HTMLButtonElement): 
   shell.style.setProperty('--rb-flip-sy', sy.toFixed(3));
 }
 
-function bindCardHoverState(cards: NodeListOf<HTMLElement>): void {
+function bindCardHoverAndCursor(
+  section: HTMLElement,
+  cards: NodeListOf<HTMLElement>,
+  cursorBadge: HTMLElement | null,
+  reducedMotion: boolean,
+): { hideCursor: () => void } {
+  const canHoverFine = window.matchMedia('(pointer: fine)').matches;
+  const enableCursorBadge = Boolean(cursorBadge && canHoverFine && !reducedMotion);
+
+  let rafId = 0;
+  let visible = false;
+  let pointerX = -120;
+  let pointerY = -120;
+
+  const paintCursor = () => {
+    rafId = 0;
+    if (!cursorBadge) {
+      return;
+    }
+    const scale = visible ? 1 : 0.45;
+    cursorBadge.style.transform = `translate3d(${pointerX}px, ${pointerY}px, 0) translate(-50%, -50%) scale(${scale})`;
+  };
+
+  const scheduleCursor = () => {
+    if (!rafId) {
+      rafId = window.requestAnimationFrame(paintCursor);
+    }
+  };
+
+  const hideCursor = () => {
+    visible = false;
+    if (cursorBadge) {
+      cursorBadge.dataset.visible = 'false';
+      scheduleCursor();
+    }
+    delete document.documentElement.dataset.rbCursorOverride;
+  };
+
+  if (enableCursorBadge) {
+    section.dataset.cursorReady = 'true';
+  }
+
   cards.forEach((card) => {
+    const isUnavailable = card.classList.contains('rb-menu-card--unavailable');
+
     const activate = () => {
-      card.dataset.on = 'true';
+      if (!isUnavailable) {
+        card.dataset.on = 'true';
+      }
     };
     const deactivate = () => {
       card.dataset.on = 'false';
@@ -209,12 +266,45 @@ function bindCardHoverState(cards: NodeListOf<HTMLElement>): void {
     card.addEventListener('pointerenter', (event) => {
       if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
         activate();
+        if (enableCursorBadge && !isUnavailable && cursorBadge) {
+          pointerX = event.clientX;
+          pointerY = event.clientY;
+          visible = true;
+          cursorBadge.dataset.visible = 'true';
+          document.documentElement.dataset.rbCursorOverride = 'menu-card';
+          scheduleCursor();
+        }
       }
     });
-    card.addEventListener('pointerleave', deactivate);
+
+    card.addEventListener('pointermove', (event) => {
+      if (!enableCursorBadge || isUnavailable || !visible) {
+        return;
+      }
+      if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
+        pointerX = event.clientX;
+        pointerY = event.clientY;
+        scheduleCursor();
+      }
+    });
+
+    card.addEventListener('pointerleave', () => {
+      deactivate();
+      if (enableCursorBadge) {
+        hideCursor();
+      }
+    });
+
     card.addEventListener('focusin', activate);
     card.addEventListener('focusout', deactivate);
   });
+
+  if (enableCursorBadge) {
+    window.addEventListener('scroll', hideCursor, { passive: true });
+    window.addEventListener('blur', hideCursor);
+  }
+
+  return { hideCursor };
 }
 
 function bindScrollRevealAndDrift(
@@ -272,7 +362,6 @@ function bindScrollRevealAndDrift(
     }
   });
 
-  // Drift vertikal halus pada foto produk mengikuti scroll (seperti data-drift Kesbeke #zuur)
   const driftTargets = Array.from(
     section.querySelectorAll<HTMLElement>('[data-menu-drift]'),
   );
@@ -322,7 +411,8 @@ export function initMenuCatalog(): void {
   const shell = dialog.querySelector<HTMLElement>('.rb-dialog-shell');
   const closeButton = dialog.querySelector<HTMLButtonElement>('[data-dialog-close]');
   const dialogNoEl = dialog.querySelector<HTMLElement>('[data-dialog-no]');
-  const backdropContainer = dialog.querySelector<HTMLElement>('[data-dialog-backdrop]');
+  const dialogVisual = dialog.querySelector<HTMLElement>('[data-dialog-visual]');
+  const wordsContainer = dialog.querySelector<HTMLElement>('[data-dialog-words]');
   const mediaContainer = dialog.querySelector<HTMLElement>('[data-dialog-media]');
   const statusBadge = dialog.querySelector<HTMLElement>('[data-dialog-status]');
   const titleEl = dialog.querySelector<HTMLElement>('[data-dialog-title]');
@@ -333,6 +423,7 @@ export function initMenuCatalog(): void {
   const waLink = dialog.querySelector<HTMLAnchorElement>('[data-dialog-wa]');
   const waLabel = dialog.querySelector<HTMLElement>('[data-dialog-wa-label]');
   const noteEl = dialog.querySelector<HTMLElement>('[data-dialog-note]');
+  const cursorBadge = section.querySelector<HTMLElement>('[data-menu-cursor]');
   const placeholderTemplate = document.getElementById(
     'rb-dialog-placeholder-tpl',
   ) as HTMLTemplateElement | null;
@@ -340,7 +431,8 @@ export function initMenuCatalog(): void {
   if (
     !closeButton ||
     !dialogNoEl ||
-    !backdropContainer ||
+    !dialogVisual ||
+    !wordsContainer ||
     !mediaContainer ||
     !statusBadge ||
     !titleEl ||
@@ -368,10 +460,30 @@ export function initMenuCatalog(): void {
   let ignoringNextPopstate = false;
   let isClosing = false;
 
+  const cards = section.querySelectorAll<HTMLElement>('[data-menu-card]');
+  const { hideCursor } = bindCardHoverAndCursor(
+    section,
+    cards,
+    cursorBadge,
+    reducedMotionQuery.matches,
+  );
+  bindScrollRevealAndDrift(section, reducedMotionQuery.matches);
+
+  // Interaksi kartu produk di dalam dialog (clip-path mengecil + marquee naik + tilt seperti katalog)
+  dialogVisual.addEventListener('pointerenter', (event) => {
+    if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
+      dialogVisual.dataset.on = 'true';
+    }
+  });
+  dialogVisual.addEventListener('pointerleave', () => {
+    dialogVisual.dataset.on = 'false';
+  });
+
   const populateDialog = (item: MenuItem, theme: string, numberLabel: string) => {
     dialog.dataset.theme = theme;
+    dialogVisual.dataset.on = 'false';
     dialogNoEl.textContent = `No. ${numberLabel}`;
-    renderDialogBackdrop(backdropContainer, item.name);
+    renderDialogMarquee(wordsContainer, item.name);
     renderDialogMedia(mediaContainer, item, numberLabel, placeholderTemplate);
     statusBadge.hidden = item.available;
     titleEl.textContent = item.name;
@@ -406,6 +518,7 @@ export function initMenuCatalog(): void {
   const finishClose = (fromPopstate: boolean) => {
     dialog.close();
     delete dialog.dataset.state;
+    dialogVisual.dataset.on = 'false';
     document.documentElement.classList.remove('rb-dialog-lock');
     isClosing = false;
 
@@ -461,6 +574,7 @@ export function initMenuCatalog(): void {
       return;
     }
 
+    hideCursor();
     activeTrigger = trigger;
     savedScrollY = window.scrollY;
     const theme = trigger.dataset.theme ?? 'gold';
@@ -496,10 +610,6 @@ export function initMenuCatalog(): void {
 
     closeButton.focus({ preventScroll: true });
   };
-
-  const cards = section.querySelectorAll<HTMLElement>('[data-menu-card]');
-  bindCardHoverState(cards);
-  bindScrollRevealAndDrift(section, reducedMotionQuery.matches);
 
   const triggers = section.querySelectorAll<HTMLButtonElement>('[data-menu-trigger]');
   triggers.forEach((trigger) => {

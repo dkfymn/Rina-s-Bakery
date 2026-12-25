@@ -74,7 +74,7 @@ const payloadJson = JSON.stringify({
                 data-theme={theme}
                 data-number={formattedNumber}
               >
-                {/* Layer warna kartu yang mengecil halus via clip-path saat hover/fokus seperti Kesbeke #zuur */}
+                {/* Layer latar kartu dengan clip-path mengecil dan marquee kontras tinggi seperti Kesbeke #zuur */}
                 <span class="rb-menu-bg" aria-hidden="true">
                   <span class="rb-menu-words">
                     {[0, 1].map(() => (
@@ -105,8 +105,8 @@ const payloadJson = JSON.stringify({
                       <img
                         src={item.image}
                         alt={`Foto ${item.name} dari ${store.name}`}
-                        width="480"
-                        height="480"
+                        width="560"
+                        height="560"
                         loading="lazy"
                         decoding="async"
                         class="rb-menu-img"
@@ -149,6 +149,9 @@ const payloadJson = JSON.stringify({
       </ul>
     )}
   </div>
+
+  {/* Badge kursor bulat "LIHAT" mengikuti pointer di atas kartu aktif desktop (seperti "BEKIJK" di Kesbeke #zuur) */}
+  <div class="rb-menu-cursor" data-menu-cursor aria-hidden="true">LIHAT</div>
 </section>
 
 <dialog
@@ -157,6 +160,16 @@ const payloadJson = JSON.stringify({
   aria-labelledby="rb-dialog-title"
   aria-describedby="rb-dialog-desc"
 >
+  {/* Latar tipografi editorial penuh "RINA’S BAKERY" agar tampilan detail tidak polos */}
+  <div class="rb-dialog-page-bg" aria-hidden="true">
+    <span>RINA’S BAKERY · RINA’S BAKERY · RINA’S BAKERY</span>
+    <span>RINA’S BAKERY · RINA’S BAKERY · RINA’S BAKERY</span>
+    <span>RINA’S BAKERY · RINA’S BAKERY · RINA’S BAKERY</span>
+    <span>RINA’S BAKERY · RINA’S BAKERY · RINA’S BAKERY</span>
+    <span>RINA’S BAKERY · RINA’S BAKERY · RINA’S BAKERY</span>
+    <span>RINA’S BAKERY · RINA’S BAKERY · RINA’S BAKERY</span>
+  </div>
+
   <div class="rb-dialog-shell">
     <div class="rb-dialog-bar">
       <div class="rb-dialog-brand-group">
@@ -188,8 +201,15 @@ const payloadJson = JSON.stringify({
 
     <div class="rb-dialog-scroll">
       <div class="rb-dialog-grid">
-        <div class="rb-dialog-visual" data-dialog-visual>
-          <div class="rb-dialog-backdrop" data-dialog-backdrop aria-hidden="true"></div>
+        {/* Kartu visual produk di dialog memakai animasi clip-path + marquee + tilt seperti kartu katalog */}
+        <div
+          class="rb-dialog-visual"
+          data-dialog-visual
+          data-on="false"
+        >
+          <span class="rb-dialog-visual-bg" aria-hidden="true">
+            <span class="rb-dialog-words" data-dialog-words></span>
+          </span>
           <div class="rb-dialog-media" data-dialog-media></div>
         </div>
 
