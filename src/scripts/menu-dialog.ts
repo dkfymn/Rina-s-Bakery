@@ -1,9 +1,9 @@
 /**
  * Interaksi katalog menu dan dialog detail produk Rina's Bakery (Issue #5).
  *
- * Fitur:
+ * Fitur sesuai PRD (AC4.2-AC4.7) & TSD (bagian 4 & 6):
  * - Efek 3D tilt ringan pada kartu menu untuk perangkat pointer presisi (`pointer: fine`).
- * - Dialog `<dialog>` full-viewport dengan animasi buka/tutup mulus.
+ * - Dialog `<dialog>` full-viewport dengan animasi ekspansi kartu-ke-dialog (FLIP) tanpa kedipan.
  * - Pengisian konten aman via DOM API (`textContent` / `createElement`, tanpa `innerHTML`).
  * - Penutupan lewat tombol Tutup, backdrop, Escape, atau tombol Back HP (`history.pushState`/`popstate`).
  * - Pemulihan posisi scroll dan fokus keyboard kembali ke kartu pembuka.
@@ -23,7 +23,7 @@ type MenuPayload = {
 
 const MAX_TILT_DEG = 4;
 const CARD_LIFT_PX = -4;
-const CLOSE_FALLBACK_MS = 260;
+const CLOSE_FALLBACK_MS = 300;
 
 function parseMenuPayload(element: Element | null): MenuPayload | null {
   if (!element?.textContent) {
@@ -117,6 +117,25 @@ function renderAllergens(container: HTMLElement, item: MenuItem): void {
   container.replaceChildren(list);
 }
 
+function renderDialogBackdrop(container: HTMLElement, productName: string): void {
+  const upper = productName.toUpperCase();
+  const lines = [
+    `${upper} ${upper}`,
+    'RINA’S BAKERY',
+    `${upper} ${upper}`,
+    'TULUNGAGUNG',
+    `${upper} ${upper}`,
+  ];
+
+  const nodes = lines.map((line) => {
+    const span = document.createElement('span');
+    span.textContent = line;
+    return span;
+  });
+
+  container.replaceChildren(...nodes);
+}
+
 function renderDialogMedia(
   container: HTMLElement,
   item: MenuItem,
@@ -126,7 +145,7 @@ function renderDialogMedia(
     const img = document.createElement('img');
     img.src = item.image;
     img.alt = `Foto ${item.name} dari Rina's Bakery`;
-    img.width = 960;
+    img.width = 720;
     img.height = 720;
     img.className = 'rb-dialog-img';
     container.replaceChildren(img);
@@ -136,14 +155,42 @@ function renderDialogMedia(
   if (placeholderTemplate) {
     const fragment = placeholderTemplate.content.cloneNode(true) as DocumentFragment;
     const frame = fragment.querySelector<HTMLElement>('[data-placeholder-frame]');
+    const title = fragment.querySelector<HTMLElement>('[data-placeholder-title]');
     if (frame) {
       frame.setAttribute('aria-label', `Foto ${item.name} menyusul`);
+    }
+    if (title) {
+      title.textContent = `Foto ${item.name}`;
     }
     container.replaceChildren(fragment);
     return;
   }
 
   container.replaceChildren(createInfoParagraph(`Foto ${item.name} menyusul.`));
+}
+
+function setFlipOriginFromCard(shell: HTMLElement, trigger: HTMLButtonElement): void {
+  const card = trigger.closest<HTMLElement>('[data-menu-card]');
+  if (!card) {
+    shell.style.removeProperty('--rb-flip-x');
+    shell.style.removeProperty('--rb-flip-y');
+    shell.style.removeProperty('--rb-flip-sx');
+    shell.style.removeProperty('--rb-flip-sy');
+    return;
+  }
+
+  const cardRect = card.getBoundingClientRect();
+  const vw = window.innerWidth || 1;
+  const vh = window.innerHeight || 1;
+  const dx = cardRect.left + cardRect.width / 2 - vw / 2;
+  const dy = cardRect.top + cardRect.height / 2 - vh / 2;
+  const sx = Math.min(0.96, Math.max(0.75, cardRect.width / Math.min(vw, 1280)));
+  const sy = Math.min(0.96, Math.max(0.75, cardRect.height / vh));
+
+  shell.style.setProperty('--rb-flip-x', `${Math.round(dx * 0.25)}px`);
+  shell.style.setProperty('--rb-flip-y', `${Math.round(dy * 0.25)}px`);
+  shell.style.setProperty('--rb-flip-sx', sx.toFixed(3));
+  shell.style.setProperty('--rb-flip-sy', sy.toFixed(3));
 }
 
 function bindCardTilt(cards: NodeListOf<HTMLElement>): void {
@@ -212,6 +259,7 @@ export function initMenuCatalog(): void {
 
   const shell = dialog.querySelector<HTMLElement>('.rb-dialog-shell');
   const closeButton = dialog.querySelector<HTMLButtonElement>('[data-dialog-close]');
+  const backdropContainer = dialog.querySelector<HTMLElement>('[data-dialog-backdrop]');
   const mediaContainer = dialog.querySelector<HTMLElement>('[data-dialog-media]');
   const statusBadge = dialog.querySelector<HTMLElement>('[data-dialog-status]');
   const titleEl = dialog.querySelector<HTMLElement>('[data-dialog-title]');
@@ -228,6 +276,7 @@ export function initMenuCatalog(): void {
 
   if (
     !closeButton ||
+    !backdropContainer ||
     !mediaContainer ||
     !statusBadge ||
     !titleEl ||
@@ -255,7 +304,9 @@ export function initMenuCatalog(): void {
   let ignoringNextPopstate = false;
   let isClosing = false;
 
-  const populateDialog = (item: MenuItem) => {
+  const populateDialog = (item: MenuItem, theme: string) => {
+    dialog.dataset.theme = theme;
+    renderDialogBackdrop(backdropContainer, item.name);
     renderDialogMedia(mediaContainer, item, placeholderTemplate);
     statusBadge.hidden = item.available;
     titleEl.textContent = item.name;
@@ -347,7 +398,12 @@ export function initMenuCatalog(): void {
 
     activeTrigger = trigger;
     savedScrollY = window.scrollY;
-    populateDialog(item);
+    const theme = trigger.dataset.theme ?? 'gold';
+    populateDialog(item, theme);
+
+    if (shell && !reducedMotionQuery.matches) {
+      setFlipOriginFromCard(shell, trigger);
+    }
 
     dialog.showModal();
     document.documentElement.classList.add('rb-dialog-lock');
