@@ -25,8 +25,13 @@ const payloadJson = JSON.stringify({
 <section id="menu" class="rb-menu" aria-labelledby="rb-menu-heading">
   <div class="rb-menu-inner">
     <header class="rb-menu-header">
-      <h2 id="rb-menu-heading" class="rb-menu-heading">
-        Pilihan Menu {store.name.replace("'", '’')}
+      <h2 id="rb-menu-heading" class="rb-menu-heading" data-menu-head>
+        <span class="rb-menu-head-mask">
+          <span class="rb-menu-head-line">Pilihan Menu</span>
+        </span>
+        <span class="rb-menu-head-mask">
+          <span class="rb-menu-head-line">{store.name.replace("'", '’')}</span>
+        </span>
       </h2>
       <p class="rb-menu-lead">
         Pilih jajanan favoritmu. Ketuk kartu untuk melihat deskripsi, bahan, dan alergen sebelum
@@ -42,14 +47,21 @@ const payloadJson = JSON.stringify({
       <ul class="rb-menu-grid" role="list">
         {MENU_ITEMS.map((item, index) => {
           const theme = CARD_THEMES[index % CARD_THEMES.length];
+          const formattedNumber = String(index + 1).padStart(2, '0');
           const priceLabel = formatMenuPrice(item.priceIdr, item.unitLabel);
           const upperName = item.name.toUpperCase();
+          const upperCity = store.codArea.toUpperCase();
           const topCue = item.available
             ? 'Ketuk untuk lihat bahan dan pesan'
             : 'Sedang tidak tersedia';
 
           return (
-            <li class="rb-menu-item" id={`menu-${item.id}`}>
+            <li
+              class="rb-menu-item"
+              id={`menu-${item.id}`}
+              data-menu-rise
+              style={`--rb-stagger: ${(index % 3) * 65}ms;`}
+            >
               <article
                 class:list={[
                   'rb-menu-card',
@@ -57,25 +69,37 @@ const payloadJson = JSON.stringify({
                   !item.available && 'rb-menu-card--unavailable',
                 ]}
                 data-menu-card
+                data-on="false"
                 data-product-id={item.id}
                 data-theme={theme}
+                data-number={formattedNumber}
               >
-                {/* Latar tipografi editorial yang muncul halus saat hover/fokus */}
-                <div class="rb-menu-backdrop" aria-hidden="true">
-                  <span>{upperName} {upperName}</span>
-                  <span>RINA’S BAKERY</span>
-                  <span>{upperName} {upperName}</span>
-                  <span>{store.codArea.toUpperCase()}</span>
-                  <span>{upperName} {upperName}</span>
-                </div>
+                {/* Layer warna kartu yang mengecil halus via clip-path saat hover/fokus seperti Kesbeke #zuur */}
+                <span class="rb-menu-bg" aria-hidden="true">
+                  <span class="rb-menu-words">
+                    {[0, 1].map(() => (
+                      <span class="rb-menu-words-block">
+                        <span class="rb-menu-words-sub">RINA’S BAKERY</span>
+                        <span class="rb-menu-words-big">{upperName}</span>
+                        <span class="rb-menu-words-sub">{upperCity}</span>
+                        <span class="rb-menu-words-big">{upperName}</span>
+                        <span class="rb-menu-words-sub">JAJANAN RUMAHAN</span>
+                        <span class="rb-menu-words-big">{upperName}</span>
+                      </span>
+                    ))}
+                  </span>
+                </span>
 
-                <p class="rb-menu-cue" aria-hidden="true">{topCue}</p>
+                <div class="rb-menu-top">
+                  <span class="rb-menu-no" aria-hidden="true">No. {formattedNumber}</span>
+                  <span class="rb-menu-cue" aria-hidden="true">{topCue}</span>
+                </div>
 
                 {!item.available && (
                   <span class="rb-menu-status">Sedang tidak tersedia</span>
                 )}
 
-                <div class="rb-menu-stage">
+                <div class="rb-menu-stage" data-menu-drift>
                   <div class="rb-menu-media">
                     {item.image ? (
                       <img
@@ -93,7 +117,8 @@ const payloadJson = JSON.stringify({
                         role="img"
                         aria-label={`Foto ${item.name} menyusul`}
                       >
-                        <span class="rb-menu-placeholder-title">Foto {item.name}</span>
+                        <span class="rb-menu-seal" aria-hidden="true">RB · {formattedNumber}</span>
+                        <span class="rb-menu-placeholder-title">{item.name}</span>
                         <span class="rb-menu-placeholder-label">Foto menyusul</span>
                       </div>
                     )}
@@ -108,6 +133,7 @@ const payloadJson = JSON.stringify({
                       data-menu-trigger
                       data-product-id={item.id}
                       data-theme={theme}
+                      data-number={formattedNumber}
                       aria-haspopup="dialog"
                       aria-controls="rb-menu-dialog"
                     >
@@ -133,7 +159,10 @@ const payloadJson = JSON.stringify({
 >
   <div class="rb-dialog-shell">
     <div class="rb-dialog-bar">
-      <span class="rb-dialog-brand">{store.name.replace("'", '’')}</span>
+      <div class="rb-dialog-brand-group">
+        <span class="rb-dialog-brand">{store.name.replace("'", '’')}</span>
+        <span class="rb-dialog-no" data-dialog-no aria-hidden="true"></span>
+      </div>
       <button
         type="button"
         class="rb-dialog-close"
@@ -221,6 +250,7 @@ const payloadJson = JSON.stringify({
 
 <template id="rb-dialog-placeholder-tpl">
   <div class="rb-dialog-placeholder" role="img" data-placeholder-frame>
+    <span class="rb-menu-seal" data-placeholder-seal aria-hidden="true"></span>
     <span class="rb-dialog-placeholder-title" data-placeholder-title></span>
     <span class="rb-dialog-placeholder-label">Foto menyusul</span>
   </div>

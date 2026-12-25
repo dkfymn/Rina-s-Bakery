@@ -1,13 +1,14 @@
 /**
  * Interaksi katalog menu dan dialog detail produk Rina's Bakery (Issue #5).
  *
- * Fitur sesuai PRD (AC4.2-AC4.7) & TSD (bagian 4 & 6):
- * - Efek 3D tilt ringan pada kartu menu untuk perangkat pointer presisi (`pointer: fine`).
- * - Dialog `<dialog>` full-viewport dengan animasi ekspansi kartu-ke-dialog (FLIP) tanpa kedipan.
+ * Fitur sesuai PRD (AC4.1-AC4.8), TSD (bagian 4 & 6), dan referensi kesbeke.onform.studio/#zuur:
+ * - Kartu 2D tanpa 3D tilt: state `data-on="true"` memicu `clip-path` mengecil, marquee naik,
+ *   dan foto miring/terangkat saat hover maupun fokus keyboard.
+ * - Reveal heading & staggered card rise sekali main via IntersectionObserver (aman tanpa JS).
+ * - Drift vertikal halus pada foto saat scroll (rAF passive listener, mati pada reduced-motion).
+ * - Dialog `<dialog>` full-viewport dengan animasi FLIP dari kartu pembuka tanpa kedipan.
  * - Pengisian konten aman via DOM API (`textContent` / `createElement`, tanpa `innerHTML`).
- * - Penutupan lewat tombol Tutup, backdrop, Escape, atau tombol Back HP (`history.pushState`/`popstate`).
- * - Pemulihan posisi scroll dan fokus keyboard kembali ke kartu pembuka.
- * - Menghormati `prefers-reduced-motion: reduce`.
+ * - Penutupan lewat tombol Tutup, backdrop, Escape, atau Back HP (`history.pushState`/`popstate`).
  */
 
 import {
@@ -21,9 +22,7 @@ type MenuPayload = {
   whatsappE164: string | null;
 };
 
-const MAX_TILT_DEG = 4;
-const CARD_LIFT_PX = -4;
-const CLOSE_FALLBACK_MS = 300;
+const CLOSE_FALLBACK_MS = 280;
 
 function parseMenuPayload(element: Element | null): MenuPayload | null {
   if (!element?.textContent) {
@@ -139,6 +138,7 @@ function renderDialogBackdrop(container: HTMLElement, productName: string): void
 function renderDialogMedia(
   container: HTMLElement,
   item: MenuItem,
+  numberLabel: string,
   placeholderTemplate: HTMLTemplateElement | null,
 ): void {
   if (item.image) {
@@ -155,12 +155,16 @@ function renderDialogMedia(
   if (placeholderTemplate) {
     const fragment = placeholderTemplate.content.cloneNode(true) as DocumentFragment;
     const frame = fragment.querySelector<HTMLElement>('[data-placeholder-frame]');
+    const seal = fragment.querySelector<HTMLElement>('[data-placeholder-seal]');
     const title = fragment.querySelector<HTMLElement>('[data-placeholder-title]');
     if (frame) {
       frame.setAttribute('aria-label', `Foto ${item.name} menyusul`);
     }
+    if (seal) {
+      seal.textContent = `RB · ${numberLabel}`;
+    }
     if (title) {
-      title.textContent = `Foto ${item.name}`;
+      title.textContent = item.name;
     }
     container.replaceChildren(fragment);
     return;
@@ -193,56 +197,114 @@ function setFlipOriginFromCard(shell: HTMLElement, trigger: HTMLButtonElement): 
   shell.style.setProperty('--rb-flip-sy', sy.toFixed(3));
 }
 
-function bindCardTilt(cards: NodeListOf<HTMLElement>): void {
-  const canHoverFine = window.matchMedia('(pointer: fine)').matches;
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!canHoverFine || reducedMotion) {
+function bindCardHoverState(cards: NodeListOf<HTMLElement>): void {
+  cards.forEach((card) => {
+    const activate = () => {
+      card.dataset.on = 'true';
+    };
+    const deactivate = () => {
+      card.dataset.on = 'false';
+    };
+
+    card.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
+        activate();
+      }
+    });
+    card.addEventListener('pointerleave', deactivate);
+    card.addEventListener('focusin', activate);
+    card.addEventListener('focusout', deactivate);
+  });
+}
+
+function bindScrollRevealAndDrift(
+  section: HTMLElement,
+  reducedMotion: boolean,
+): void {
+  if (reducedMotion || typeof IntersectionObserver === 'undefined') {
     return;
   }
 
-  cards.forEach((card) => {
-    let rafId = 0;
+  const heading = section.querySelector<HTMLElement>('[data-menu-head]');
+  const items = section.querySelectorAll<HTMLElement>('[data-menu-rise]');
+  const vh = window.innerHeight || 900;
 
-    const resetTilt = () => {
-      if (rafId) {
-        window.cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-      card.style.removeProperty('--rb-rx');
-      card.style.removeProperty('--rb-ry');
-      card.style.removeProperty('--rb-lift');
-    };
+  section.dataset.revealInit = 'true';
 
-    card.addEventListener('pointermove', (event) => {
-      if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') {
-        return;
-      }
+  if (heading) {
+    const headRect = heading.getBoundingClientRect();
+    if (headRect.top < vh * 0.95) {
+      heading.dataset.shown = 'true';
+    }
+  }
 
-      const rect = card.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) {
-        return;
-      }
-
-      const relX = (event.clientX - rect.left) / rect.width - 0.5;
-      const relY = (event.clientY - rect.top) / rect.height - 0.5;
-      const rotateY = (relX * 2 * MAX_TILT_DEG).toFixed(2);
-      const rotateX = (-relY * 2 * MAX_TILT_DEG).toFixed(2);
-
-      if (rafId) {
-        window.cancelAnimationFrame(rafId);
-      }
-
-      rafId = window.requestAnimationFrame(() => {
-        card.style.setProperty('--rb-rx', `${rotateX}deg`);
-        card.style.setProperty('--rb-ry', `${rotateY}deg`);
-        card.style.setProperty('--rb-lift', `${CARD_LIFT_PX}px`);
-        rafId = 0;
-      });
-    });
-
-    card.addEventListener('pointerleave', resetTilt);
-    card.addEventListener('pointercancel', resetTilt);
+  items.forEach((item) => {
+    const rect = item.getBoundingClientRect();
+    if (rect.top >= vh * 0.96) {
+      item.dataset.reveal = 'pending';
+    }
   });
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) {
+          continue;
+        }
+        const target = entry.target as HTMLElement;
+        if (target === heading) {
+          target.dataset.shown = 'true';
+        } else {
+          delete target.dataset.reveal;
+        }
+        observer.unobserve(target);
+      }
+    },
+    { threshold: 0.12, rootMargin: '0px 0px -4% 0px' },
+  );
+
+  if (heading && heading.dataset.shown !== 'true') {
+    observer.observe(heading);
+  }
+  items.forEach((item) => {
+    if (item.dataset.reveal === 'pending') {
+      observer.observe(item);
+    }
+  });
+
+  // Drift vertikal halus pada foto produk mengikuti scroll (seperti data-drift Kesbeke #zuur)
+  const driftTargets = Array.from(
+    section.querySelectorAll<HTMLElement>('[data-menu-drift]'),
+  );
+  if (driftTargets.length === 0) {
+    return;
+  }
+
+  let rafId = 0;
+  const updateDrift = () => {
+    rafId = 0;
+    const viewportHeight = window.innerHeight || 1;
+    for (const el of driftTargets) {
+      const rect = el.getBoundingClientRect();
+      if (rect.bottom < -80 || rect.top > viewportHeight + 80) {
+        continue;
+      }
+      const progress = (rect.top + rect.height / 2) / viewportHeight;
+      const clamped = Math.max(0, Math.min(1, progress));
+      const driftPct = ((0.5 - clamped) * 5).toFixed(2);
+      el.style.setProperty('--rb-drift', `${driftPct}%`);
+    }
+  };
+
+  const scheduleDrift = () => {
+    if (!rafId) {
+      rafId = window.requestAnimationFrame(updateDrift);
+    }
+  };
+
+  updateDrift();
+  window.addEventListener('scroll', scheduleDrift, { passive: true });
+  window.addEventListener('resize', scheduleDrift, { passive: true });
 }
 
 export function initMenuCatalog(): void {
@@ -259,6 +321,7 @@ export function initMenuCatalog(): void {
 
   const shell = dialog.querySelector<HTMLElement>('.rb-dialog-shell');
   const closeButton = dialog.querySelector<HTMLButtonElement>('[data-dialog-close]');
+  const dialogNoEl = dialog.querySelector<HTMLElement>('[data-dialog-no]');
   const backdropContainer = dialog.querySelector<HTMLElement>('[data-dialog-backdrop]');
   const mediaContainer = dialog.querySelector<HTMLElement>('[data-dialog-media]');
   const statusBadge = dialog.querySelector<HTMLElement>('[data-dialog-status]');
@@ -276,6 +339,7 @@ export function initMenuCatalog(): void {
 
   if (
     !closeButton ||
+    !dialogNoEl ||
     !backdropContainer ||
     !mediaContainer ||
     !statusBadge ||
@@ -304,10 +368,11 @@ export function initMenuCatalog(): void {
   let ignoringNextPopstate = false;
   let isClosing = false;
 
-  const populateDialog = (item: MenuItem, theme: string) => {
+  const populateDialog = (item: MenuItem, theme: string, numberLabel: string) => {
     dialog.dataset.theme = theme;
+    dialogNoEl.textContent = `No. ${numberLabel}`;
     renderDialogBackdrop(backdropContainer, item.name);
-    renderDialogMedia(mediaContainer, item, placeholderTemplate);
+    renderDialogMedia(mediaContainer, item, numberLabel, placeholderTemplate);
     statusBadge.hidden = item.available;
     titleEl.textContent = item.name;
     priceEl.textContent = formatMenuPrice(item.priceIdr, item.unitLabel);
@@ -399,7 +464,8 @@ export function initMenuCatalog(): void {
     activeTrigger = trigger;
     savedScrollY = window.scrollY;
     const theme = trigger.dataset.theme ?? 'gold';
-    populateDialog(item, theme);
+    const numberLabel = trigger.dataset.number ?? '01';
+    populateDialog(item, theme, numberLabel);
 
     if (shell && !reducedMotionQuery.matches) {
       setFlipOriginFromCard(shell, trigger);
@@ -432,7 +498,8 @@ export function initMenuCatalog(): void {
   };
 
   const cards = section.querySelectorAll<HTMLElement>('[data-menu-card]');
-  bindCardTilt(cards);
+  bindCardHoverState(cards);
+  bindScrollRevealAndDrift(section, reducedMotionQuery.matches);
 
   const triggers = section.querySelectorAll<HTMLButtonElement>('[data-menu-trigger]');
   triggers.forEach((trigger) => {
