@@ -1,6 +1,7 @@
-import { DirectionalLight, Group, HemisphereLight, MathUtils, Vector2 } from 'three';
+import { DirectionalLight, Group, HemisphereLight, Vector3 } from 'three';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { createFlight } from './ingredient-flight';
 import { createStage } from './stage';
 import modelUrl from '../assets/models/hero.glb?url';
 
@@ -28,20 +29,24 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
   const orbit = new Group();
   scene.add(orbit);
 
-  function ingredient(name: string, x: number, y: number, size: number, tilt = 0) {
-    return { group: part(name, orbit), x, y, size, tilt, position: new Vector2(), velocity: new Vector2() };
-  }
   const ingredients = [
-    ingredient('wortel', -.55, .12, 1.42),
-    ingredient('telur', -.65, -.44, 1.68),
-    ingredient('daun-bawang', .4, .29, 1.65, .7),
-    ingredient('kentang', .62, -.03, 1.65),
-    ingredient('seledri', .49, -.5, 1.45),
+    { source: part('wortel', orbit), scale: 1.19 },
+    { source: part('telur', orbit), scale: 1.32 },
+    { source: part('daun-bawang', orbit), scale: 1.48 },
+    { source: part('kentang', orbit), scale: 1.25 },
+    { source: part('seledri', orbit), scale: 1.05 },
   ];
-
-  const pointer = new Vector2(10, 10);
-  const target = new Vector2();
-  const delta = new Vector2();
+  // Cloning only the transforms keeps the geometry, textures and materials shared.
+  const count = ingredients.length * 3;
+  const flights = Array.from({ length: count }, (_, i) => {
+    const { source, scale } = ingredients[i % ingredients.length];
+    const copy = Math.floor(i / ingredients.length);
+    const group = copy ? source.clone() : source;
+    if (copy) orbit.add(group);
+    return createFlight(group, i, count, scale * (1 - .16 * copy));
+  });
+  const pointer = new Vector3(10, 10, 0);
+  const hit = new Vector3();
   const progress = { split: 0, exit: 0 };
   let time = 0;
   let last = 0;
@@ -49,51 +54,29 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
   let slow = 0;
   let resolution = 1.5;
   const toggle = hero.querySelector('button')!;
+  const food = canvas.parentElement!;
   let timeline: gsap.core.Timeline | undefined;
   let events: AbortController | undefined;
 
   function resize() {
-    stage.resize(resolution);
-    ingredients.forEach(item => {
-      item.position.set(camera.right * item.x, item.y);
-      item.velocity.set(0, 0);
-    });
+    stage.resize(resolution, food.clientHeight);
   }
 
   function float(dt: number, size: number) {
-    const width = camera.right;
-    const split = progress.split;
-    for (const [i, item] of ingredients.entries()) {
-      const { group, position, velocity, x, y, tilt } = item;
-      const phase = time * .7 + i * 2.4;
-      const scale = item.size * Math.min(1, width * .46);
-      group.scale.setScalar(scale);
-      const radius = .225 * scale;
-      const side = Math.sign(x);
-      target.set(width * x + side * split * .18 + .06 * Math.cos(phase), y + .08 * Math.sin(phase));
-      // Damped springs pull each ingredient back to its orbit after a tap or near collision.
-      velocity.addScaledVector(target.sub(position), dt * 28);
-      function repel(point: Vector2, distance: number) {
-        delta.subVectors(position, point);
-        const gap = distance - delta.length();
-        if (gap > 0) velocity.addScaledVector(delta.normalize(), dt * gap * 70);
+    for (const flight of flights) {
+      flight.move(time, camera.aspect, progress.split, size);
+    }
+    for (const flight of flights) {
+      const { position, scale } = flight.group;
+      const radius = .18 * scale.x;
+      // Project the pointer onto each ingredient's depth plane.
+      hit.copy(pointer).multiplyScalar(1 - position.z / camera.position.z);
+      hit.z = position.z;
+      flight.repel(hit, radius + .36, dt);
+      for (const other of flights) {
+        if (flight !== other) flight.repel(other.group.position, radius + .18 * other.group.scale.x, dt);
       }
-      repel(pointer, radius + .4);
-      for (const other of ingredients) {
-        if (other !== item) repel(other.position, radius + .19 * other.group.scale.x);
-      }
-      velocity.multiplyScalar(Math.exp(-6 * dt));
-      position.addScaledVector(velocity, dt);
-      const edge = width - radius;
-      const inner = Math.min(edge, size * (.97 + split * .3) + radius);
-      if (side * position.x < inner && Math.abs(position.y) < size * .85) {
-        velocity.x = side * Math.abs(velocity.x) * .55;
-        position.x = side * inner;
-      }
-      position.x = MathUtils.clamp(position.x, -edge, edge);
-      position.y = MathUtils.clamp(position.y, radius - .9, .95 - radius);
-      group.position.set(position.x, position.y, .35);
-      group.rotation.set(tilt + .2 * Math.cos(phase), .4 * Math.sin(phase), -.48 + .35 * Math.sin(phase) + split * (i % 2 ? .7 : -.7));
+      flight.settle(dt);
     }
   }
 
@@ -111,7 +94,7 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
     const dt = Math.min(.05, elapsed / 1000);
     time += dt;
     const { split, exit } = progress;
-    const size = Math.min(1.22 - .12 * split, camera.right * (.65 - .18 * split));
+    const size = Math.min(1.22 - .12 * split, camera.aspect * (.65 - .18 * split));
     pastry.scale.setScalar(size);
     pastry.position.y = .025 * Math.sin(time * 1.2) + (1 - size / 1.22) * .27;
     pastry.rotation.set(.12 * Math.sin(time * .62), .09 * Math.cos(time * .8), -.33 + split * .23);
@@ -134,11 +117,16 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
 
   function point(event: PointerEvent) {
     const rect = canvas.getBoundingClientRect();
-    pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, 1 - (event.clientY - rect.top) / rect.height * 2);
-    pointer.x *= camera.right;
+    const frame = food.getBoundingClientRect();
+    pointer.set(
+      ((event.clientX - rect.left) / rect.width * 2 - 1) * camera.aspect,
+      1 - (event.clientY - frame.top) / frame.height * 2,
+      0,
+    );
     if (event.type === 'pointerdown') {
-      for (const item of ingredients) {
-        item.velocity.addScaledVector(delta.subVectors(item.position, pointer).normalize(), 1.1);
+      for (const { group, velocity } of flights) {
+        hit.subVectors(group.position, pointer);
+        velocity.addScaledVector(hit.normalize(), 1.1);
       }
     }
   }
@@ -170,8 +158,8 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
       window.addEventListener('resize', () => { resize(); refresh(); }, options);
       window.addEventListener('pointerdown', point, options);
       window.addEventListener('pointermove', point, options);
-      window.addEventListener('pointerup', () => pointer.set(10, 10), options);
-      window.addEventListener('pointercancel', () => pointer.set(10, 10), options);
+      window.addEventListener('pointerup', () => pointer.set(10, 10, 0), options);
+      window.addEventListener('pointercancel', () => pointer.set(10, 10, 0), options);
       resize();
       timeline = gsap.timeline({
         scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: .25 },
@@ -182,7 +170,7 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
         .to(hero.querySelector('h1'), { scale: .84, yPercent: -23, duration: .8 }, 0)
         .to(hero.querySelector('p'), { opacity: 0, duration: .26 }, .31)
         .to(progress, { exit: 1, duration: .57 }, .43)
-        .to(canvas.parentElement, { opacity: 0, duration: .32 }, .56);
+        .to(food, { opacity: 0, duration: .32 }, .56);
       draw(performance.now());
     },
     pause,

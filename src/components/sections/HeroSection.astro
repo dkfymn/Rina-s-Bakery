@@ -107,6 +107,7 @@ const words = store.name.replace("'", '’').toUpperCase().split(' ').map((word,
     width: min(100%, 180svh);
     height: 72svh;
     position: relative;
+    container-type: size;
   }
   .screen::before {
     content: '';
@@ -146,7 +147,14 @@ const words = store.name.replace("'", '’').toUpperCase().split(' ').map((word,
     height: 100%;
     object-fit: contain;
   }
-  canvas { visibility: hidden; }
+  canvas {
+    visibility: hidden;
+    width: 100vw;
+    height: 104cqh;
+    top: auto;
+    left: 50%;
+    transform: translateX(-50%);
+  }
   .hero[data-ready] img { visibility: hidden; }
   .hero[data-ready] canvas { visibility: visible; }
   .copy {
@@ -210,6 +218,7 @@ const words = store.name.replace("'", '’').toUpperCase().split(' ').map((word,
     h1 { inset: 13% 6% 46%; grid-template-columns: 1fr; grid-template-rows: 50% 50%; gap: 0; }
     h1 svg:first-child { width: 83%; justify-self: center; }
     .food { inset: 37% 0 0; }
+    canvas { height: 100cqh; }
     .food::before { inset: 77% 18% 9%; }
     button { bottom: 30%; right: 0; }
     p { max-width: 23em; font-size: clamp(1rem, 4.7vw, 1.45rem); }
