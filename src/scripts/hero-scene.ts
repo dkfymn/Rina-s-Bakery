@@ -1,123 +1,194 @@
-import { AmbientLight, DirectionalLight, Group, Mesh, OrthographicCamera, Scene, Texture, WebGLRenderer } from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import model from '../assets/models/hero.glb?url';
+import { DirectionalLight, Group, HemisphereLight, MathUtils, Vector2 } from 'three';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { createStage } from './stage';
+import modelUrl from '../assets/models/hero.glb?url';
 
-export async function createScene(canvas: HTMLCanvasElement, context: WebGL2RenderingContext, fallback: () => void) {
-  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(model);
-  const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-  const scene = new Scene();
-  const camera = new OrthographicCamera(-1.8, 1.8, 1.5, -1.5, .1, 20);
-  camera.position.z = 5;
-  const sun = new DirectionalLight(0xfff4df, 2.4);
+gsap.registerPlugin(ScrollTrigger);
+
+export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, context: WebGL2RenderingContext, fallback: () => void) {
+  const stage = await createStage(canvas, context, modelUrl);
+  const { scene, camera, model } = stage;
+  const sun = new DirectionalLight(0xfff4eb, 2.5);
   sun.position.set(-3, 5, 4);
-  scene.add(sun, new AmbientLight(0xffffff, 1.7));
+  scene.add(sun, new HemisphereLight(0xfff8ee, 0xffd0a6, 1.55));
 
-  // Wrap each quantized mesh to preserve the scale and offset baked into its node.
-  function place(name: string, x: number, y: number, angle: number, scale = 1, tilt = 0) {
+  // Keep the transforms baked into each quantized glTF node intact.
+  const pastry = new Group();
+  scene.add(pastry);
+  function part(name: string, parent: Group) {
     const group = new Group();
-    group.add(gltf.scene.getObjectByName(name)!);
-    group.position.set(x, y, 0);
-    group.rotation.z = angle;
-    group.scale.setScalar(scale);
-    scene.add(group);
-    return { group, x, y, angle, tilt };
+    group.add(model.getObjectByName(name)!);
+    parent.add(group);
+    return group;
   }
-  const left = place('pastel-left', -.19, -.12, .18, 1.12);
-  const right = place('pastel-right', .19, .13, .18, 1.12);
-  left.group.rotation.y = -.52;
-  right.group.rotation.y = .52;
+  const whole = part('pastel-whole', pastry);
+  const left = part('pastel-left', pastry);
+  const right = part('pastel-right', pastry);
+  const orbit = new Group();
+  scene.add(orbit);
+
+  function ingredient(name: string, x: number, y: number, size: number, tilt = 0) {
+    return { group: part(name, orbit), x, y, size, tilt, position: new Vector2(), velocity: new Vector2() };
+  }
   const ingredients = [
-    place('wortel', -1.35, -.45, .6),
-    place('seledri', -.62, .93, -.65, 1.4),
-    place('kentang', .18, -.97, .45),
-    place('daun-bawang', 1.33, .62, -.45, 1.35, 1),
-    place('telur', .93, -.65, -.4, 1.25),
+    ingredient('wortel', -.55, .12, 1.42),
+    ingredient('telur', -.65, -.44, 1.68),
+    ingredient('daun-bawang', .4, .29, 1.65, .7),
+    ingredient('kentang', .62, -.03, 1.65),
+    ingredient('seledri', .49, -.5, 1.45),
   ];
 
-  let x = 0, y = 0, targetX = 0, targetY = 0;
-  let frame = 0, last = 0, slow = 0;
-  let listeners: AbortController | undefined;
+  const pointer = new Vector2(10, 10);
+  const target = new Vector2();
+  const delta = new Vector2();
+  const progress = { split: 0, exit: 0 };
+  let time = 0;
+  let last = 0;
+  let frame = 0;
+  let slow = 0;
+  let resolution = 1.5;
+  const toggle = hero.querySelector('button')!;
+  let timeline: gsap.core.Timeline | undefined;
+  let events: AbortController | undefined;
 
-  function draw(time: number) {
-    frame = 0;
-    if (last && time - last > 55) slow++;
-    else slow = 0;
-    if (slow >= 8) return fallback();
-    last = time;
-    x += (targetX - x) * .13;
-    y += (targetY - y) * .13;
-    ingredients.forEach(({ group, x: baseX, y: baseY, angle, tilt }, i) => {
-      const depth = i % 2 ? -.12 : .15;
-      group.position.set(baseX + x * depth, baseY + y * depth, 0);
-      group.rotation.set(tilt + y * depth, x * depth, angle + (x + y) * depth * 2);
+  function resize() {
+    stage.resize(resolution);
+    ingredients.forEach(item => {
+      item.position.set(camera.right * item.x, item.y);
+      item.velocity.set(0, 0);
     });
+  }
+
+  function float(dt: number, size: number) {
+    const width = camera.right;
+    const split = progress.split;
+    for (const [i, item] of ingredients.entries()) {
+      const { group, position, velocity, x, y, tilt } = item;
+      const phase = time * .7 + i * 2.4;
+      const scale = item.size * Math.min(1, width * .46);
+      group.scale.setScalar(scale);
+      const radius = .225 * scale;
+      const side = Math.sign(x);
+      target.set(width * x + side * split * .18 + .06 * Math.cos(phase), y + .08 * Math.sin(phase));
+      // Damped springs pull each ingredient back to its orbit after a tap or near collision.
+      velocity.addScaledVector(target.sub(position), dt * 28);
+      function repel(point: Vector2, distance: number) {
+        delta.subVectors(position, point);
+        const gap = distance - delta.length();
+        if (gap > 0) velocity.addScaledVector(delta.normalize(), dt * gap * 70);
+      }
+      repel(pointer, radius + .4);
+      for (const other of ingredients) {
+        if (other !== item) repel(other.position, radius + .19 * other.group.scale.x);
+      }
+      velocity.multiplyScalar(Math.exp(-6 * dt));
+      position.addScaledVector(velocity, dt);
+      const edge = width - radius;
+      const inner = Math.min(edge, size * (.97 + split * .3) + radius);
+      if (side * position.x < inner && Math.abs(position.y) < size * .85) {
+        velocity.x = side * Math.abs(velocity.x) * .55;
+        position.x = side * inner;
+      }
+      position.x = MathUtils.clamp(position.x, -edge, edge);
+      position.y = MathUtils.clamp(position.y, radius - .9, .95 - radius);
+      group.position.set(position.x, position.y, .35);
+      group.rotation.set(tilt + .2 * Math.cos(phase), .4 * Math.sin(phase), -.48 + .35 * Math.sin(phase) + split * (i % 2 ? .7 : -.7));
+    }
+  }
+
+  function draw(now: number) {
+    const paused = toggle.getAttribute('aria-pressed') === 'true';
+    const elapsed = paused ? 0 : last ? now - last : 16;
+    last = now;
+    slow = elapsed > 65 ? slow + elapsed : 0;
+    if (slow > 1800) {
+      if (resolution < 1) return fallback();
+      resolution = .75;
+      slow = 0;
+      resize();
+    }
+    const dt = Math.min(.05, elapsed / 1000);
+    time += dt;
+    const { split, exit } = progress;
+    const size = Math.min(1.22 - .12 * split, camera.right * (.65 - .18 * split));
+    pastry.scale.setScalar(size);
+    pastry.position.y = .025 * Math.sin(time * 1.2) + (1 - size / 1.22) * .27;
+    pastry.rotation.set(.12 * Math.sin(time * .62), .09 * Math.cos(time * .8), -.33 + split * .23);
+    whole.visible = split < .001;
+    left.visible = right.visible = !whole.visible;
+    left.position.x = -.48 * split;
+    right.position.x = .48 * split;
+    left.rotation.y = -.72 * split;
+    right.rotation.y = .72 * split;
+    float(dt, size);
+    scene.position.y = exit * .5;
+    scene.scale.setScalar(1 - exit * .35);
     try {
-      renderer.render(scene, camera);
+      stage.render();
     } catch {
       return fallback();
     }
-    if (canvas.dataset.ready === undefined) canvas.dataset.ready = '';
-    if (Math.abs(targetX - x) + Math.abs(targetY - y) > .005) requestDraw();
-    else last = 0;
+    if (!paused) frame = requestAnimationFrame(draw);
   }
 
-  function requestDraw() {
-    if (!frame) frame = requestAnimationFrame(draw);
-  }
-
-  function resize() {
-    renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
-    requestDraw();
-  }
-
-  function scroll() {
-    targetY = Math.min(1, window.scrollY / canvas.clientHeight);
-    targetX = 0;
-    requestDraw();
-  }
-
-  function pointer(event: PointerEvent) {
-    targetX = 2 * event.clientX / innerWidth - 1;
-    targetY = 1 - 2 * event.clientY / innerHeight;
-    requestDraw();
+  function point(event: PointerEvent) {
+    const rect = canvas.getBoundingClientRect();
+    pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, 1 - (event.clientY - rect.top) / rect.height * 2);
+    pointer.x *= camera.right;
+    if (event.type === 'pointerdown') {
+      for (const item of ingredients) {
+        item.velocity.addScaledVector(delta.subVectors(item.position, pointer).normalize(), 1.1);
+      }
+    }
   }
 
   function pause() {
-    listeners?.abort();
-    listeners = undefined;
+    events?.abort();
+    events = undefined;
     cancelAnimationFrame(frame);
-    frame = last = slow = 0;
+    last = slow = 0;
+    timeline?.revert();
+    timeline = undefined;
   }
 
   return {
     play() {
-      if (listeners) return;
-      listeners = new AbortController();
-      const options = { signal: listeners.signal, passive: true };
-      window.addEventListener('resize', resize, options);
-      window.addEventListener('scroll', scroll, options);
-      window.addEventListener('pointerdown', pointer, options);
-      window.addEventListener('pointermove', pointer, options);
-      window.addEventListener('pointercancel', scroll, options);
+      if (events) return;
+      events = new AbortController();
+      const options = { signal: events.signal, passive: true };
+      function refresh() {
+        if (toggle.getAttribute('aria-pressed') === 'true') draw(performance.now());
+      }
+      toggle.addEventListener('click', () => {
+        const paused = toggle.getAttribute('aria-pressed') !== 'true';
+        toggle.setAttribute('aria-pressed', String(paused));
+        cancelAnimationFrame(frame);
+        last = 0;
+        if (!paused) draw(performance.now());
+      }, options);
+      window.addEventListener('resize', () => { resize(); refresh(); }, options);
+      window.addEventListener('pointerdown', point, options);
+      window.addEventListener('pointermove', point, options);
+      window.addEventListener('pointerup', () => pointer.set(10, 10), options);
+      window.addEventListener('pointercancel', () => pointer.set(10, 10), options);
       resize();
-      scroll();
+      timeline = gsap.timeline({
+        scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: .25 },
+        onUpdate: refresh,
+        defaults: { ease: 'none' },
+      });
+      timeline.to(progress, { split: 1, duration: .24, ease: 'power1.inOut' }, 0)
+        .to(hero.querySelector('h1'), { scale: .84, yPercent: -23, duration: .8 }, 0)
+        .to(hero.querySelector('p'), { opacity: 0, duration: .26 }, .31)
+        .to(progress, { exit: 1, duration: .57 }, .43)
+        .to(canvas.parentElement, { opacity: 0, duration: .32 }, .56);
+      draw(performance.now());
     },
     pause,
     dispose() {
       pause();
-      scene.traverse(node => {
-        if (!(node instanceof Mesh)) return;
-        node.geometry.dispose();
-        for (const material of [node.material].flat()) {
-          for (const value of Object.values(material)) {
-            if (value instanceof Texture) value.dispose();
-          }
-          material.dispose();
-        }
-      });
-      renderer.dispose();
+      stage.dispose();
     },
   };
 }

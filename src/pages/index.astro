@@ -6,5 +6,23 @@ import Layout from '../layouts/Layout.astro';
 <Layout>
   <main id="top">
     <HeroSection />
+    <!-- Target sementara untuk tautan hero sampai katalog #5 terpasang. -->
+    <section id="menu" aria-labelledby="menu-title">
+      <h2 id="menu-title">Menu</h2>
+      <p>Pastel, Risol, Sosis Solo, Donat, Putu Ayu, Kue Lapis, Kue Lumpur, Lemper, dan Apem.</p>
+      <small>Harga menyusul.</small>
+    </section>
   </main>
 </Layout>
+
+<style>
+  #menu {
+    background: #461c0f;
+    color: #fff7e6;
+    padding: 12svh 5vw;
+    text-align: center;
+    font: 1.125rem/1.5 'DM Sans Variable', sans-serif;
+  }
+  h2 { margin: 0; font: 400 3rem/1 'Lilita One', sans-serif; }
+  p { margin: 1rem auto; max-width: 38ch; }
+</style>
