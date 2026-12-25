@@ -31,7 +31,7 @@ export function enhanceHero(hero: HTMLElement) {
     }
     if (scene) {
       // Never extend the page under someone who already followed the menu link.
-      if (!hero.hasAttribute('data-ready') && window.scrollY > 20) return;
+      if (!hero.hasAttribute('data-ready') && window.scrollY > 20 && location.hash === '#menu') return;
       hero.dataset.ready = '';
       scene.play();
       return;

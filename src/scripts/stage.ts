@@ -1,4 +1,4 @@
-import { MathUtils, Mesh, PerspectiveCamera, Scene, Texture, WebGLRenderer } from 'three';
+import { InstancedMesh, MathUtils, Mesh, PerspectiveCamera, Scene, Texture, WebGLRenderer } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
@@ -26,6 +26,7 @@ export async function createStage(canvas: HTMLCanvasElement, context: WebGL2Rend
   function dispose() {
     scene.traverse(node => {
       if (!(node instanceof Mesh)) return;
+      if (node instanceof InstancedMesh) node.dispose();
       node.geometry.dispose();
       for (const material of [node.material].flat()) {
         for (const value of Object.values(material)) {

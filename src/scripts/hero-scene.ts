@@ -2,6 +2,8 @@ import { DirectionalLight, Group, HemisphereLight, Vector3 } from 'three';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createFlight } from './ingredient-flight';
+import { createCrumbs } from './pastry-crumbs';
+import { createSplit } from './pastry-split';
 import { createStage } from './stage';
 import modelUrl from '../assets/models/hero.glb?url';
 
@@ -26,6 +28,8 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
   const whole = part('pastel-whole', pastry);
   const left = part('pastel-left', pastry);
   const right = part('pastel-right', pastry);
+  const opening = createSplit();
+  const crumbs = createCrumbs(pastry);
   const orbit = new Group();
   scene.add(orbit);
 
@@ -47,7 +51,7 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
   });
   const pointer = new Vector3(10, 10, 0);
   const hit = new Vector3();
-  const progress = { split: 0, exit: 0 };
+  const progress = { exit: 0 };
   let time = 0;
   let last = 0;
   let frame = 0;
@@ -62,9 +66,9 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
     stage.resize(resolution, food.clientHeight);
   }
 
-  function float(dt: number, size: number) {
+  function float(dt: number, size: number, split: number) {
     for (const flight of flights) {
-      flight.move(time, camera.aspect, progress.split, size);
+      flight.move(time, camera.aspect, split, size, camera.position.z);
     }
     for (const flight of flights) {
       const { position, scale } = flight.group;
@@ -93,7 +97,8 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
     }
     const dt = Math.min(.05, elapsed / 1000);
     time += dt;
-    const { split, exit } = progress;
+    const { exit } = progress;
+    const { split, burstAge } = opening.update(window.scrollY, window.innerHeight, elapsed / 1000, paused);
     const size = Math.min(1.22 - .12 * split, camera.aspect * (.65 - .18 * split));
     pastry.scale.setScalar(size);
     pastry.position.y = .025 * Math.sin(time * 1.2) + (1 - size / 1.22) * .27;
@@ -104,7 +109,8 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
     right.position.x = .48 * split;
     left.rotation.y = -.72 * split;
     right.rotation.y = .72 * split;
-    float(dt, size);
+    crumbs(burstAge);
+    float(dt, size, split);
     scene.position.y = exit * .5;
     scene.scale.setScalar(1 - exit * .35);
     try {
@@ -116,6 +122,7 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
   }
 
   function point(event: PointerEvent) {
+    if (toggle.getAttribute('aria-pressed') === 'true') return;
     const rect = canvas.getBoundingClientRect();
     const frame = food.getBoundingClientRect();
     pointer.set(
@@ -123,10 +130,16 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
       1 - (event.clientY - frame.top) / frame.height * 2,
       0,
     );
-    if (event.type === 'pointerdown') {
-      for (const { group, velocity } of flights) {
+    for (const { group, velocity, push } of flights) {
+      if (event.type === 'pointerdown') {
         hit.subVectors(group.position, pointer);
         velocity.addScaledVector(hit.normalize(), 1.1);
+      } else if (event.pointerType === 'mouse') {
+        const depth = 1 - group.position.z / camera.position.z;
+        const distance = Math.hypot(group.position.x / depth - pointer.x, group.position.y / depth - pointer.y);
+        const influence = Math.max(0, 1 - distance / (.25 + .21 * group.scale.x));
+        const factor = 2 * influence * depth / frame.height;
+        push(event.movementX * factor, -event.movementY * factor);
       }
     }
   }
@@ -166,8 +179,7 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
         onUpdate: refresh,
         defaults: { ease: 'none' },
       });
-      timeline.to(progress, { split: 1, duration: .24, ease: 'power1.inOut' }, 0)
-        .to(hero.querySelector('h1'), { scale: .84, yPercent: -23, duration: .8 }, 0)
+      timeline.to(hero.querySelector('h1'), { scale: .84, yPercent: -23, duration: .8 }, 0)
         .to(hero.querySelector('p'), { opacity: 0, duration: .26 }, .31)
         .to(progress, { exit: 1, duration: .57 }, .43)
         .to(food, { opacity: 0, duration: .32 }, .56);
