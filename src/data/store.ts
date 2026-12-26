@@ -1,0 +1,48 @@
+export type Weekday = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
+
+export type DayHours = { open: string; close: string } | null;
+
+export type StoreInfo = {
+  name: "Rina's Bakery";
+  ownerName: string | null;
+  profileText: string | null; // maksimum sekitar 80 kata
+  ownerPhoto: string | null;
+  whatsappE164: string | null; // digit internasional, tanpa tanda + untuk wa.me
+  phoneE164: string | null;
+  address: string | null;
+  socialLinks: { label: string; url: string }[]; // hanya akun yang diberikan
+  codArea: 'Tulungagung';
+  openingHours: Record<Weekday, DayHours>;
+  closedDays: Weekday[]; // hari yang sudah dikonfirmasi tutup; null tanpa entri ini berarti belum diketahui
+  map: { lat: number | null; lng: number | null; mapId: string | null; placeUrl: string | null };
+};
+
+// Nilai yang belum diberikan pemilik tetap null/kosong. Jangan mengarang data.
+export const store: StoreInfo = {
+  name: "Rina's Bakery",
+  ownerName: null,
+  profileText: null,
+  ownerPhoto: null,
+  whatsappE164: null,
+  phoneE164: null,
+  address: null,
+  socialLinks: [],
+  codArea: 'Tulungagung',
+  openingHours: {
+    mon: null,
+    tue: null,
+    wed: null,
+    thu: null,
+    fri: null,
+    sat: null,
+    sun: null,
+  },
+  closedDays: [],
+  map: {
+    lat: -8.0612821,
+    lng: 111.8738753,
+    mapId: null,
+    placeUrl:
+      'https://www.google.com/maps/place/Bu+RINA+%22Aneka+jajanan+dan+kue+basah%22/@-8.0614769,111.8738062,20z/data=!4m6!3m5!1s0x2e78e3fbd818f2cf:0xf7254e85a10c1ef6!8m2!3d-8.0612821!4d111.8738753!16s%2Fg%2F11s376pxj1',
+  },
+};
