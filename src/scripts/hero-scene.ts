@@ -29,6 +29,7 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
     parent.add(group);
     return group;
   }
+  const whole = part('pastel-whole', pastry);
   const left = part('pastel-left', pastry);
   const right = part('pastel-right', pastry);
   const opening = createSplit();
@@ -135,8 +136,11 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
     pastry.scale.setScalar(size * (1 - exit * .35));
     pastry.position.y = exit * .5 + .025 * Math.sin(time * 1.2);
     pastry.rotation.set(.12 * Math.sin(time * .62), .09 * Math.cos(time * .8), -.28 + split * .09);
-    // A small overlap seals the cut without swapping meshes on the first frame.
-    const separation = -.005 + .485 * split;
+    // Swap to the split halves only once opening starts; the baked overlap in
+    // the halves shows cut-edge slivers while the pastry is still whole.
+    whole.visible = split < .001;
+    left.visible = right.visible = !whole.visible;
+    const separation = .485 * split;
     left.position.x = -separation;
     right.position.x = separation;
     left.rotation.y = -.72 * split;
