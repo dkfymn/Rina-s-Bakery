@@ -37,17 +37,7 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
   const orbit = new Group();
   scene.add(orbit);
 
-  const sources = ingredients.map(({ name }) => part(name, orbit));
-  // Cloning only the transforms keeps the geometry, textures and materials shared.
-  const count = ingredients.length * ingredients[0].placements.length;
-  const flights = Array.from({ length: count }, (_, i) => {
-    const source = sources[i % ingredients.length];
-    const copy = Math.floor(i / ingredients.length);
-    const group = copy ? source.clone() : source;
-    if (copy) orbit.add(group);
-    return createFlight(group, i, count);
-  });
-  let active = flights;
+  const flights = ingredients.map(({ name }, index) => createFlight(part(name, orbit), index));
   const parallax = createParallax();
   const pointer = new Vector2(10, 10);
   const movement = new Vector2();
@@ -79,10 +69,6 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
     frameCenter = center - screen.top;
     screenHeight = screen.height;
     const compact = screen.width <= motion.mobile.width;
-    active = flights.filter(({ group }, i) => {
-      group.visible = !compact || (i + 1) % motion.mobile.hideEvery !== 0;
-      return group.visible;
-    });
     const top = screen.top + header.getBoundingClientRect().height;
     const bottom = wave.getBoundingClientRect().top;
     stage.resize(resolution, frame.height, frame.top - screen.top);
@@ -112,15 +98,15 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
     }
     const shift = parallax.update(dt, Math.max(0, -section.top), view.compact);
     movement.divideScalar(view.unit);
-    for (const flight of active) {
+    for (const flight of flights) {
       if (mouse && movement.lengthSq()) flight.sweep(pointer, movement);
       if (event) flight.repel(pointer, dt, !!tap);
-      for (const other of active) {
+      for (const other of flights) {
         if (flight !== other) flight.avoid(other.position, flight.radius + other.radius);
       }
       flight.settle(dt);
     }
-    for (const flight of active) flight.move(time, view, split, shift);
+    for (const flight of flights) flight.move(time + motion.orbit.startTime, view, split, shift);
     movement.set(0, 0);
     tap = undefined;
   }
@@ -159,7 +145,7 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
     right.rotation.y = .72 * split;
     crumbs(burstAge);
     try {
-      stage.render(resolution >= 1 && active.some(({ group }) => group.layers.isEnabled(1)));
+      stage.render(resolution >= 1 && flights.some(({ group }) => group.layers.isEnabled(1)));
     } catch {
       return fallback();
     }

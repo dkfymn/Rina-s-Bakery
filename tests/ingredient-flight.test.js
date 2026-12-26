@@ -11,9 +11,9 @@ for (const width of [1, 3]) {
   const view = frame(width);
   test(`flight keeps a fixed projected size and stays in the hero (width ${width})`, () => {
     let lowest = Infinity;
-    for (let index = 0; index < 15; index++) {
+    for (let index = 0; index < ingredients.length; index++) {
       const group = new Group();
-      const flight = createFlight(group, index, 15);
+      const flight = createFlight(group, index);
       flight.move(0, view, 0);
       const startAngle = group.rotation.y;
       const size = group.scale.x / (1 - group.position.z / view.distance);
@@ -25,7 +25,7 @@ for (const width of [1, 3]) {
         const split = Math.min(1, Math.max(0, (step - 1800) / 15));
         flight.move(step / 30, view, split);
         const { x, y, z } = group.position;
-        const radius = ingredients[index % ingredients.length].modelRadius * group.scale.x;
+        const radius = group.scale.x;
         const near = 1 - (z + radius) / view.distance;
         sizeError = Math.max(sizeError, Math.abs(group.scale.x / (1 - z / view.distance) - size));
         const low = Math.abs(flight.position.x) - flight.radius < view.copyWidth ? view.copyTop : view.bottom;
@@ -46,15 +46,15 @@ for (const width of [1, 3]) {
   });
 
   test(`all ingredients stay behind both open halves, even when pushed (width ${width})`, () => {
-    for (let index = 0; index < 15; index++) {
+    for (let index = 0; index < ingredients.length; index++) {
       const group = new Group();
-      const flight = createFlight(group, index, 15);
+      const flight = createFlight(group, index);
       let nearest = -Infinity;
       for (let step = 0; step < 1800; step++) {
         if (step % 120 === 0) flight.sweep(flight.position, new Vector2(.4, .1));
         flight.settle(1 / 30);
         flight.move(step / 30, view, 1);
-        nearest = Math.max(nearest, group.position.z + ingredients[index % ingredients.length].modelRadius * group.scale.x);
+        nearest = Math.max(nearest, group.position.z + group.scale.x);
       }
       expect(nearest).toBeLessThan(-.9);
     }
@@ -62,7 +62,7 @@ for (const width of [1, 3]) {
 }
 
 test('a light mouse sweep responds in one frame and a larger sweep springs back', () => {
-  const flight = createFlight(new Group(), 0, 15);
+  const flight = createFlight(new Group(), 0);
   const view = frame(2);
   const advance = () => {
     flight.settle(1 / 60);
@@ -88,7 +88,7 @@ test('a light mouse sweep responds in one frame and a larger sweep springs back'
 test('a sweep fans pieces out on either side and moves lighter ingredients further', () => {
   const view = frame(3);
   function response(index, y) {
-    const flight = createFlight(new Group(), index, 15);
+    const flight = createFlight(new Group(), index);
     flight.move(0, view, 0);
     const start = flight.position.clone();
     flight.sweep(start.clone().add(new Vector2(.1, y)), new Vector2(.2, 0));
@@ -103,13 +103,13 @@ test('a sweep fans pieces out on either side and moves lighter ingredients furth
   expect(above.y).toBeGreaterThan(0);
   expect(below.y).toBeLessThan(0);
   const index = name => ingredients.findIndex(item => item.name === name);
-  expect(response(index('seledri'), 0).x).toBeGreaterThan(response(index('kentang'), 0).x);
+  expect(response(index('seledri-utuh'), 0).x).toBeGreaterThan(response(index('kentang-utuh'), 0).x);
 });
 
 test('a centred sweep curves back consistently across refresh rates', () => {
   const view = frame(3);
   function sample(fps) {
-    const flight = createFlight(new Group(), 0, 15);
+    const flight = createFlight(new Group(), 0);
     flight.move(0, view, 0);
     const start = flight.position.clone();
     flight.sweep(start, new Vector2(.05, 0));
@@ -128,24 +128,31 @@ test('a centred sweep curves back consistently across refresh rates', () => {
   expect(sample(120).distanceTo(offset)).toBeLessThan(1e-8);
 });
 
-test('every copy respects the ingredient size order', () => {
-  const order = ['seledri', 'daun-bawang', 'wortel', 'kentang', 'telur'];
-  const sizes = new Map(order.map(name => [name, []]));
-  for (let i = 0; i < 15; i++) {
-    const flight = createFlight(new Group(), i, 15);
-    flight.move(0, frame(3), 0);
-    sizes.get(ingredients[i % ingredients.length].name).push(flight.radius);
-  }
-  for (let i = 1; i < order.length; i++) {
-    expect(Math.min(...sizes.get(order[i - 1]))).toBeGreaterThan(Math.max(...sizes.get(order[i])));
+test('hero contains exactly one whole and one cut model per ingredient', async () => {
+  const bytes = await Bun.file(new URL('../src/assets/models/hero.glb', import.meta.url)).arrayBuffer();
+  const length = new DataView(bytes).getUint32(12, true);
+  const gltf = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 20, length)));
+  const nodes = gltf.nodes.filter(node => node.mesh != null && !node.name.startsWith('pastel-'));
+  const names = ingredients.map(item => item.name);
+  expect(names.length).toBe(10);
+  expect(nodes.map(node => node.name).sort()).toEqual(names.sort());
+
+  let previous = Infinity;
+  for (const name of ['seledri', 'daun-bawang', 'wortel', 'kentang', 'telur']) {
+    const whole = ingredients.find(item => item.name === name + '-utuh');
+    const cut = ingredients.find(item => item.name === name + '-potongan');
+    expect(whole.radius).toBeLessThan(previous);
+    expect(cut.radius).toBeLessThan(whole.radius);
+    expect(cut.inertia).toBeLessThan(whole.inertia);
+    previous = whole.radius;
   }
 });
 
 test('a gentle sweep returns to the moving orbit gradually without overshooting', () => {
   const view = frame(3);
   for (const fps of [30, 60, 120]) {
-    const baseline = createFlight(new Group(), 4, 15);
-    const pushed = createFlight(new Group(), 4, 15);
+    const baseline = createFlight(new Group(), 4);
+    const pushed = createFlight(new Group(), 4);
     pushed.move(0, view, 0);
     pushed.sweep(pushed.position, new Vector2(.05, 0));
     let previous = Infinity;
@@ -169,7 +176,7 @@ test('a gentle sweep returns to the moving orbit gradually without overshooting'
 test('contacts steer the ingredients without adding speed during or after contact', () => {
   for (const width of [1, 3]) {
     const view = frame(width);
-    const makeFlights = () => Array.from({ length: 15 }, (_, i) => createFlight(new Group(), i, 15));
+    const makeFlights = () => ingredients.map((_, i) => createFlight(new Group(), i));
     const free = makeFlights();
     const crowd = makeFlights();
     const from = new Vector2();
@@ -219,24 +226,24 @@ test('near ingredients shift more than distant ones without changing their sizes
   const view = frame(3);
   const sample = (index, shift) => {
     const group = new Group();
-    const f = createFlight(group, index, 15);
+    const f = createFlight(group, index);
     f.move(0, view, 0, new Vector2(shift, 0));
     return { x: f.position.x, size: group.scale.x, blurred: group.layers.isEnabled(1) };
   };
   const near = sample(4, 0);
-  const far = sample(11, 0);
+  const far = sample(7, 0);
   expect(near.blurred).toBe(false);
   expect(far.blurred).toBe(true);
-  expect(sample(4, 15).x - near.x).toBeGreaterThan(sample(11, 15).x - far.x);
+  expect(sample(4, 15).x - near.x).toBeGreaterThan(sample(7, 15).x - far.x);
   expect(sample(4, 15).size).toEqual(near.size);
-  expect(sample(11, 15).size).toEqual(far.size);
+  expect(sample(7, 15).size).toEqual(far.size);
 });
 
 test('cursor reach adds 40 CSS pixels, spin follows the stroke, and a centred tap stays finite', () => {
   const view = frame(3);
   const sample = (direction, gap) => {
     const group = new Group();
-    const f = createFlight(group, 0, 15);
+    const f = createFlight(group, 0);
     f.move(0, view, 0);
     const initialRotation = group.rotation.z;
     const point = f.position.clone();
@@ -259,7 +266,7 @@ test('cursor reach adds 40 CSS pixels, spin follows the stroke, and a centred ta
 
 test('remeasuring the same viewport preserves a deflected orbit on resume', () => {
   const view = frame(3);
-  const f = createFlight(new Group(), 1, 15);
+  const f = createFlight(new Group(), 1);
   f.move(0, view, 0);
   for (let i = 1; i <= 60; i++) {
     f.avoid(f.position.clone().add(new Vector2(.1, 0)), .5);

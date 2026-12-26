@@ -13,13 +13,11 @@ export type FlightView = {
   compact: boolean;
 };
 
-export function createFlight(group: Group, index: number, count: number) {
-  const ingredient = ingredients[index % ingredients.length];
-  const copy = Math.floor(index / ingredients.length);
-  const baseRadius = ingredient.radius * (1 - .04 * copy);
-  const [centerX, centerY, depth] = ingredient.placements[copy];
+export function createFlight(group: Group, index: number) {
+  const ingredient = ingredients[index];
+  const [centerX, centerY, depth] = ingredient.placement;
   const { orbit: path, idle, cursor, depth: range, wander } = motion;
-  const start = 2 * Math.PI * index / count;
+  const start = 2 * Math.PI * index / ingredients.length;
   const phase = index * 2.4;
   const direction = index % 2 ? -1 : 1;
   const speed = direction * (path.speed + .055 * Math.sin(phase));
@@ -115,8 +113,8 @@ export function createFlight(group: Group, index: number, count: number) {
 
     // Cancel perspective for both the projected position and size. Rotation stays 3D.
     const perspective = 1 - z / view.distance;
-    radius = baseRadius * Math.min(1, view.width * .56);
-    group.scale.setScalar(radius * perspective / ingredient.modelRadius);
+    radius = ingredient.radius * Math.min(1, view.width * .56);
+    group.scale.setScalar(radius * perspective);
     const edge = view.width - radius * (1 + view.width / view.distance);
     const x = edge * Math.cos(angle) * (.8 + .1 * reveal + swell * wander.width) + offset.x
       + (centerX - 50) * .02 * view.width + (dx * amplitude + shift.x * gain) / view.unit;

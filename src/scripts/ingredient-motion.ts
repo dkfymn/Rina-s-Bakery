@@ -3,9 +3,10 @@ import { MathUtils, Vector2 } from 'three';
 // Distances for idle and input are CSS pixels, angles are degrees, time is seconds.
 export const motion = {
   maxStep: .033,
-  mobile: { width: 700, amplitude: .55, orbitHeight: .82, hideEvery: 3 },
+  mobile: { width: 700, amplitude: .55, orbitHeight: .82 },
   idle: { x: [6, 16], y: [12, 28], degrees: [4, 12], speed: [.5, 1] },
-  orbit: { rate: .7, speed: .24, spin: .72, separation: 4, tracking: 2 },
+  // Start where the two largest greens flank the pastry on opposite sides.
+  orbit: { startTime: 188.5, rate: .7, speed: .24, spin: .72, separation: 4, tracking: 2 },
   wander: { frequency: [.19, .32], heading: .48, width: .13, height: .48, tumble: .56 },
   depth: { min: .5, max: 1.3, far: .69, backgroundResolution: .65 },
   parallax: { x: 27, y: 21, scroll: .21, mouseEase: 7, scrollEase: 6, farGain: .4, nearGain: 1.55 },
@@ -30,14 +31,19 @@ export function noise(time: number, seed: number) {
   return MathUtils.lerp(sample(key), sample(key + 1), MathUtils.smootherstep(time - cell, 0, 1));
 }
 
-// Each placement is [orbit centre X %, orbit centre Y %, depth]. The first
-// radius is measured in hero.glb, the second is the desired on-screen radius.
+// Ingredient nodes in hero.glb have unit radius. Placement is [centre X %, centre Y %, depth].
+// Each pair is five entries apart to offset their base angles by half a turn.
 export const ingredients = [
-  { name: 'wortel', inertia: .96, modelRadius: .15, radius: .245, placements: [[50, 51, .84], [48, 49, 1.2], [52, 50, .58]] },
-  { name: 'telur', inertia: 1.1, modelRadius: .263, radius: .135, placements: [[49, 50, 1.15], [51, 52, .7], [50, 48, .95]] },
-  { name: 'daun-bawang', inertia: .85, modelRadius: .164, radius: .30, placements: [[50, 49, .66], [48, 51, 1], [52, 50, 1.3]] },
-  { name: 'kentang', inertia: 1.24, modelRadius: .161, radius: .18, placements: [[51, 51, 1.06], [50, 48, .5], [49, 50, .82]] },
-  { name: 'seledri', inertia: .9, modelRadius: .226, radius: .36, placements: [[50, 49, 1.25], [52, 51, .88], [48, 50, .64]] },
+  { name: 'wortel-utuh', inertia: .96, radius: .245, placement: [50, 51, .84] },
+  { name: 'telur-potongan', inertia: .82, radius: .115, placement: [49, 50, 1.15] },
+  { name: 'daun-bawang-utuh', inertia: .85, radius: .30, placement: [50, 49, .66] },
+  { name: 'kentang-utuh', inertia: 1.24, radius: .18, placement: [51, 51, 1.06] },
+  { name: 'seledri-potongan', inertia: .7, radius: .17, placement: [50, 49, 1.25] },
+  { name: 'wortel-potongan', inertia: .77, radius: .105, placement: [48, 49, 1.2] },
+  { name: 'telur-utuh', inertia: 1.1, radius: .135, placement: [51, 52, .7] },
+  { name: 'daun-bawang-potongan', inertia: .68, radius: .095, placement: [48, 51, .6] },
+  { name: 'kentang-potongan', inertia: .9, radius: .11, placement: [50, 48, .5] },
+  { name: 'seledri-utuh', inertia: .9, radius: .36, placement: [52, 51, .88] },
 ] as const;
 
 export function createParallax() {
