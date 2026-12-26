@@ -3,9 +3,52 @@ import '@fontsource-variable/fraunces';
 import '@fontsource-variable/plus-jakarta-sans';
 import '../styles/menu.css';
 import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import { MENU_ITEMS, formatMenuPrice } from '../data/menu';
 import { MENU_PHOTOS } from '../data/menu-images';
+import { MENU_MODELS } from '../data/menu-models';
 import { store } from '../data/store';
+
+import decoPastelImg from '../assets/images/deco-pastel.png';
+import decoRisolImg from '../assets/images/deco-risol.png';
+import decoSosisSoloImg from '../assets/images/deco-sosis-solo.png';
+import decoDonatImg from '../assets/images/deco-donat.png';
+import decoPutuAyuImg from '../assets/images/deco-putu-ayu.png';
+import decoKueLapisImg from '../assets/images/deco-kue-lapis.png';
+import decoKueLumpurImg from '../assets/images/deco-kue-lumpur.png';
+import decoLemperImg from '../assets/images/deco-lemper.png';
+import decoApemImg from '../assets/images/deco-apem.png';
+
+import ingWortelImg from '../assets/images/ing-wortel.png';
+import ingKentangImg from '../assets/images/ing-kentang.png';
+import ingTelurImg from '../assets/images/ing-telur.png';
+import ingDaunBawangImg from '../assets/images/ing-daun-bawang.png';
+import ingKismisImg from '../assets/images/ing-kismis.png';
+import ingDaunPandanImg from '../assets/images/ing-daun-pandan.png';
+import ingKelapaParutImg from '../assets/images/ing-kelapa-parut.png';
+import ingDaunPisangImg from '../assets/images/ing-daun-pisang.png';
+import ingKetanImg from '../assets/images/ing-ketan.png';
+import ingPandanPitaImg from '../assets/images/ing-pandan-pita.png';
+import ingApemPotongImg from '../assets/images/ing-apem-potong.png';
+import ingLapisPitaImg from '../assets/images/ing-lapis-pita.png';
+import ingDonatKrimImg from '../assets/images/ing-donat-krim.png';
+
+// Pasangan cutout 2D per produk: kiri/kanan hero berupa item tunggal terpisah,
+// sedangkan Band 2-4 mempertahankan cluster potongan kecil `deco-*.png`.
+const PRODUCT_DECO_MAP: Record<
+  string,
+  { left: ImageMetadata; right: ImageMetadata; cluster: ImageMetadata }
+> = {
+  pastel: { left: ingWortelImg, right: ingTelurImg, cluster: decoPastelImg },
+  risol: { left: ingWortelImg, right: ingKentangImg, cluster: decoRisolImg },
+  'sosis-solo': { left: ingDaunBawangImg, right: decoSosisSoloImg, cluster: decoSosisSoloImg },
+  donat: { left: ingDonatKrimImg, right: decoDonatImg, cluster: decoDonatImg },
+  'putu-ayu': { left: ingDaunPandanImg, right: ingKelapaParutImg, cluster: decoPutuAyuImg },
+  'kue-lapis': { left: ingDaunPandanImg, right: ingLapisPitaImg, cluster: decoKueLapisImg },
+  'kue-lumpur': { left: ingKismisImg, right: ingDaunPandanImg, cluster: decoKueLumpurImg },
+  lemper: { left: ingDaunPisangImg, right: ingKetanImg, cluster: decoLemperImg },
+  apem: { left: ingPandanPitaImg, right: ingApemPotongImg, cluster: decoApemImg },
+};
 
 // Pola warna 3x3 (Latin square) agar kartu bersebelahan tidak memakai warna latar yang sama.
 const CARD_THEMES = [
@@ -36,30 +79,64 @@ const MARQUEE_TAGLINE: Record<string, string> = {
 const headingLines = ['Pilihan Menu', store.name.replace("'", '’')];
 const headingLabel = headingLines.join(' ');
 
+// Deduplikasi optimasi WebP agar file yang dipakai ulang (mis. wortel/pandan) hanya diproses sekali.
+const decoUrlCache = new Map<ImageMetadata, Promise<string>>();
+function getOptimizedDecoUrl(src: ImageMetadata): Promise<string> {
+  const cached = decoUrlCache.get(src);
+  if (cached) return cached;
+  const task = getImage({
+    src,
+    width: 360,
+    height: 360,
+    format: 'webp',
+    quality: 80,
+  }).then((res) => res.src);
+  decoUrlCache.set(src, task);
+  return task;
+}
+
 const dialogItems = await Promise.all(
-  MENU_ITEMS.map(async (item) => {
+  MENU_ITEMS.map(async (item, index) => {
     const photo = MENU_PHOTOS[item.id];
-    const optimized = photo
-      ? await getImage({
-          src: photo.image,
-          width: 720,
-          height: 720,
-          format: 'webp',
-          quality: 80,
-        })
-      : null;
+    const decoPair = PRODUCT_DECO_MAP[item.id];
+    const [optimized, decoLeft, decoRight, decoCluster] = await Promise.all([
+      photo
+        ? getImage({
+            src: photo.image,
+            width: 720,
+            height: 720,
+            format: 'webp',
+            quality: 80,
+          })
+        : Promise.resolve(null),
+      decoPair ? getOptimizedDecoUrl(decoPair.left) : Promise.resolve(''),
+      decoPair ? getOptimizedDecoUrl(decoPair.right) : Promise.resolve(''),
+      decoPair ? getOptimizedDecoUrl(decoPair.cluster) : Promise.resolve(''),
+    ]);
 
     return {
       ...item,
+      number: String(index + 1).padStart(2, '0'),
+      tagline: MARQUEE_TAGLINE[item.id] ?? 'RINA’S BAKERY',
       image: optimized?.src ?? item.image,
       imageAlt: photo?.alt ?? `Foto ${item.name} dari ${store.name}`,
+      decoLeft,
+      decoRight,
+      decoImage: decoCluster,
+      modelUrl: MENU_MODELS[item.id] ?? null,
+      theme: CARD_THEMES[index % CARD_THEMES.length],
     };
   }),
 );
 
+const defaultLeftSrc = dialogItems[0]?.decoLeft ?? '';
+const defaultRightSrc = dialogItems[0]?.decoRight ?? '';
+const defaultDecoSrc = dialogItems[0]?.decoImage ?? '';
+
 const payloadJson = JSON.stringify({
   items: dialogItems,
   whatsappE164: store.whatsappE164,
+  codArea: store.codArea,
 }).replace(/</g, '\\u003c');
 ---
 
@@ -226,14 +303,17 @@ const payloadJson = JSON.stringify({
 >
   <div class="rb-dialog-shell">
     <div class="rb-dialog-bar">
-      <span class="rb-dialog-no" data-dialog-no aria-hidden="true"></span>
-      <span class="rb-dialog-brand">{store.name.replace("'", '’')}</span>
+      <div class="rb-dialog-bar-left">
+        <span class="rb-dialog-brand">{store.name.replace("'", '’')}</span>
+        <span class="rb-dialog-code" data-dialog-code aria-hidden="true">RB-01</span>
+      </div>
       <button
         type="button"
-        class="rb-dialog-close"
+        class="rb-dialog-close rb-bite-btn"
         data-dialog-close
         aria-label="Tutup detail produk"
       >
+        <span class="rb-bite-fill" aria-hidden="true"></span>
         <svg
           class="rb-dialog-close-icon"
           viewBox="0 0 24 24"
@@ -249,40 +329,298 @@ const payloadJson = JSON.stringify({
         </svg>
         <span>Tutup</span>
       </button>
+      <span class="rb-dialog-progress" aria-hidden="true">
+        <span class="rb-dialog-progress-fill" data-dialog-progress></span>
+      </span>
     </div>
 
-    <div class="rb-dialog-scroll">
-      <div class="rb-dialog-grid">
-        <div class="rb-dialog-poster" data-dialog-visual>
-          <div class="rb-dialog-poster-top">
-            <span class="rb-dialog-poster-brand" aria-hidden="true">RINA’S BAKERY</span>
-            <span class="rb-dialog-stamp" data-dialog-stamp aria-hidden="true"></span>
+    {/* Overlay loading penuh di dalam dialog saat model 3D sedang dimuat */}
+    <div
+      class="rb-dialog-loader"
+      data-dialog-loader
+      role="status"
+      aria-live="polite"
+      hidden
+    >
+      <p class="rb-dialog-loader-brand" aria-hidden="true">{store.name.replace("'", '’')}</p>
+      <p class="rb-dialog-loader-name" data-loader-name></p>
+      <div class="rb-dialog-loader-track" aria-hidden="true">
+        <span class="rb-dialog-loader-bar" data-loader-bar data-indeterminate="true"></span>
+      </div>
+      <p class="rb-dialog-loader-text" data-loader-text>Memuat model 3D...</p>
+      <button
+        type="button"
+        class="rb-dialog-skip rb-bite-btn"
+        data-dialog-skip
+      >
+        <span class="rb-bite-fill" aria-hidden="true"></span>
+        <span>Lewati ke tampilan foto</span>
+      </button>
+    </div>
+
+    <div class="rb-dialog-scroll" data-dialog-scroll>
+      {/* Band 1: Hero full-bleed bertema produk, cutout tunggal kiri-kanan terpisah */}
+      <section class="rb-detail-hero">
+        <img
+          src={defaultLeftSrc}
+          alt=""
+          width={360}
+          height={360}
+          loading="lazy"
+          decoding="async"
+          aria-hidden="true"
+          class="rb-detail-deco rb-detail-deco--hero-left"
+          data-deco-parallax="-0.5"
+          data-product-deco-left
+        />
+        <img
+          src={defaultRightSrc}
+          alt=""
+          width={360}
+          height={360}
+          loading="lazy"
+          decoding="async"
+          aria-hidden="true"
+          class="rb-detail-deco rb-detail-deco--hero-right"
+          data-deco-parallax="0.65"
+          data-product-deco-right
+        />
+
+        <div class="rb-detail-hero-inner">
+          <div class="rb-detail-hero-top">
+            <span class="rb-dialog-status" data-dialog-status hidden>Sedang tidak tersedia</span>
           </div>
-          <div class="rb-dialog-media" data-dialog-media></div>
-          <div class="rb-dialog-poster-bottom" aria-hidden="true">
-            <p class="rb-dialog-poster-name" data-dialog-poster-name></p>
-            <p class="rb-dialog-poster-sub">JAJANAN RUMAHAN</p>
+
+          <div class="rb-detail-hero-center">
+            <h3
+              id="rb-dialog-title"
+              class="rb-detail-hero-title"
+              data-dialog-title
+              data-band-reveal
+            ></h3>
+
+            <div class="rb-detail-stage">
+              <button
+                type="button"
+                class="rb-detail-model-btn"
+                data-dialog-spin
+                aria-label="Putar model 3D produk"
+              >
+                <span class="rb-dialog-fallback" data-dialog-media></span>
+                <canvas
+                  class="rb-dialog-canvas"
+                  data-dialog-canvas
+                  aria-hidden="true"
+                  hidden
+                ></canvas>
+              </button>
+            </div>
+          </div>
+
+          <p class="rb-dialog-3d-note" data-dialog-3d-note role="status" hidden></p>
+
+          <div class="rb-detail-hero-meta">
+            <span class="rb-detail-meta-left" data-dialog-hero-meta-left>RB-01</span>
+            <span class="rb-detail-meta-center" data-dialog-hero-meta-center>Harga menyusul</span>
+            <span class="rb-detail-meta-right" data-dialog-hero-meta-right>Foto produk</span>
           </div>
         </div>
+      </section>
 
-        <div class="rb-dialog-details">
-          <div class="rb-dialog-heading-group">
-            <span class="rb-dialog-status" data-dialog-status hidden>Sedang tidak tersedia</span>
-            <h3 id="rb-dialog-title" class="rb-dialog-title" data-dialog-title></h3>
-            <p class="rb-dialog-price" data-dialog-price></p>
+      {/* Pita ticker horizontal 3 salinan berbasis progress scroll (DESIGN_DECISIONS.md bagian 4) */}
+      <div class="rb-detail-ticker" aria-hidden="true">
+        <div class="rb-detail-ticker-track">
+          <span class="rb-detail-ticker-item" data-ticker-copy></span>
+          <span class="rb-detail-ticker-item" data-ticker-copy></span>
+          <span class="rb-detail-ticker-item" data-ticker-copy></span>
+        </div>
+      </div>
+
+      {/* Band 2: Bahan & Komposisi dengan komposisi asimetris dan aksen cutout 2D */}
+      <section
+        class="rb-detail-ingredients-band"
+        aria-labelledby="rb-dialog-ingredients-heading"
+      >
+        <img
+          src={defaultDecoSrc}
+          alt=""
+          width={360}
+          height={360}
+          loading="lazy"
+          decoding="async"
+          aria-hidden="true"
+          class="rb-detail-deco rb-detail-deco--band2-tr"
+          data-deco-parallax="0.4"
+          data-product-deco
+        />
+        <img
+          src={defaultDecoSrc}
+          alt=""
+          width={360}
+          height={360}
+          loading="lazy"
+          decoding="async"
+          aria-hidden="true"
+          class="rb-detail-deco rb-detail-deco--band2-bl"
+          data-deco-parallax="-0.35"
+          data-product-deco
+        />
+
+        <div class="rb-detail-band-inner">
+          <header class="rb-detail-band-head">
+            <h4
+              id="rb-dialog-ingredients-heading"
+              class="rb-detail-band-title"
+              data-band-title="BAHAN &|KOMPOSISI"
+              data-band-reveal
+              aria-label="Bahan & Komposisi"
+            ></h4>
+            <div class="rb-detail-band-copy">
+              <p id="rb-dialog-desc" class="rb-detail-desc" data-dialog-desc></p>
+              <p class="rb-detail-avail" data-dialog-availability-text></p>
+            </div>
+          </header>
+
+          <div class="rb-detail-panels">
+            <article class="rb-detail-panel">
+              <h5 class="rb-detail-panel-title">Daftar Bahan</h5>
+              <div data-dialog-ingredients></div>
+            </article>
+
+            <article class="rb-detail-panel">
+              <h5 class="rb-detail-panel-title">Info Alergen</h5>
+              <div data-dialog-allergens></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <div class="rb-detail-wave rb-detail-wave--to-accent" aria-hidden="true">
+        <svg viewBox="0 0 1440 64" preserveAspectRatio="none" focusable="false">
+          <path d="M0,32 C240,68 480,0 720,30 C960,60 1200,4 1440,34 L1440,64 L0,64 Z" />
+        </svg>
+      </div>
+
+      {/* Band 3: Pemesanan WhatsApp + 4 stempel interaktif berbingkai putus-putus */}
+      <section
+        class="rb-detail-order-band"
+        aria-labelledby="rb-dialog-order-heading"
+      >
+        <img
+          src={defaultDecoSrc}
+          alt=""
+          width={360}
+          height={360}
+          loading="lazy"
+          decoding="async"
+          aria-hidden="true"
+          class="rb-detail-deco rb-detail-deco--band3-tr"
+          data-deco-parallax="0.45"
+          data-product-deco
+        />
+
+        <div class="rb-detail-band-inner">
+          <header class="rb-detail-order-head">
+            <h4
+              id="rb-dialog-order-heading"
+              class="rb-detail-band-title rb-detail-band-title--accent"
+              data-band-title="PESAN DARI|DAPUR RINA’S"
+              data-band-reveal
+              aria-label="Pesan dari Dapur Rina’s"
+            ></h4>
+            <p class="rb-detail-order-lead">
+              Tinjau ringkasan produk di bawah sebelum menghubungi WhatsApp toko untuk konfirmasi jumlah dan jadwal.
+            </p>
+          </header>
+
+          <div class="rb-stamp-grid" role="group" aria-label="Ringkasan produk">
+            <button
+              type="button"
+              class="rb-stamp"
+              data-stamp-btn
+              data-stamp-key="code"
+              aria-pressed="false"
+            >
+              <span class="rb-stamp-inner">
+                <span class="rb-stamp-face rb-stamp-face--front">
+                  <span class="rb-stamp-label" data-stamp-label>Kode</span>
+                  <span class="rb-stamp-value" data-stamp-value>RB-01</span>
+                </span>
+                <span class="rb-stamp-face rb-stamp-face--back" aria-hidden="true">
+                  <span class="rb-stamp-label">Katalog</span>
+                  <span class="rb-stamp-value" data-stamp-back>Rina’s</span>
+                </span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="rb-stamp"
+              data-stamp-btn
+              data-stamp-key="price"
+              aria-pressed="false"
+            >
+              <span class="rb-stamp-inner">
+                <span class="rb-stamp-face rb-stamp-face--front">
+                  <span class="rb-stamp-label" data-stamp-label>Harga</span>
+                  <span class="rb-stamp-value" data-stamp-value>Menyusul</span>
+                </span>
+                <span class="rb-stamp-face rb-stamp-face--back" aria-hidden="true">
+                  <span class="rb-stamp-label">Konfirmasi</span>
+                  <span class="rb-stamp-value" data-stamp-back>Via WA</span>
+                </span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="rb-stamp"
+              data-stamp-btn
+              data-stamp-key="status"
+              aria-pressed="false"
+            >
+              <span class="rb-stamp-inner">
+                <span class="rb-stamp-face rb-stamp-face--front">
+                  <span class="rb-stamp-label" data-stamp-label>Status</span>
+                  <span class="rb-stamp-value" data-stamp-value>Tersedia</span>
+                </span>
+                <span class="rb-stamp-face rb-stamp-face--back" aria-hidden="true">
+                  <span class="rb-stamp-label">Catatan</span>
+                  <span class="rb-stamp-value" data-stamp-back>Cek manual</span>
+                </span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="rb-stamp"
+              data-stamp-btn
+              data-stamp-key="area"
+              aria-pressed="false"
+            >
+              <span class="rb-stamp-inner">
+                <span class="rb-stamp-face rb-stamp-face--front">
+                  <span class="rb-stamp-label" data-stamp-label>Area COD</span>
+                  <span class="rb-stamp-value" data-stamp-value>{store.codArea}</span>
+                </span>
+                <span class="rb-stamp-face rb-stamp-face--back" aria-hidden="true">
+                  <span class="rb-stamp-label">Layanan</span>
+                  <span class="rb-stamp-value" data-stamp-back>Lokal</span>
+                </span>
+              </span>
+            </button>
           </div>
 
-          <p id="rb-dialog-desc" class="rb-dialog-desc" data-dialog-desc></p>
-
-          <div class="rb-dialog-actions">
+          <div class="rb-detail-order-cta">
             <a
-              class="rb-dialog-wa"
+              class="rb-dialog-wa rb-bite-btn"
               data-dialog-wa
               role="link"
               aria-disabled="true"
               target="_blank"
               rel="noopener noreferrer"
             >
+              <span class="rb-bite-fill" aria-hidden="true"></span>
               <svg
                 class="rb-dialog-wa-icon"
                 viewBox="0 0 24 24"
@@ -304,38 +642,84 @@ const payloadJson = JSON.stringify({
             </a>
             <p class="rb-dialog-note" data-dialog-note></p>
           </div>
-
-          <ul class="rb-dialog-meta-row" role="list">
-            <li>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11Z" />
-                <circle cx="12" cy="10" r="2.5" />
-              </svg>
-              <span>COD area {store.codArea}</span>
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" />
-              </svg>
-              <span>Konfirmasi via WhatsApp</span>
-            </li>
-          </ul>
-
-          <hr class="rb-dialog-divider" />
-
-          <section class="rb-dialog-info-section" aria-labelledby="rb-dialog-ingredients-heading">
-            <h4 id="rb-dialog-ingredients-heading" class="rb-dialog-info-title">Daftar Bahan</h4>
-            <div data-dialog-ingredients></div>
-          </section>
-
-          <section class="rb-dialog-info-section" aria-labelledby="rb-dialog-allergens-heading">
-            <h4 id="rb-dialog-allergens-heading" class="rb-dialog-info-title">Info Alergen</h4>
-            <div data-dialog-allergens></div>
-          </section>
         </div>
+      </section>
+
+      <div class="rb-detail-wave rb-detail-wave--to-cream" aria-hidden="true">
+        <svg viewBox="0 0 1440 64" preserveAspectRatio="none" focusable="false">
+          <path d="M0,26 C260,64 520,2 780,34 C1040,66 1260,8 1440,30 L1440,64 L0,64 Z" />
+        </svg>
       </div>
+
+      {/* Band 4: Pilihan menu lainnya + deretan cutout 2D dekoratif */}
+      <section
+        class="rb-detail-related-band"
+        aria-labelledby="rb-dialog-related-heading"
+      >
+        <div class="rb-detail-band-inner">
+          <header class="rb-detail-related-head">
+            <h4
+              id="rb-dialog-related-heading"
+              class="rb-detail-band-title rb-detail-band-title--cream"
+              data-band-title="PILIHAN MENU|LAINNYA"
+              data-band-reveal
+              aria-label="Pilihan Menu Lainnya"
+            ></h4>
+            <button
+              type="button"
+              class="rb-detail-all-btn rb-bite-btn"
+              data-dialog-all-menu
+            >
+              <span class="rb-bite-fill" aria-hidden="true"></span>
+              <span>Semua Menu</span>
+            </button>
+          </header>
+
+          <ul class="rb-related-grid" data-related-grid role="list"></ul>
+        </div>
+
+        <div class="rb-detail-footer-deco" aria-hidden="true">
+          <div class="rb-detail-footer-cutouts">
+            <img
+              src={defaultDecoSrc}
+              alt=""
+              width={360}
+              height={360}
+              loading="lazy"
+              decoding="async"
+              class="rb-detail-footer-img rb-detail-footer-img--left"
+              data-footer-deco="prev"
+            />
+            <img
+              src={defaultDecoSrc}
+              alt=""
+              width={360}
+              height={360}
+              loading="lazy"
+              decoding="async"
+              class="rb-detail-footer-img rb-detail-footer-img--center"
+              data-footer-deco="current"
+            />
+            <img
+              src={defaultDecoSrc}
+              alt=""
+              width={360}
+              height={360}
+              loading="lazy"
+              decoding="async"
+              class="rb-detail-footer-img rb-detail-footer-img--right"
+              data-footer-deco="next"
+            />
+          </div>
+          <p class="rb-detail-footer-note">
+            {store.name.replace("'", '’')} · {store.codArea} · Pemesanan lewat WhatsApp
+          </p>
+        </div>
+      </section>
     </div>
   </div>
+  {/* Badge kursor bulat "LIHAT" di top layer dialog untuk kartu Pilihan Menu Lainnya */}
+  <div class="rb-menu-cursor rb-related-cursor" data-related-cursor aria-hidden="true">LIHAT</div>
 </dialog>
 
 <template id="rb-dialog-placeholder-tpl">
