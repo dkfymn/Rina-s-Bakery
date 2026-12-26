@@ -2,12 +2,10 @@
  * Stylesheet section Menu dan dialog detail produk Rina's Bakery (Issue #5).
  * Prefix `.rb-menu*`, `.rb-dialog*`, dan `--rb-menu-*` menjaga isolasi dari section rekan tim.
  *
- * Arah visual & gerak (paritas kesbeke.onform.studio/#zuur + revisi user + TSD):
- * - Kartu besar rasio 4:5 bersih tanpa blok nama/harga di bawah kartu (info lengkap tampil di `<dialog>`).
- * - Marquee 4 baris terstruktur (`RINA’S BAKERY / NAMA / TULUNGAGUNG / JAJANAN`) dengan padding aman 7%
- *   dan auto-fit font-size agar tidak pernah menabrak pinggir kartu untuk nama panjang sekalipun.
- * - Hover/fokus digerakkan eksplisit oleh `[data-on='true']` sehingga saat menutup dialog kartu langsung
- *   kembali ke tampilan semula tanpa tertinggal dalam kondisi hover/miring.
+ * Selaras dengan Hero V3 tim (`origin/issue/2-hero-pastel`) + paritas kesbeke.onform.studio/#zuur:
+ * - Palet: butter-cream `#fff7e6`, peach hero `#ffd4b7`, tinta `#461c0f`, rust `#ae3816`, gold `#eda433`.
+ * - Tipografi: `'Lilita One'` (display) & `'DM Sans Variable'` (body) menyatu otomatis saat branch hero merge.
+ * - Tombol CTA WhatsApp memakai tepi bergelombang khas pastel (`.order::before`) seperti Hero V3.
  */
 
 html.rb-dialog-lock {
@@ -27,25 +25,28 @@ html.rb-dialog-lock {
 }
 
 .rb-menu {
-  --rb-menu-bg: #fefdf8;
-  --rb-menu-surface: #fffaf0;
-  --rb-menu-cream-tile: #fbf2e3;
-  --rb-menu-ink: #4a2d1b;
-  --rb-menu-ink-soft: #63422e;
-  --rb-menu-accent: #a72d19;
-  --rb-menu-accent-hover: #7f2011;
-  --rb-menu-gold: #e5993b;
-  --rb-menu-gold-ink: #3b200e;
-  --rb-menu-gold-marquee: #8c1d0e;
-  --rb-menu-espresso: #4a2d1b;
-  --rb-menu-espresso-tile: #65422c;
-  --rb-menu-espresso-ink: #fef8ee;
-  --rb-menu-espresso-marquee: #f2b349;
-  --rb-menu-terra: #b43d27;
-  --rb-menu-terra-tile: #933420;
-  --rb-menu-terra-ink: #fffaf0;
-  --rb-menu-terra-marquee: #fff1b8;
-  --rb-menu-border: rgba(74, 45, 27, 0.14);
+  --rb-menu-bg: #fff7e6;
+  --rb-menu-peach: #ffd4b7;
+  --rb-menu-surface: #fffbf2;
+  --rb-menu-cream-tile: #fff7e6;
+  --rb-menu-ink: #461c0f;
+  --rb-menu-ink-soft: #663423;
+  --rb-menu-accent: #ae3816;
+  --rb-menu-accent-hover: #8a2a0e;
+  --rb-menu-gold: #eda433;
+  --rb-menu-gold-ink: #461c0f;
+  --rb-menu-gold-marquee: #8f260c;
+  --rb-menu-espresso: #461c0f;
+  --rb-menu-espresso-tile: #5f2c1b;
+  --rb-menu-espresso-ink: #fff7e6;
+  --rb-menu-espresso-marquee: #ffd4b7;
+  --rb-menu-terra: #ae3816;
+  --rb-menu-terra-tile: #8e2c10;
+  --rb-menu-terra-ink: #fff7e6;
+  --rb-menu-terra-marquee: #ffd4b7;
+  --rb-menu-border: rgba(70, 28, 15, 0.14);
+  --rb-menu-font-display: 'Lilita One', Impact, 'Arial Black', sans-serif;
+  --rb-menu-font-body: 'DM Sans Variable', 'DM Sans', system-ui, -apple-system, sans-serif;
   --rb-menu-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --rb-menu-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -54,7 +55,7 @@ html.rb-dialog-lock {
   width: 100%;
   background-color: var(--rb-menu-bg);
   color: var(--rb-menu-ink);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--rb-menu-font-body);
   font-size: 1rem;
   line-height: 1.5;
   padding: clamp(56px, 9svh, 108px) clamp(16px, 2.4vw, 32px) clamp(64px, 10svh, 112px);
@@ -87,11 +88,12 @@ html.rb-dialog-lock {
 .rb-menu-heading {
   margin: 0;
   color: var(--rb-menu-ink);
-  font-family: Fraunces, Georgia, 'Times New Roman', serif;
-  font-weight: 700;
-  font-size: clamp(2.5rem, 6.8vw, 5.25rem);
+  font-family: var(--rb-menu-font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: clamp(2.6rem, 6.8vw, 5.25rem);
   line-height: 0.94;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.015em;
 }
 
 .rb-menu-head-mask {
@@ -290,11 +292,11 @@ html.rb-dialog-lock {
 .rb-menu-words-big {
   display: block;
   max-width: 100%;
-  font-family: Fraunces, Georgia, 'Times New Roman', serif;
+  font-family: var(--rb-menu-font-display);
   font-size: 16cqw;
-  font-weight: 900;
+  font-weight: 400;
   line-height: 0.9;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.01em;
   white-space: nowrap;
 }
 
@@ -396,10 +398,11 @@ html.rb-dialog-lock {
 }
 
 .rb-menu-placeholder-title {
-  font-family: Fraunces, Georgia, 'Times New Roman', serif;
-  font-size: clamp(1.15rem, 1.6vw, 1.45rem);
-  font-weight: 700;
-  line-height: 1.2;
+  font-family: var(--rb-menu-font-display);
+  font-size: clamp(1.2rem, 1.65vw, 1.5rem);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
 }
 
 .rb-menu-placeholder-label {
@@ -440,13 +443,13 @@ html.rb-dialog-lock {
   border-radius: 999px;
   display: grid;
   place-items: center;
-  background-color: #fefdf8;
-  color: #4a2d1b;
-  font-family: Fraunces, Georgia, 'Times New Roman', serif;
-  font-size: 1.05rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  box-shadow: 0 10px 28px rgba(42, 22, 10, 0.28);
+  background-color: #fff7e6;
+  color: #461c0f;
+  font-family: var(--rb-menu-font-display);
+  font-size: 1.15rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  box-shadow: 0 10px 28px rgba(70, 28, 15, 0.3);
   pointer-events: none;
   user-select: none;
   opacity: 0;
@@ -474,22 +477,24 @@ html.rb-dialog-lock {
   cursor: not-allowed;
 }
 
-/* Dialog detail produk full-viewport (AC4.3-AC4.7) */
+/* Dialog detail produk full-viewport (AC4.3-AC4.7) selaras tema peach Hero V3 */
 .rb-dialog {
-  --rb-menu-bg: #fefdf8;
-  --rb-menu-surface: #fffaf0;
-  --rb-menu-cream-tile: #fbf2e3;
-  --rb-menu-ink: #4a2d1b;
-  --rb-menu-ink-soft: #63422e;
-  --rb-menu-accent: #a72d19;
-  --rb-menu-accent-hover: #7f2011;
-  --rb-menu-border: rgba(74, 45, 27, 0.14);
+  --rb-menu-bg: #ffd4b7;
+  --rb-menu-surface: #fff7e6;
+  --rb-menu-cream-tile: #fff7e6;
+  --rb-menu-ink: #461c0f;
+  --rb-menu-ink-soft: #663423;
+  --rb-menu-accent: #ae3816;
+  --rb-menu-accent-hover: #8a2a0e;
+  --rb-menu-border: rgba(70, 28, 15, 0.16);
+  --rb-menu-font-display: 'Lilita One', Impact, 'Arial Black', sans-serif;
+  --rb-menu-font-body: 'DM Sans Variable', 'DM Sans', system-ui, -apple-system, sans-serif;
   --rb-menu-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --rb-menu-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --dialog-accent-bg: #e5993b;
-  --dialog-accent-ink: #3b200e;
-  --dialog-pattern: #8c1d0e;
+  --dialog-accent-bg: #eda433;
+  --dialog-accent-ink: #461c0f;
+  --dialog-pattern: #8f260c;
 
   position: fixed;
   width: 100%;
@@ -501,28 +506,28 @@ html.rb-dialog-lock {
   border: 0;
   background-color: var(--rb-menu-bg);
   color: var(--rb-menu-ink);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--rb-menu-font-body);
   overflow: hidden;
   opacity: 0;
   transition: opacity 260ms var(--rb-menu-ease-out);
 }
 
 .rb-dialog[data-theme='gold'] {
-  --dialog-accent-bg: #e5993b;
-  --dialog-accent-ink: #3b200e;
-  --dialog-pattern: #8c1d0e;
+  --dialog-accent-bg: #eda433;
+  --dialog-accent-ink: #461c0f;
+  --dialog-pattern: #8f260c;
 }
 
 .rb-dialog[data-theme='espresso'] {
-  --dialog-accent-bg: #4a2d1b;
-  --dialog-accent-ink: #fef8ee;
-  --dialog-pattern: #f2b349;
+  --dialog-accent-bg: #461c0f;
+  --dialog-accent-ink: #fff7e6;
+  --dialog-pattern: #ffd4b7;
 }
 
 .rb-dialog[data-theme='terracotta'] {
-  --dialog-accent-bg: #b43d27;
-  --dialog-accent-ink: #fffaf0;
-  --dialog-pattern: #fff1b8;
+  --dialog-accent-bg: #ae3816;
+  --dialog-accent-ink: #fff7e6;
+  --dialog-pattern: #ffd4b7;
 }
 
 .rb-dialog::backdrop {
@@ -561,13 +566,13 @@ html.rb-dialog-lock {
   display: block;
   width: 140%;
   text-align: center;
-  font-family: Fraunces, Georgia, 'Times New Roman', serif;
-  font-weight: 900;
+  font-family: var(--rb-menu-font-display);
+  font-weight: 400;
   font-size: clamp(3rem, 8.2vw, 6.75rem);
   line-height: 0.92;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.01em;
   white-space: nowrap;
-  color: rgba(74, 45, 27, 0.075);
+  color: rgba(70, 28, 15, 0.09);
 }
 
 .rb-dialog-page-bg span:nth-child(even) {
@@ -608,7 +613,7 @@ html.rb-dialog-lock {
   gap: 16px;
   padding: 16px clamp(16px, 4vw, 36px);
   border-bottom: 1px solid var(--rb-menu-border);
-  background-color: rgba(254, 253, 248, 0.94);
+  background-color: rgba(255, 212, 183, 0.94);
 }
 
 .rb-dialog-brand-group {
@@ -618,9 +623,10 @@ html.rb-dialog-lock {
 }
 
 .rb-dialog-brand {
-  font-family: Fraunces, Georgia, 'Times New Roman', serif;
-  font-size: 1.125rem;
-  font-weight: 700;
+  font-family: var(--rb-menu-font-display);
+  font-size: 1.35rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
   color: var(--rb-menu-ink);
 }
 
@@ -796,9 +802,10 @@ html.rb-dialog-lock {
 }
 
 .rb-dialog-placeholder-title {
-  font-family: Fraunces, Georgia, 'Times New Roman', serif;
-  font-size: 1.45rem;
-  font-weight: 700;
+  font-family: var(--rb-menu-font-display);
+  font-size: 1.55rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
 }
 
 .rb-dialog-placeholder-label {
@@ -807,7 +814,7 @@ html.rb-dialog-lock {
   color: var(--rb-menu-ink-soft);
 }
 
-/* Panel detail terangkat di atas latar tipografi "RINA’S BAKERY" */
+/* Panel detail terangkat di atas latar peach + tipografi "RINA’S BAKERY" */
 .rb-dialog-details {
   display: flex;
   flex-direction: column;
@@ -815,8 +822,8 @@ html.rb-dialog-lock {
   padding: clamp(20px, 3vw, 32px);
   border-radius: 20px;
   border: 1px solid var(--rb-menu-border);
-  background-color: rgba(254, 253, 248, 0.95);
-  box-shadow: 0 20px 40px -28px rgba(74, 45, 27, 0.3);
+  background-color: #fff7e6;
+  box-shadow: 0 20px 40px -28px rgba(70, 28, 15, 0.32);
 }
 
 .rb-dialog-heading-group {
@@ -843,11 +850,11 @@ html.rb-dialog-lock {
 
 .rb-dialog-title {
   margin: 0;
-  font-family: Fraunces, Georgia, 'Times New Roman', serif;
-  font-size: clamp(2.1rem, 4.5vw, 3.4rem);
-  font-weight: 700;
-  line-height: 1.04;
-  letter-spacing: -0.025em;
+  font-family: var(--rb-menu-font-display);
+  font-size: clamp(2.2rem, 4.6vw, 3.5rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.01em;
   color: var(--rb-menu-ink);
 }
 
@@ -871,7 +878,7 @@ html.rb-dialog-lock {
   padding: 16px 20px;
   border-radius: 14px;
   border: 1px solid var(--rb-menu-border);
-  background-color: var(--rb-menu-surface);
+  background-color: #fffbf2;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -928,44 +935,56 @@ html.rb-dialog-lock {
   padding-top: 4px;
 }
 
+/* Tombol CTA WhatsApp dengan tepi bergelombang khas pastel (mengikuti .order di Hero V3) */
 .rb-dialog-wa {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   width: 100%;
   min-height: 52px;
-  padding: 12px 24px;
-  border-radius: 999px;
-  border: 2px solid var(--rb-menu-accent);
+  padding: 12px 26px;
+  margin-block: 4px;
+  border-radius: 0.35em;
+  border: 0;
   background-color: var(--rb-menu-accent);
-  color: #ffffff;
+  color: #fff7e6;
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
   cursor: pointer;
   transition:
     background-color 180ms var(--rb-menu-ease-out),
-    border-color 180ms var(--rb-menu-ease-out),
     transform 180ms var(--rb-menu-ease-out);
+}
+
+.rb-dialog-wa::before {
+  content: '';
+  position: absolute;
+  inset: -0.14em 0.14em;
+  background: inherit;
+  mask:
+    radial-gradient(53% 100% at 50% 100%, #000 94%, transparent) top / 1.05em 0.25em repeat-x,
+    radial-gradient(53% 100% at 50% 0, #000 94%, transparent) bottom / 1.05em 0.25em repeat-x;
+  z-index: -1;
 }
 
 .rb-dialog-wa:hover:not([aria-disabled='true']),
 .rb-dialog-wa:active:not([aria-disabled='true']) {
   background-color: var(--rb-menu-accent-hover);
-  border-color: var(--rb-menu-accent-hover);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .rb-dialog-wa:focus-visible {
   outline: 3px solid var(--rb-menu-ink);
-  outline-offset: 3px;
+  outline-offset: 6px;
 }
 
 .rb-dialog-wa[aria-disabled='true'] {
-  background-color: #6e4e44;
-  border-color: #6e4e44;
-  color: #fffaf0;
+  background-color: #6d4739;
+  color: #fff7e6;
   cursor: not-allowed;
 }
 
