@@ -75,7 +75,7 @@ test('a light mouse sweep responds in one frame and a larger sweep springs back'
   flight.sweep(new Vector2(start + 1, flight.position.y), new Vector2(2, 0));
   for (let i = 0; i < 16; i++) advance();
   expect(flight.position.x).toBeGreaterThan(2);
-  for (let i = 0; i < 180; i++) advance();
+  for (let i = 0; i < 300; i++) advance();
   expect(flight.position.x).toBeCloseTo(start, 2);
   flight.repel(new Vector2(start - .1, 0), 2, .1);
   for (let i = 0; i < 60; i++) {
@@ -105,12 +105,13 @@ test('a gentle sweep returns to the moving orbit gradually without overshooting'
     pushed.move(0, view, 0);
     pushed.sweep(pushed.position, new Vector2(.05, 0));
     let previous = Infinity;
-    for (let step = 1; step <= 3 * fps; step++) {
+    for (let step = 1; step <= 5 * fps; step++) {
       baseline.move(step / fps, view, 0);
       pushed.settle(1 / fps);
       pushed.move(step / fps, view, 0);
       const gap = pushed.position.x - baseline.position.x;
-      if (step === fps) expect(gap).toBeGreaterThan(.06);
+      if (step === 2 * fps) expect(gap).toBeGreaterThan(.03);
+      if (step === 4 * fps) expect(gap).toBeLessThan(.004);
       if (step > fps / 4) {
         expect(gap).toBeGreaterThanOrEqual(0);
         expect(gap).toBeLessThan(previous);
@@ -118,5 +119,39 @@ test('a gentle sweep returns to the moving orbit gradually without overshooting'
       previous = gap;
     }
     expect(previous).toBeLessThan(.001);
+  }
+});
+
+test('contacts steer the ingredients without adding speed during or after contact', () => {
+  for (const width of [1, 3]) {
+    const view = frame(width);
+    const makeFlights = () => Array.from({ length: 15 }, (_, i) => createFlight(new Group(), i, 15));
+    const free = makeFlights();
+    const crowd = makeFlights();
+    const from = new Vector2();
+    const baseline = new Vector2();
+    let largestTurn = 0;
+    let extraDistance = 0;
+    for (let step = 0; step < 1800; step++) {
+      const time = step / 30;
+      const split = Math.min(1, Math.max(0, (time - 30) * 2));
+      for (const flight of crowd) {
+        for (const other of crowd) {
+          if (flight !== other) flight.avoid(other.position, flight.radius + other.radius);
+        }
+      }
+      for (let i = 0; i < crowd.length; i++) {
+        from.copy(crowd[i].position);
+        baseline.copy(free[i].position);
+        crowd[i].move(time, view, split);
+        free[i].move(time, view, split);
+        const travel = from.distanceTo(crowd[i].position);
+        const expected = baseline.distanceTo(free[i].position);
+        extraDistance = Math.max(extraDistance, travel - expected);
+        largestTurn = Math.max(largestTurn, crowd[i].position.distanceTo(free[i].position));
+      }
+    }
+    expect(largestTurn).toBeGreaterThan(.1);
+    expect(extraDistance).toBeLessThan(1e-8);
   }
 });

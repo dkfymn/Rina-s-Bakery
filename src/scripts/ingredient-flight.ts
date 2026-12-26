@@ -32,10 +32,43 @@ export function createFlight(group: Group, index: number, count: number) {
   const velocity = new Vector2();
   const offset = new Vector2();
   const delta = new Vector2();
+  const orbit = new Vector2();
+  const target = new Vector2();
+  const separation = new Vector2();
+  let previousView: FlightView | undefined;
+  let previousTime = 0;
   // Only a mouse sweep may displace the ingredient beyond the visible orbit.
   const drift = new Vector2();
   const impulse = new Vector2();
   let radius = 0;
+
+  function avoid(point: Vector2, distance: number) {
+    delta.subVectors(position, point);
+    const length = delta.length();
+    if (length > 0 && length < distance) {
+      separation.addScaledVector(delta, (distance - length) / length);
+    }
+  }
+
+  function follow(x: number, y: number, time: number, view: FlightView) {
+    const dt = time - previousTime;
+    if (previousView !== view || dt < 0) {
+      orbit.set(x, y);
+    } else {
+      // Steer around neighbours and back onto the path. Neither correction
+      // can add distance to the step the orbit would have taken on its own.
+      delta.set(x, y).sub(target);
+      const distance = delta.length();
+      delta.addScaledVector(separation, 4 * dt);
+      delta.x += (target.x - orbit.x) * 2 * dt;
+      delta.y += (target.y - orbit.y) * 2 * dt;
+      orbit.add(delta.setLength(distance));
+    }
+    separation.set(0, 0);
+    target.set(x, y);
+    previousTime = time;
+    previousView = view;
+  }
 
   function move(time: number, view: FlightView, split: number) {
     const t = time * .7;
@@ -54,16 +87,32 @@ export function createFlight(group: Group, index: number, count: number) {
     const edge = view.width - radius * (1 + view.width / view.distance);
     const x = edge * Math.cos(angle) * (.8 + .1 * reveal + swell * .6) + offset.x;
     const orbitX = MathUtils.clamp(x, -edge, edge);
-    position.x = orbitX + drift.x;
 
     // The sides extend to the wave. Cross the centre above the copy and actions.
-    const side = MathUtils.smoothstep(Math.abs(orbitX) - radius, view.copyWidth, view.copyWidth + .35);
+    const side = MathUtils.smoothstep(Math.abs(orbitX) - radius, view.copyWidth, view.copyWidth + .8);
     const low = MathUtils.lerp(view.copyTop, view.bottom, side);
     const lift = Math.max(0, Math.sin(t * .34 + phase)) ** 4;
     const height = .55 * Math.sin(t * .63 + phase) + .2 * Math.cos(t * 1.13 + start) + .58 * lift;
     const y = height * (1 + .28 * reveal) - side * (.48 + .22 * reveal) + offset.y;
-    const margin = radius * (1 + Math.max(-low, view.top) / view.distance);
-    position.y = MathUtils.clamp(y, low + margin, view.top - margin) + drift.y;
+    const margin = radius * (1 + Math.max(-view.bottom, view.top) / view.distance);
+    const previousX = orbit.x;
+    const previousY = orbit.y;
+    follow(orbitX, MathUtils.clamp(y, low + margin, view.top - margin), time, view);
+    orbit.x = MathUtils.clamp(orbit.x, -edge, edge);
+    orbit.y = MathUtils.clamp(orbit.y, view.bottom + margin, view.top - margin);
+    // Slide along the edge we reached instead of snapping up from beside the text.
+    const copyEdge = view.copyWidth + radius;
+    const copyTop = view.copyTop + margin;
+    if (Math.abs(orbit.x) < copyEdge && orbit.y < copyTop) {
+      if (previousY < copyTop) {
+        const step = Math.hypot(orbit.x - previousX, orbit.y - previousY);
+        orbit.x = previousX;
+        orbit.y = previousY + step;
+      } else {
+        orbit.y = copyTop;
+      }
+    }
+    position.addVectors(orbit, drift);
     group.position.set(position.x * perspective, position.y * perspective, depth);
     group.rotation.set(
       t * spin + phase,
@@ -95,13 +144,13 @@ export function createFlight(group: Group, index: number, count: number) {
     offset.addScaledVector(velocity, dt);
     // A short kick feeds a slower return. Integrate both decays exactly so the
     // ingredient rejoins its moving orbit without bouncing past it at low FPS.
-    const kickRate = 9;
-    const returnRate = 2.25;
+    const kickRate = 10;
+    const returnRate = 1.32;
     const kick = Math.exp(-kickRate * dt);
     const release = Math.exp(-returnRate * dt);
     drift.multiplyScalar(release).addScaledVector(impulse, (release - kick) / (kickRate - returnRate));
     impulse.multiplyScalar(kick);
   }
 
-  return { position, get radius() { return radius; }, move, repel, sweep, settle };
+  return { position, get radius() { return radius; }, move, avoid, repel, sweep, settle };
 }

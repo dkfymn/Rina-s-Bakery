@@ -94,7 +94,7 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
       if (movement.lengthSq()) flight.sweep(pointer, movement);
       flight.repel(pointer, radius + .42, dt);
       for (const other of flights) {
-        if (flight !== other) flight.repel(other.position, radius + other.radius, dt);
+        if (flight !== other) flight.avoid(other.position, radius + other.radius);
       }
       flight.settle(dt);
     }
