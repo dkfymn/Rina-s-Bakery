@@ -85,6 +85,49 @@ test('a light mouse sweep responds in one frame and a larger sweep springs back'
   }
 });
 
+test('a sweep fans pieces out on either side and moves lighter ingredients further', () => {
+  const view = frame(3);
+  function response(index, y) {
+    const flight = createFlight(new Group(), index, 15);
+    flight.move(0, view, 0);
+    const start = flight.position.clone();
+    flight.sweep(start.clone().add(new Vector2(.1, y)), new Vector2(.2, 0));
+    flight.settle(1 / 60);
+    flight.move(0, view, 0);
+    return flight.position.clone().sub(start);
+  }
+  const above = response(0, -.18);
+  const below = response(0, .18);
+  expect(above.x).toBeGreaterThan(0);
+  expect(below.x).toBeGreaterThan(0);
+  expect(above.y).toBeGreaterThan(0);
+  expect(below.y).toBeLessThan(0);
+  const index = name => ingredients.findIndex(item => item.name === name);
+  expect(response(index('seledri'), 0).x).toBeGreaterThan(response(index('kentang'), 0).x);
+});
+
+test('a centred sweep curves back consistently across refresh rates', () => {
+  const view = frame(3);
+  function sample(fps) {
+    const flight = createFlight(new Group(), 0, 15);
+    flight.move(0, view, 0);
+    const start = flight.position.clone();
+    flight.sweep(start, new Vector2(.05, 0));
+    // Freeze the orbit to isolate the sideways bend from ordinary flight.
+    for (let i = 0; i < fps; i++) flight.settle(1 / fps);
+    flight.move(0, view, 0);
+    const offset = flight.position.clone().sub(start);
+    for (let i = 0; i < 3 * fps; i++) flight.settle(1 / fps);
+    flight.move(0, view, 0);
+    expect(flight.position.distanceTo(start)).toBeLessThan(.004);
+    return offset;
+  }
+  const offset = sample(30);
+  expect(offset.x).toBeGreaterThan(0);
+  expect(Math.abs(offset.y)).toBeGreaterThan(.01);
+  expect(sample(120).distanceTo(offset)).toBeLessThan(1e-8);
+});
+
 test('every copy respects the ingredient size order', () => {
   const order = ['seledri', 'daun-bawang', 'wortel', 'kentang', 'telur'];
   const sizes = new Map(order.map(name => [name, []]));
@@ -195,6 +238,7 @@ test('cursor reach adds 40 CSS pixels, spin follows the stroke, and a centred ta
     const group = new Group();
     const f = createFlight(group, 0, 15);
     f.move(0, view, 0);
+    const initialRotation = group.rotation.z;
     const point = f.position.clone();
     if (direction === 0) {
       f.repel(point, 1 / 60, true);
@@ -205,7 +249,7 @@ test('cursor reach adds 40 CSS pixels, spin follows the stroke, and a centred ta
     f.settle(1 / 60);
     f.move(0, view, 0);
     expect(f.position.length()).toBeFinite();
-    return group.rotation.z;
+    return group.rotation.z - initialRotation;
   };
   expect(sample(1, 41)).toBe(0);
   expect(sample(1, 39)).toBeGreaterThan(0);
