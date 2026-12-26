@@ -513,16 +513,31 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
         const chars = root.querySelectorAll<HTMLElement>(
             ".contact__title-char:not(.contact__title-char--space)",
         );
+        const HOP_DURATION_MS = 800;
+        const RESET_DELAY_MS = 500;
+        const resetTimers = new WeakMap<HTMLElement, number>();
+        const scheduleReset = (char: HTMLElement, delay: number): void => {
+            const current = resetTimers.get(char);
+            if (current !== undefined) window.clearTimeout(current);
+            const timer = window.setTimeout(() => {
+                char.classList.remove("is-lit");
+                char.classList.remove("is-hopping");
+                resetTimers.delete(char);
+            }, delay);
+            resetTimers.set(char, timer);
+        };
         chars.forEach((char) => {
             char.addEventListener("pointerenter", () => {
                 char.classList.add("is-lit");
                 char.classList.remove("is-hopping");
                 void char.offsetWidth;
                 char.classList.add("is-hopping");
+                scheduleReset(char, HOP_DURATION_MS + RESET_DELAY_MS);
             });
             char.addEventListener("animationend", (event) => {
                 if (event.animationName === "contact-title-hop") {
                     char.classList.remove("is-hopping");
+                    scheduleReset(char, RESET_DELAY_MS);
                 }
             });
         });
