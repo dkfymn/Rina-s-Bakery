@@ -574,6 +574,7 @@ export function initMenuCatalog(): void {
     renderAllergens(allergensEl, item);
 
     const waUrl = buildMenuWhatsAppUrl(item, payload.whatsappE164);
+    waLink.dataset.unavailable = String(!item.available);
     if (waUrl) {
       waLink.setAttribute('href', waUrl);
       waLink.removeAttribute('aria-disabled');

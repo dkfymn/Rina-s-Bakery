@@ -12,6 +12,24 @@ html.rb-dialog-lock {
   overflow: hidden;
 }
 
+@property --rb-bite-1 {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --rb-bite-2 {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --rb-bite-3 {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 .rb-sr-only {
   position: absolute;
   width: 1px;
@@ -935,46 +953,161 @@ html.rb-dialog-lock {
   padding-top: 4px;
 }
 
-/* Tombol CTA WhatsApp dengan tepi bergelombang khas pastel (mengikuti .order di Hero V3) */
+/* Tombol CTA WhatsApp: tepi bergelombang pastel Hero V3 + efek digigit 3x dari sisi kanan */
+@keyframes rb-wa-chomp {
+  0%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: translateX(-0.22em) rotate(-1.5deg) scale(0.97);
+  }
+  16% {
+    transform: none;
+  }
+  38% {
+    transform: translateX(-0.28em) rotate(1.5deg) scale(0.96);
+  }
+  46% {
+    transform: none;
+  }
+  68% {
+    transform: translateX(-0.32em) rotate(-2deg) scale(0.95);
+  }
+  78% {
+    transform: none;
+  }
+}
+
+@keyframes rb-wa-crumbs {
+  0%,
+  30%,
+  60% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  6%,
+  36%,
+  66% {
+    opacity: 1;
+  }
+  26%,
+  56%,
+  92% {
+    opacity: 0;
+    transform: translate(1.5em, 0.9em) scale(1.1) rotate(40deg);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 .rb-dialog-wa {
+  --wa-bg: var(--rb-menu-accent);
+  --rb-bite-1: 0px;
+  --rb-bite-2: 0px;
+  --rb-bite-3: 0px;
+
   position: relative;
   isolation: isolate;
+  overflow: visible;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   width: 100%;
   min-height: 52px;
-  padding: 12px 26px;
+  padding: 12px 2.75em 12px 24px;
   margin-block: 4px;
-  border-radius: 0.35em;
   border: 0;
-  background-color: var(--rb-menu-accent);
+  background: transparent;
   color: #fff7e6;
   font-size: 1rem;
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
   transition:
-    background-color 180ms var(--rb-menu-ease-out),
-    transform 180ms var(--rb-menu-ease-out);
+    transform 300ms ease-out,
+    --rb-bite-1 140ms ease-in,
+    --rb-bite-2 140ms ease-in,
+    --rb-bite-3 140ms ease-in;
 }
 
-.rb-dialog-wa::before {
+.rb-dialog-wa-fill {
+  position: absolute;
+  inset: -0.16em 0;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-mask:
+    radial-gradient(circle at calc(100% + 0.1em) 0%, transparent var(--rb-bite-1), #000 calc(var(--rb-bite-1) + 0.6px)),
+    radial-gradient(circle at calc(100% + 0.1em) 100%, transparent var(--rb-bite-2), #000 calc(var(--rb-bite-2) + 0.6px)),
+    radial-gradient(circle at calc(100% - 0.55em) 50%, transparent var(--rb-bite-3), #000 calc(var(--rb-bite-3) + 0.6px));
+  mask:
+    radial-gradient(circle at calc(100% + 0.1em) 0%, transparent var(--rb-bite-1), #000 calc(var(--rb-bite-1) + 0.6px)),
+    radial-gradient(circle at calc(100% + 0.1em) 100%, transparent var(--rb-bite-2), #000 calc(var(--rb-bite-2) + 0.6px)),
+    radial-gradient(circle at calc(100% - 0.55em) 50%, transparent var(--rb-bite-3), #000 calc(var(--rb-bite-3) + 0.6px));
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.rb-dialog-wa-fill::before {
   content: '';
   position: absolute;
-  inset: -0.14em 0.14em;
-  background: inherit;
+  inset: 0.16em 0;
+  border-radius: 0.35em;
+  background-color: var(--wa-bg);
+  transition: background-color 180ms var(--rb-menu-ease-out);
+}
+
+.rb-dialog-wa-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0 0.14em;
+  background-color: var(--wa-bg);
   mask:
     radial-gradient(53% 100% at 50% 100%, #000 94%, transparent) top / 1.05em 0.25em repeat-x,
     radial-gradient(53% 100% at 50% 0, #000 94%, transparent) bottom / 1.05em 0.25em repeat-x;
-  z-index: -1;
+  transition: background-color 180ms var(--rb-menu-ease-out);
 }
 
-.rb-dialog-wa:hover:not([aria-disabled='true']),
-.rb-dialog-wa:active:not([aria-disabled='true']) {
-  background-color: var(--rb-menu-accent-hover);
-  transform: translateY(-2px);
+.rb-dialog-wa::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0.4em;
+  width: 0.24em;
+  height: 0.24em;
+  border-radius: 50%;
+  background-color: var(--wa-bg);
+  box-shadow:
+    0.5em -0.6em 0 -0.02em var(--wa-bg),
+    0.9em 0.3em 0 0.03em var(--wa-bg),
+    0.2em 0.8em 0 -0.05em var(--wa-bg),
+    1.3em -0.2em 0 -0.04em var(--wa-bg),
+    0.7em -1em 0 -0.06em var(--wa-bg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .rb-dialog-wa:not([data-unavailable='true']):hover {
+    --rb-bite-1: 1.55em;
+    --rb-bite-2: 1.55em;
+    --rb-bite-3: 1.3em;
+    transition:
+      --rb-bite-1 90ms ease-in 30ms,
+      --rb-bite-2 90ms ease-in 260ms,
+      --rb-bite-3 90ms ease-in 490ms;
+    animation: 750ms ease-out both rb-wa-chomp;
+  }
+
+  .rb-dialog-wa:not([data-unavailable='true']):hover::after {
+    animation: 750ms ease-out both rb-wa-crumbs;
+  }
+
+  .rb-dialog-wa:not([aria-disabled='true']):hover {
+    --wa-bg: var(--rb-menu-accent-hover);
+  }
 }
 
 .rb-dialog-wa:focus-visible {
@@ -983,7 +1116,7 @@ html.rb-dialog-lock {
 }
 
 .rb-dialog-wa[aria-disabled='true'] {
-  background-color: #6d4739;
+  --wa-bg: #6d4739;
   color: #fff7e6;
   cursor: not-allowed;
 }
@@ -1058,8 +1191,18 @@ html.rb-dialog-lock {
   .rb-dialog-words,
   .rb-dialog-media,
   .rb-dialog-close,
-  .rb-dialog-wa {
+  .rb-dialog-wa,
+  .rb-dialog-wa::after,
+  .rb-dialog-wa-fill::before,
+  .rb-dialog-wa-fill::after {
     transition: none;
+    animation: none;
+  }
+
+  .rb-dialog-wa:not([data-unavailable='true']):hover {
+    --rb-bite-1: 0px;
+    --rb-bite-2: 0px;
+    --rb-bite-3: 0px;
     animation: none;
   }
 
