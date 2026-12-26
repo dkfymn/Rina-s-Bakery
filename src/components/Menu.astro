@@ -1,6 +1,6 @@
 ---
 import '../styles/menu.css';
-import { MENU_ITEMS } from '../data/menu';
+import { MENU_ITEMS, formatMenuPrice } from '../data/menu';
 import { store } from '../data/store';
 
 // Pola warna 3x3 (Latin square) mengikuti UI/UX mockup agar kartu bersebelahan tidak sama warna.
@@ -25,17 +25,20 @@ const payloadJson = JSON.stringify({
 <section id="menu" class="rb-menu" aria-labelledby="rb-menu-heading">
   <div class="rb-menu-inner">
     <header class="rb-menu-header">
-      <h2 id="rb-menu-heading" class="rb-menu-heading" data-menu-head>
-        <span class="rb-menu-head-mask">
-          <span class="rb-menu-head-line">Pilihan Menu</span>
-        </span>
-        <span class="rb-menu-head-mask">
-          <span class="rb-menu-head-line">{store.name.replace("'", '’')}</span>
-        </span>
-      </h2>
+      <div class="rb-menu-head-group">
+        <h2 id="rb-menu-heading" class="rb-menu-heading" data-menu-head>
+          <span class="rb-menu-head-mask">
+            <span class="rb-menu-head-line">Pilihan Menu</span>
+          </span>
+          <span class="rb-menu-head-mask">
+            <span class="rb-menu-head-line">{store.name.replace("'", '’')}</span>
+          </span>
+        </h2>
+        <span class="rb-menu-count-pill">{MENU_ITEMS.length} JAJANAN PILIHAN</span>
+      </div>
       <p class="rb-menu-lead">
-        Pilih jajanan favoritmu. Ketuk kartu untuk melihat deskripsi, harga, bahan, dan alergen
-        sebelum memesan lewat WhatsApp.
+        Pilih jajanan favoritmu. Klik kartu untuk melihat detail harga, deskripsi, bahan, dan
+        alergen sebelum memesan via WhatsApp.
       </p>
     </header>
 
@@ -70,8 +73,6 @@ const payloadJson = JSON.stringify({
                 data-theme={theme}
                 data-number={formattedNumber}
               >
-                <h3 class="rb-sr-only">{item.name}</h3>
-
                 {/* Layer latar kartu dengan clip-path mengecil dan marquee terstruktur auto-fit */}
                 <span class="rb-menu-bg" aria-hidden="true">
                   <span class="rb-menu-words" data-marquee>
@@ -90,34 +91,44 @@ const payloadJson = JSON.stringify({
                   </span>
                 </span>
 
-                {!item.available && (
-                  <span class="rb-menu-status">Sedang tidak tersedia</span>
-                )}
+                <div class="rb-menu-card-top">
+                  <span class="rb-menu-code" aria-hidden="true">RB-{formattedNumber}</span>
+                  {!item.available && (
+                    <span class="rb-menu-status">TIDAK TERSEDIA</span>
+                  )}
+                </div>
 
                 <div class="rb-menu-stage" data-menu-drift>
-                  <div class="rb-menu-media">
-                    {item.image ? (
-                      <img
-                        src={item.image}
-                        alt={`Foto ${item.name} dari ${store.name}`}
-                        width="560"
-                        height="560"
-                        loading="lazy"
-                        decoding="async"
-                        class="rb-menu-img"
-                      />
-                    ) : (
-                      <div
-                        class="rb-menu-placeholder"
-                        role="img"
-                        aria-label={`Foto ${item.name} menyusul`}
-                      >
-                        <span class="rb-menu-seal" aria-hidden="true">RB · {formattedNumber}</span>
-                        <span class="rb-menu-placeholder-title">{item.name}</span>
-                        <span class="rb-menu-placeholder-label">Foto menyusul</span>
-                      </div>
-                    )}
+                  <div class="rb-menu-frame">
+                    <div class="rb-menu-media">
+                      {item.image ? (
+                        <img
+                          src={item.image}
+                          alt={`Foto ${item.name} dari ${store.name}`}
+                          width="560"
+                          height="560"
+                          loading="lazy"
+                          decoding="async"
+                          class="rb-menu-img"
+                        />
+                      ) : (
+                        <div
+                          class="rb-menu-placeholder"
+                          role="img"
+                          aria-label={`Foto ${item.name} menyusul`}
+                        >
+                          <span class="rb-menu-placeholder-title">{item.name}</span>
+                          <span class="rb-menu-placeholder-label">Foto menyusul</span>
+                        </div>
+                      )}
+                    </div>
                   </div>
+                </div>
+
+                <div class="rb-menu-card-info">
+                  <h3 class="rb-menu-card-name">{item.name}</h3>
+                  <p class="rb-menu-card-price">{formatMenuPrice(item.priceIdr, item.unitLabel)}</p>
+                  <span class="rb-menu-card-link" aria-hidden="true">Lihat Detail &rarr;</span>
                 </div>
 
                 {/* Tombol native penuh kartu: aksesibel tanpa menaruh teks nama/harga di bawah kartu */}
