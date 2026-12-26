@@ -61,7 +61,7 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
         </svg>
     </div>
     <p class="contact__watermark" aria-hidden="true">
-        Tulungagung
+        Tulungagung-Tulungagung-Tulungagung
     </p>
 
     <div class="contact__inner">
@@ -582,7 +582,7 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
                 1,
                 Math.max(0, (viewport - rect.top) / (viewport + rect.height)),
             );
-            watermark.style.setProperty("--drift", (progress - 0.5).toFixed(4));
+            watermark.style.setProperty("--marquee", progress.toFixed(4));
         };
         const requestUpdate = () => {
             if (!frame) frame = requestAnimationFrame(update);
@@ -1066,7 +1066,7 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
     }
 
     .contact--motion .contact__watermark {
-        transform: translate3d(calc(var(--drift, 0) * -64vw), 0, 0)
+        transform: translate3d(calc(var(--marquee, 0) * -33.333%), 0, 0)
             rotate(var(--watermark-tilt));
         will-change: transform;
     }
