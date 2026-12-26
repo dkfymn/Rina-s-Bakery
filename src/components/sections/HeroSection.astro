@@ -1,6 +1,7 @@
 ---
 import '@fontsource/lilita-one/latin-400.css';
 import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/fraunces/soft.css';
 import poster from '../../assets/images/hero-pastel-fallback.webp';
 import { store } from '../../data/store';
 
@@ -10,7 +11,7 @@ const whatsapp = store.whatsappE164 && /^[1-9]\d{7,14}$/.test(store.whatsappE164
 
 // Stretch the outer letters toward the baseline to frame the pastry.
 const words = store.name.replace("'", '’').toUpperCase().split(' ').map((word, i) => {
-  const widths = Array.from(word, letter => letter === 'I' ? .48 : letter === '’' ? .42 : 1);
+  const widths = Array.from(word, letter => letter === 'I' ? .55 : letter === '’' ? .36 : 1);
   const unit = 600 / widths.reduce((total, width) => total + width);
   return Array.from(word, (letter, j) => {
     const distance = (i === 0 ? word.length - j - 1 : j) / (word.length - 1);
@@ -32,9 +33,7 @@ const words = store.name.replace("'", '’').toUpperCase().split(' ').map((word,
         {words.map(word => (
           <svg viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true">
             {word.map(({ letter, transform, width }) => (
-              letter === 'I'
-                ? <rect transform={transform} x="7" y="0" width={width - 14} height="200" rx="6" />
-                : <text transform={transform} y="200" textLength={width} lengthAdjust="spacingAndGlyphs">{letter}</text>
+              <text transform={transform} y="200" textLength={width} lengthAdjust="spacingAndGlyphs">{letter}</text>
             ))}
           </svg>
         ))}
@@ -118,14 +117,15 @@ const words = store.name.replace("'", '’').toUpperCase().split(' ').map((word,
   }
   h1 {
     position: absolute;
-    inset: 19% 7% 31%;
+    inset: 23% 5% 35%;
     margin: 0;
     display: grid;
     grid-template-columns: 43fr 55fr;
     gap: 2%;
-    font: 400 286px/1 'Lilita One', Impact, sans-serif;
+    font: 800 286px/1 'Fraunces Variable', Georgia, serif;
     fill: currentColor;
   }
+  h1 text { font-variation-settings: 'SOFT' 75; }
   h1 span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   h1 svg { width: 100%; height: 100%; overflow: visible; }
   .food {
