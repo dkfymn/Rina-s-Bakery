@@ -1,6 +1,5 @@
 ---
 import '@fontsource/lilita-one/latin-400.css';
-import '@fontsource-variable/fraunces/wght-italic.css';
 import '@fontsource-variable/fraunces/soft.css';
 import poster from '../../assets/images/hero-pastel-fallback.webp';
 import { store } from '../../data/store';
@@ -136,11 +135,12 @@ const words = store.name.replace("'", '’').toUpperCase().split(' ').map((word,
     color: #5e554a;
   }
   .scroll-cue {
+    position: relative;
     display: grid;
     justify-items: center;
-    gap: 16px;
-    margin-top: clamp(8px, 1vh, 16px);
-    transform: translateY(-48px);
+    gap: min(2svh, 16px);
+    margin-top: calc(clamp(8px, 1vh, 16px) - 48px);
+    margin-bottom: 3svh;
     color: #5e554a;
     font: 400 12px/1 'Fraunces Variable', Georgia, serif;
     font-variation-settings: 'SOFT' 75;
@@ -155,7 +155,7 @@ const words = store.name.replace("'", '’').toUpperCase().split(' ').map((word,
   .scroll-cue i {
     display: block;
     width: 2px;
-    height: 44px;
+    height: min(5.5svh, 44px);
     background: linear-gradient(#461c0f 50%, transparent 0) 0 0 / 100% 200%;
     animation: drip 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   }
@@ -167,11 +167,12 @@ const words = store.name.replace("'", '’').toUpperCase().split(' ').map((word,
   @media (max-width: 760px) {
     .scroll-cue { display: none; }
   }
+  @media (min-width: 761px) and (max-height: 720px) {
+    .stage { height: min(80svh, 90svh - 72px); }
+  }
   @media (prefers-reduced-motion: reduce) {
     .scroll-cue i { animation: none; }
-    html { scroll-behavior: auto; }
   }
-  html { scroll-behavior: smooth; }
   @media (max-aspect-ratio: 1/1) {
     .stage { width: 100%; height: min(79svh, 158vw); }
     h1 { inset: 6% 6% 48%; grid-template-columns: 1fr; grid-template-rows: 50% 50%; gap: 0; }
@@ -181,6 +182,7 @@ const words = store.name.replace("'", '’').toUpperCase().split(' ').map((word,
     .tagline { font-size: clamp(0.875rem, 4.4vw, 1rem); }
   }
   @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
     .hero[data-ready] .screen { position: sticky; top: 0; }
     .hero[data-ready]::after { content: ''; display: block; height: 45svh; }
   }
