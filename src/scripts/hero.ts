@@ -1,13 +1,31 @@
 export function enhanceHero(hero: HTMLElement) {
-  const canvas = hero.querySelector('canvas')!;
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-
   function updateHeader() {
     hero.toggleAttribute('data-scrolled', window.scrollY > 20);
   }
   updateHeader();
   window.addEventListener('scroll', updateHeader, { passive: true });
+  const stopScene = mountScene(hero);
+  const removal = new MutationObserver(() => {
+    if (!hero.isConnected) cleanup();
+  });
+  removal.observe(document.body, { childList: true, subtree: true });
+  function onPageHide(event: PageTransitionEvent) {
+    if (!event.persisted) cleanup();
+  }
+  function cleanup() {
+    removal.disconnect();
+    window.removeEventListener('scroll', updateHeader);
+    window.removeEventListener('pagehide', onPageHide);
+    stopScene?.();
+  }
+  window.addEventListener('pagehide', onPageHide);
+  return cleanup;
+}
+
+function mountScene(hero: HTMLElement) {
+  const canvas = hero.querySelector('canvas')!;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
   if (device.connection?.saveData || (device.deviceMemory ?? 8) <= 2 || navigator.hardwareConcurrency <= 2) return;
 
   const controller = new AbortController();
@@ -17,6 +35,7 @@ export function enhanceHero(hero: HTMLElement) {
   let scene: Awaited<ReturnType<typeof import('./hero-scene').createScene>> | undefined;
 
   function stop() {
+    if (signal.aborted) return;
     observer.disconnect();
     controller.abort();
     scene?.dispose();
@@ -62,7 +81,5 @@ export function enhanceHero(hero: HTMLElement) {
   motion.addEventListener('change', update, { signal });
   document.addEventListener('visibilitychange', update, { signal });
   canvas.addEventListener('webglcontextlost', stop, { signal });
-  window.addEventListener('pagehide', (event) => {
-    if (!event.persisted) stop();
-  }, { signal });
+  return stop;
 }

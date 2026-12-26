@@ -1,9 +1,10 @@
 import { expect, test } from 'bun:test';
 import { Group, Vector2 } from 'three';
-import { createFlight, ingredients } from '../src/scripts/ingredient-flight';
+import { createFlight } from '../src/scripts/ingredient-flight';
+import { createParallax, ingredients, motion } from '../src/scripts/ingredient-motion';
 
 function frame(width) {
-  return { width, distance: 5, top: 1.7, bottom: -1.8, copyTop: -.9, copyWidth: 1.25 };
+  return { width, unit: 190, compact: width === 1, distance: 5, top: 1.7, bottom: -1.8, copyTop: -.9, copyWidth: 1.25 };
 }
 
 for (const width of [1, 3]) {
@@ -77,7 +78,7 @@ test('a light mouse sweep responds in one frame and a larger sweep springs back'
   expect(flight.position.x).toBeGreaterThan(2);
   for (let i = 0; i < 300; i++) advance();
   expect(flight.position.x).toBeCloseTo(start, 2);
-  flight.repel(new Vector2(start - .1, 0), 2, .1);
+  flight.repel(new Vector2(start - .1, 0), 1 / 60, true);
   for (let i = 0; i < 60; i++) {
     advance();
     expect(flight.position.x).toBeLessThan(2);
@@ -154,4 +155,73 @@ test('contacts steer the ingredients without adding speed during or after contac
     expect(largestTurn).toBeGreaterThan(.1);
     expect(extraDistance).toBeLessThan(1e-8);
   }
+});
+
+test('mouse and section scroll parallax are time-based and reduced on small screens', () => {
+  function sample(fps, compact) {
+    const parallax = createParallax();
+    parallax.mouse.set(.8, -.4);
+    let shift;
+    for (let i = 0; i < fps / 2; i++) shift = parallax.update(1 / fps, 260, compact);
+    return shift;
+  }
+  const desktop = sample(60, false);
+  expect(desktop.x).toBeGreaterThan(0);
+  expect(desktop.y).toBeGreaterThan(0);
+  expect(sample(120, false).distanceTo(desktop)).toBeLessThan(1e-8);
+  expect(sample(60, true).distanceTo(desktop.multiplyScalar(motion.mobile.amplitude))).toBeLessThan(1e-8);
+});
+
+test('near ingredients shift more than distant ones without changing their sizes', () => {
+  const view = frame(3);
+  const sample = (index, shift) => {
+    const group = new Group();
+    const f = createFlight(group, index, 15);
+    f.move(0, view, 0, new Vector2(shift, 0));
+    return { x: f.position.x, size: group.scale.x, blurred: group.layers.isEnabled(1) };
+  };
+  const near = sample(4, 0);
+  const far = sample(11, 0);
+  expect(near.blurred).toBe(false);
+  expect(far.blurred).toBe(true);
+  expect(sample(4, 15).x - near.x).toBeGreaterThan(sample(11, 15).x - far.x);
+  expect(sample(4, 15).size).toEqual(near.size);
+  expect(sample(11, 15).size).toEqual(far.size);
+});
+
+test('cursor reach adds 40 CSS pixels, spin follows the stroke, and a centred tap stays finite', () => {
+  const view = frame(3);
+  const sample = (direction, gap) => {
+    const group = new Group();
+    const f = createFlight(group, 0, 15);
+    f.move(0, view, 0);
+    const point = f.position.clone();
+    if (direction === 0) {
+      f.repel(point, 1 / 60, true);
+    } else {
+      point.y += f.radius + gap / view.unit;
+      f.sweep(point, new Vector2(direction * .1, 0));
+    }
+    f.settle(1 / 60);
+    f.move(0, view, 0);
+    expect(f.position.length()).toBeFinite();
+    return group.rotation.z;
+  };
+  expect(sample(1, 41)).toBe(0);
+  expect(sample(1, 39)).toBeGreaterThan(0);
+  expect(sample(-1, 39)).toBeLessThan(0);
+  expect(sample(0, 0)).toBeGreaterThan(0);
+});
+
+test('remeasuring the same viewport preserves a deflected orbit on resume', () => {
+  const view = frame(3);
+  const f = createFlight(new Group(), 1, 15);
+  f.move(0, view, 0);
+  for (let i = 1; i <= 60; i++) {
+    f.avoid(f.position.clone().add(new Vector2(.1, 0)), .5);
+    f.move(i / 60, view, 0);
+  }
+  const before = f.position.clone();
+  f.move(1, { ...view }, 0);
+  expect(f.position.distanceTo(before)).toBeLessThan(1e-8);
 });

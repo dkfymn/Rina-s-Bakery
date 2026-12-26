@@ -1,7 +1,8 @@
 import { DirectionalLight, Group, HemisphereLight, Vector2 } from 'three';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { createFlight, ingredients, type FlightView } from './ingredient-flight';
+import { createFlight, type FlightView } from './ingredient-flight';
+import { createParallax, ingredients, motion } from './ingredient-motion';
 import { createCrumbs } from './pastry-crumbs';
 import { createSplit } from './pastry-split';
 import { createStage } from './stage';
@@ -10,11 +11,14 @@ import modelUrl from '../assets/models/hero.glb?url';
 gsap.registerPlugin(ScrollTrigger);
 
 export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, context: WebGL2RenderingContext, fallback: () => void) {
-  const stage = await createStage(canvas, context, modelUrl);
+  const stage = await createStage(canvas, context, modelUrl, motion.depth.backgroundResolution);
   const { scene, camera, model } = stage;
   const sun = new DirectionalLight(0xfff4eb, 2.5);
   sun.position.set(-3, 5, 4);
-  scene.add(sun, new HemisphereLight(0xfff8ee, 0xffd0a6, 1.55));
+  const fill = new HemisphereLight(0xfff8ee, 0xffd0a6, 1.55);
+  sun.layers.enable(1);
+  fill.layers.enable(1);
+  scene.add(sun, fill);
 
   // Keep the transforms baked into each quantized glTF node intact.
   const pastry = new Group();
@@ -35,7 +39,7 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
 
   const sources = ingredients.map(({ name }) => part(name, orbit));
   // Cloning only the transforms keeps the geometry, textures and materials shared.
-  const count = ingredients.length * 3;
+  const count = ingredients.length * ingredients[0].placements.length;
   const flights = Array.from({ length: count }, (_, i) => {
     const source = sources[i % ingredients.length];
     const copy = Math.floor(i / ingredients.length);
@@ -43,9 +47,14 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
     if (copy) orbit.add(group);
     return createFlight(group, i, count);
   });
+  let active = flights;
+  const parallax = createParallax();
   const pointer = new Vector2(10, 10);
   const movement = new Vector2();
-  let pending: PointerEvent | undefined;
+  let mouse: PointerEvent | undefined;
+  let tap: PointerEvent | undefined;
+  let frameCenter = 0;
+  let screenHeight = 0;
   let view: FlightView;
   const progress = { exit: 0 };
   let time = 0;
@@ -67,11 +76,18 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
     const text = copy.getBoundingClientRect();
     const unit = frame.height / 2;
     const center = frame.top + unit;
+    frameCenter = center - screen.top;
+    screenHeight = screen.height;
+    const compact = screen.width <= motion.mobile.width;
+    active = flights.filter(({ group }, i) => {
+      group.visible = !compact || (i + 1) % motion.mobile.hideEvery !== 0;
+      return group.visible;
+    });
     const top = screen.top + header.getBoundingClientRect().height;
     const bottom = wave.getBoundingClientRect().top;
     stage.resize(resolution, frame.height, frame.top - screen.top);
     view = {
-      width: camera.aspect, distance: camera.position.z,
+      width: camera.aspect, distance: camera.position.z, unit, compact,
       top: (center - top) / unit,
       bottom: (center - bottom) / unit,
       copyTop: (center - text.top) / unit,
@@ -79,28 +95,34 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
     };
   }
 
-  function locate(event: PointerEvent) {
-    const rect = food.getBoundingClientRect();
-    const unit = rect.height / 2;
-    pointer.set((event.clientX - rect.left - rect.width / 2) / unit, 1 - (event.clientY - rect.top) / unit);
-    return unit;
-  }
-
-  function float(dt: number, split: number) {
-    // Coalesce input so a fast mouse only needs one layout read per frame.
-    if (pending) movement.divideScalar(locate(pending));
-    for (const flight of flights) {
-      const { radius } = flight;
-      if (movement.lengthSq()) flight.sweep(pointer, movement);
-      flight.repel(pointer, radius + .42, dt);
-      for (const other of flights) {
-        if (flight !== other) flight.avoid(other.position, radius + other.radius);
+  function float(dt: number, split: number, section: DOMRect) {
+    // One section measurement covers every ingredient, including the sticky exit.
+    const top = Math.min(Math.max(0, section.top), section.bottom - screenHeight);
+    const event = tap ?? mouse;
+    if (event) {
+      pointer.set((event.clientX - section.left - section.width / 2) / view.unit,
+        (top + frameCenter - event.clientY) / view.unit);
+    } else {
+      pointer.set(10, 10);
+    }
+    if (mouse) {
+      parallax.mouse.set(pointer.x / view.width, 1 - 2 * (mouse.clientY - top) / screenHeight);
+    } else {
+      parallax.mouse.set(0, 0);
+    }
+    const shift = parallax.update(dt, Math.max(0, -section.top), view.compact);
+    movement.divideScalar(view.unit);
+    for (const flight of active) {
+      if (mouse && movement.lengthSq()) flight.sweep(pointer, movement);
+      if (event) flight.repel(pointer, dt, !!tap);
+      for (const other of active) {
+        if (flight !== other) flight.avoid(other.position, flight.radius + other.radius);
       }
       flight.settle(dt);
     }
-    for (const flight of flights) flight.move(time, view, split);
+    for (const flight of active) flight.move(time, view, split, shift);
     movement.set(0, 0);
-    pending = undefined;
+    tap = undefined;
   }
 
   function draw(now: number) {
@@ -114,10 +136,17 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
       slow = 0;
       resize();
     }
-    const dt = Math.min(.05, elapsed / 1000);
-    time += dt;
+    // Catch up on slower displays without feeding a long step into the springs.
+    const duration = Math.min(motion.maxStep * 4, elapsed / 1000);
+    const steps = Math.max(1, Math.ceil(duration / motion.maxStep));
+    const dt = duration / steps;
     const { exit } = progress;
-    const { split, burstAge } = opening.update(window.scrollY, window.innerHeight, elapsed / 1000, paused);
+    const section = hero.getBoundingClientRect();
+    const { split, burstAge } = opening.update(-section.top, window.innerHeight, elapsed / 1000, paused);
+    for (let i = 0; i < steps; i++) {
+      time += dt;
+      float(dt, split, section);
+    }
     const size = Math.min(1.22 - .12 * split, camera.aspect * (.65 - .18 * split));
     pastry.scale.setScalar(size * (1 - exit * .35));
     pastry.position.y = exit * .5 + .025 * Math.sin(time * 1.2) + (1 - size / 1.22) * .27;
@@ -129,9 +158,8 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
     left.rotation.y = -.72 * split;
     right.rotation.y = .72 * split;
     crumbs(burstAge);
-    float(dt, split);
     try {
-      stage.render();
+      stage.render(resolution >= 1 && active.some(({ group }) => group.layers.isEnabled(1)));
     } catch {
       return fallback();
     }
@@ -141,26 +169,25 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
   function point(event: PointerEvent) {
     if (toggle.getAttribute('aria-pressed') === 'true') return;
     if (event.type === 'pointerdown') {
-      // A tap may end before the next animation frame.
-      locate(event);
-      for (const flight of flights) flight.repel(pointer, flight.radius + .55, .1);
+      // Keep a brief tap until the next frame even if pointerup arrives first.
+      tap = event;
+      release();
       return;
     }
-    pending = event;
-    if (event.pointerType === 'mouse') {
-      movement.x += event.movementX;
-      movement.y -= event.movementY;
-    }
+    if (event.pointerType !== 'mouse' || !(event.target instanceof Node) || !hero.contains(event.target)) return;
+    mouse = event;
+    movement.x += event.movementX;
+    movement.y -= event.movementY;
   }
 
   function release() {
-    pointer.set(10, 10);
-    pending = undefined;
+    mouse = undefined;
     movement.set(0, 0);
   }
 
   function pause() {
     release();
+    tap = undefined;
     events?.abort();
     events = undefined;
     cancelAnimationFrame(frame);
@@ -186,7 +213,8 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
       }, options);
       window.addEventListener('resize', () => { resize(); refresh(); }, options);
       hero.addEventListener('pointerdown', point, options);
-      hero.addEventListener('pointermove', point, options);
+      window.addEventListener('pointermove', point, options);
+      window.addEventListener('blur', release, options);
       hero.addEventListener('pointerleave', release, options);
       window.addEventListener('pointerup', release, options);
       window.addEventListener('pointercancel', release, options);
