@@ -168,10 +168,8 @@ const payloadJson = JSON.stringify({
 
   <div class="rb-dialog-shell">
     <div class="rb-dialog-bar">
-      <div class="rb-dialog-brand-group">
-        <span class="rb-dialog-brand">{store.name.replace("'", '’')}</span>
-        <span class="rb-dialog-no" data-dialog-no aria-hidden="true"></span>
-      </div>
+      <span class="rb-dialog-no" data-dialog-no aria-hidden="true"></span>
+      <span class="rb-dialog-brand">{store.name.replace("'", '’')}</span>
       <button
         type="button"
         class="rb-dialog-close"
@@ -206,6 +204,7 @@ const payloadJson = JSON.stringify({
           <span class="rb-dialog-visual-bg" aria-hidden="true">
             <span class="rb-dialog-words" data-dialog-words data-marquee></span>
           </span>
+          <span class="rb-dialog-stamp" data-dialog-stamp aria-hidden="true"></span>
           <div class="rb-dialog-media" data-dialog-media></div>
         </div>
 
@@ -217,16 +216,6 @@ const payloadJson = JSON.stringify({
           </div>
 
           <p id="rb-dialog-desc" class="rb-dialog-desc" data-dialog-desc></p>
-
-          <section class="rb-dialog-panel" aria-labelledby="rb-dialog-ingredients-heading">
-            <h4 id="rb-dialog-ingredients-heading" class="rb-dialog-subtitle">Daftar Bahan</h4>
-            <div data-dialog-ingredients></div>
-          </section>
-
-          <section class="rb-dialog-panel" aria-labelledby="rb-dialog-allergens-heading">
-            <h4 id="rb-dialog-allergens-heading" class="rb-dialog-subtitle">Info Alergen</h4>
-            <div data-dialog-allergens></div>
-          </section>
 
           <div class="rb-dialog-actions">
             <a
@@ -258,6 +247,40 @@ const payloadJson = JSON.stringify({
               <span data-dialog-wa-label>Pesan via WhatsApp</span>
             </a>
             <p class="rb-dialog-note" data-dialog-note></p>
+          </div>
+
+          <ul class="rb-dialog-meta-row" role="list">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11Z" />
+                <circle cx="12" cy="10" r="2.5" />
+              </svg>
+              <span>COD area {store.codArea}</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" />
+              </svg>
+              <span>Pesan langsung via WhatsApp</span>
+            </li>
+          </ul>
+
+          <div class="rb-dialog-accordions">
+            <details class="rb-dialog-accordion" data-dialog-accordion open>
+              <summary class="rb-dialog-accordion-trigger">
+                <span>Daftar Bahan</span>
+                <span class="rb-dialog-accordion-icon" aria-hidden="true"></span>
+              </summary>
+              <div class="rb-dialog-accordion-body" data-dialog-ingredients></div>
+            </details>
+
+            <details class="rb-dialog-accordion" data-dialog-accordion open>
+              <summary class="rb-dialog-accordion-trigger">
+                <span>Info Alergen</span>
+                <span class="rb-dialog-accordion-icon" aria-hidden="true"></span>
+              </summary>
+              <div class="rb-dialog-accordion-body" data-dialog-allergens></div>
+            </details>
           </div>
         </div>
       </div>

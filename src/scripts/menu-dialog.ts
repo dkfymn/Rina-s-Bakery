@@ -477,7 +477,9 @@ export function initMenuCatalog(): void {
   const shell = dialog.querySelector<HTMLElement>('.rb-dialog-shell');
   const closeButton = dialog.querySelector<HTMLButtonElement>('[data-dialog-close]');
   const dialogNoEl = dialog.querySelector<HTMLElement>('[data-dialog-no]');
+  const dialogStamp = dialog.querySelector<HTMLElement>('[data-dialog-stamp]');
   const dialogVisual = dialog.querySelector<HTMLElement>('[data-dialog-visual]');
+  const accordions = dialog.querySelectorAll<HTMLDetailsElement>('[data-dialog-accordion]');
   const wordsContainer = dialog.querySelector<HTMLElement>('[data-dialog-words]');
   const mediaContainer = dialog.querySelector<HTMLElement>('[data-dialog-media]');
   const statusBadge = dialog.querySelector<HTMLElement>('[data-dialog-status]');
@@ -562,6 +564,12 @@ export function initMenuCatalog(): void {
     dialog.dataset.theme = theme;
     dialogVisual.dataset.on = 'false';
     dialogNoEl.textContent = `No. ${numberLabel}`;
+    if (dialogStamp) {
+      dialogStamp.textContent = item.available ? `RB · ${numberLabel}` : 'Habis';
+    }
+    accordions.forEach((accordion) => {
+      accordion.open = true;
+    });
     renderDialogMarquee(wordsContainer, item.name);
     renderDialogMedia(mediaContainer, item, numberLabel, placeholderTemplate);
     statusBadge.hidden = item.available;
