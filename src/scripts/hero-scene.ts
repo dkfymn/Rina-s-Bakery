@@ -1,7 +1,7 @@
-import { DirectionalLight, Group, HemisphereLight, Vector3 } from 'three';
+import { DirectionalLight, Group, HemisphereLight, Vector2 } from 'three';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { createFlight } from './ingredient-flight';
+import { createFlight, type FlightView } from './ingredient-flight';
 import { createCrumbs } from './pastry-crumbs';
 import { createSplit } from './pastry-split';
 import { createStage } from './stage';
@@ -33,55 +33,81 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
   const orbit = new Group();
   scene.add(orbit);
 
+  // Radius in hero.glb coordinates before applying the visual scale.
   const ingredients = [
-    { source: part('wortel', orbit), scale: 1.5 },
-    { source: part('telur', orbit), scale: .88 },
-    { source: part('daun-bawang', orbit), scale: 1.35 },
-    { source: part('kentang', orbit), scale: 1.15 },
-    { source: part('seledri', orbit), scale: 1.12 },
+    { source: part('wortel', orbit), radius: .15, scale: 1.85 },
+    { source: part('telur', orbit), radius: .263, scale: .65 },
+    { source: part('daun-bawang', orbit), radius: .164, scale: 1.58 },
+    { source: part('kentang', orbit), radius: .161, scale: 1.05 },
+    { source: part('seledri', orbit), radius: .226, scale: 1.22 },
   ];
   // Cloning only the transforms keeps the geometry, textures and materials shared.
   const count = ingredients.length * 3;
   const flights = Array.from({ length: count }, (_, i) => {
-    const { source, scale } = ingredients[i % ingredients.length];
+    const { source, scale, radius } = ingredients[i % ingredients.length];
     const copy = Math.floor(i / ingredients.length);
     const group = copy ? source.clone() : source;
     if (copy) orbit.add(group);
-    return createFlight(group, i, count, scale * (1 - .16 * copy));
+    return createFlight(group, i, count, scale * (1 - .11 * copy), radius);
   });
-  const pointer = new Vector3(10, 10, 0);
-  const hit = new Vector3();
+  const pointer = new Vector2(10, 10);
+  const movement = new Vector2();
+  let pending: PointerEvent | undefined;
+  let view: FlightView;
   const progress = { exit: 0 };
   let time = 0;
   let last = 0;
   let frame = 0;
   let slow = 0;
-  let resolution = 1.5;
+  let resolution = 1.25;
   const toggle = hero.querySelector('button')!;
-  const food = canvas.parentElement!;
+  const food = hero.querySelector<HTMLElement>('.food')!;
+  const copy = hero.querySelector<HTMLElement>('.copy')!;
+  const wave = hero.querySelector('.wave')!;
+  const header = hero.querySelector('header')!;
   let timeline: gsap.core.Timeline | undefined;
   let events: AbortController | undefined;
 
   function resize() {
-    stage.resize(resolution, food.clientHeight);
+    const frame = food.getBoundingClientRect();
+    const screen = canvas.getBoundingClientRect();
+    const text = copy.getBoundingClientRect();
+    const unit = frame.height / 2;
+    const center = frame.top + unit;
+    const top = screen.top + header.getBoundingClientRect().height;
+    const bottom = wave.getBoundingClientRect().top;
+    stage.resize(resolution, frame.height, frame.top - screen.top);
+    view = {
+      width: camera.aspect, distance: camera.position.z,
+      top: (center - top) / unit,
+      bottom: (center - bottom) / unit,
+      copyTop: (center - text.top) / unit,
+      copyWidth: text.width / (2 * unit),
+    };
   }
 
-  function float(dt: number, size: number, split: number) {
+  function locate(event: PointerEvent) {
+    const rect = food.getBoundingClientRect();
+    const unit = rect.height / 2;
+    pointer.set((event.clientX - rect.left - rect.width / 2) / unit, 1 - (event.clientY - rect.top) / unit);
+    return unit;
+  }
+
+  function float(dt: number, split: number) {
+    // Coalesce input so a fast mouse only needs one layout read per frame.
+    if (pending) movement.divideScalar(locate(pending));
     for (const flight of flights) {
-      flight.move(time, camera.aspect, split, size, camera.position.z);
-    }
-    for (const flight of flights) {
-      const { position, scale } = flight.group;
-      const radius = .18 * scale.x;
-      // Project the pointer onto each ingredient's depth plane.
-      hit.copy(pointer).multiplyScalar(1 - position.z / camera.position.z);
-      hit.z = position.z;
-      flight.repel(hit, radius + .36, dt);
+      const { radius } = flight;
+      if (movement.lengthSq()) flight.sweep(pointer, movement);
+      flight.repel(pointer, radius + .42, dt);
       for (const other of flights) {
-        if (flight !== other) flight.repel(other.group.position, radius + .18 * other.group.scale.x, dt);
+        if (flight !== other) flight.repel(other.position, radius + other.radius, dt);
       }
       flight.settle(dt);
     }
+    for (const flight of flights) flight.move(time, view, split);
+    movement.set(0, 0);
+    pending = undefined;
   }
 
   function draw(now: number) {
@@ -100,8 +126,8 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
     const { exit } = progress;
     const { split, burstAge } = opening.update(window.scrollY, window.innerHeight, elapsed / 1000, paused);
     const size = Math.min(1.22 - .12 * split, camera.aspect * (.65 - .18 * split));
-    pastry.scale.setScalar(size);
-    pastry.position.y = .025 * Math.sin(time * 1.2) + (1 - size / 1.22) * .27;
+    pastry.scale.setScalar(size * (1 - exit * .35));
+    pastry.position.y = exit * .5 + .025 * Math.sin(time * 1.2) + (1 - size / 1.22) * .27;
     pastry.rotation.set(.12 * Math.sin(time * .62), .09 * Math.cos(time * .8), -.33 + split * .23);
     whole.visible = split < .001;
     left.visible = right.visible = !whole.visible;
@@ -110,9 +136,7 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
     left.rotation.y = -.72 * split;
     right.rotation.y = .72 * split;
     crumbs(burstAge);
-    float(dt, size, split);
-    scene.position.y = exit * .5;
-    scene.scale.setScalar(1 - exit * .35);
+    float(dt, split);
     try {
       stage.render();
     } catch {
@@ -123,28 +147,27 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
 
   function point(event: PointerEvent) {
     if (toggle.getAttribute('aria-pressed') === 'true') return;
-    const rect = canvas.getBoundingClientRect();
-    const frame = food.getBoundingClientRect();
-    pointer.set(
-      ((event.clientX - rect.left) / rect.width * 2 - 1) * camera.aspect,
-      1 - (event.clientY - frame.top) / frame.height * 2,
-      0,
-    );
-    for (const { group, velocity, push } of flights) {
-      if (event.type === 'pointerdown') {
-        hit.subVectors(group.position, pointer);
-        velocity.addScaledVector(hit.normalize(), 1.1);
-      } else if (event.pointerType === 'mouse') {
-        const depth = 1 - group.position.z / camera.position.z;
-        const distance = Math.hypot(group.position.x / depth - pointer.x, group.position.y / depth - pointer.y);
-        const influence = Math.max(0, 1 - distance / (.25 + .21 * group.scale.x));
-        const factor = 2 * influence * depth / frame.height;
-        push(event.movementX * factor, -event.movementY * factor);
-      }
+    if (event.type === 'pointerdown') {
+      // A tap may end before the next animation frame.
+      locate(event);
+      for (const flight of flights) flight.repel(pointer, flight.radius + .55, .1);
+      return;
+    }
+    pending = event;
+    if (event.pointerType === 'mouse') {
+      movement.x += event.movementX;
+      movement.y -= event.movementY;
     }
   }
 
+  function release() {
+    pointer.set(10, 10);
+    pending = undefined;
+    movement.set(0, 0);
+  }
+
   function pause() {
+    release();
     events?.abort();
     events = undefined;
     cancelAnimationFrame(frame);
@@ -169,10 +192,11 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
         if (!paused) draw(performance.now());
       }, options);
       window.addEventListener('resize', () => { resize(); refresh(); }, options);
-      window.addEventListener('pointerdown', point, options);
-      window.addEventListener('pointermove', point, options);
-      window.addEventListener('pointerup', () => pointer.set(10, 10, 0), options);
-      window.addEventListener('pointercancel', () => pointer.set(10, 10, 0), options);
+      hero.addEventListener('pointerdown', point, options);
+      hero.addEventListener('pointermove', point, options);
+      hero.addEventListener('pointerleave', release, options);
+      window.addEventListener('pointerup', release, options);
+      window.addEventListener('pointercancel', release, options);
       resize();
       timeline = gsap.timeline({
         scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: .25 },

@@ -13,14 +13,14 @@ export async function createStage(canvas: HTMLCanvasElement, context: WebGL2Rend
   const camera = new PerspectiveCamera(MathUtils.radToDeg(2 * Math.atan(1 / distance)), 1, .1, 20);
   camera.position.z = distance;
 
-  function resize(limit = 1.5, frameHeight = canvas.clientHeight) {
+  function resize(limit: number, frameHeight: number, frameTop: number) {
     const width = canvas.clientWidth;
     const height = Math.max(canvas.clientHeight, 1);
-    renderer.setPixelRatio(Math.min(devicePixelRatio, limit));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, limit, Math.sqrt(2_000_000 / (width * height))));
     renderer.setSize(width, height, false);
-    // Extend the view above the original frame without shifting the focal point.
+    // The canvas covers the hero, but the pastry stays centred in its food frame.
     const frame = Math.max(1, frameHeight);
-    camera.setViewOffset(width, frame, 0, frame - height, width, height);
+    camera.setViewOffset(width, frame, 0, -frameTop, width, height);
   }
 
   function dispose() {
