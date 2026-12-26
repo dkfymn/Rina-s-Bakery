@@ -52,6 +52,14 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
     data-opening-hours={JSON.stringify(store.openingHours)}
     data-closed-days={JSON.stringify(store.closedDays)}
 >
+    <div class="contact__wave contact__wave--top" aria-hidden="true">
+        <svg viewBox="0 0 1440 64" preserveAspectRatio="none" focusable="false">
+            <path
+                fill="currentColor"
+                d="M0 0H1440V20C1320 52 1200 64 1080 46C960 28 840 4 720 10C600 16 480 54 360 58C240 62 120 48 0 30Z"
+            ></path>
+        </svg>
+    </div>
     <p class="contact__watermark" aria-hidden="true">
         Tulungagung
     </p>
@@ -438,6 +446,14 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
             <StoreMap />
         </div>
     </div>
+    <div class="contact__wave contact__wave--bottom" aria-hidden="true">
+        <svg viewBox="0 0 1440 64" preserveAspectRatio="none" focusable="false">
+            <path
+                fill="currentColor"
+                d="M0 0H1440V20C1320 52 1200 64 1080 46C960 28 840 4 720 10C600 16 480 54 360 58C240 62 120 48 0 30Z"
+            ></path>
+        </svg>
+    </div>
 </section>
 
 <script>
@@ -487,6 +503,29 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
         !window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
         initContactMotion(section);
+    }
+
+    if (section) {
+        initTitleHover(section);
+    }
+
+    function initTitleHover(root: HTMLElement): void {
+        const chars = root.querySelectorAll<HTMLElement>(
+            ".contact__title-char:not(.contact__title-char--space)",
+        );
+        chars.forEach((char) => {
+            char.addEventListener("pointerenter", () => {
+                char.classList.add("is-lit");
+                char.classList.remove("is-hopping");
+                void char.offsetWidth;
+                char.classList.add("is-hopping");
+            });
+            char.addEventListener("animationend", (event) => {
+                if (event.animationName === "contact-title-hop") {
+                    char.classList.remove("is-hopping");
+                }
+            });
+        });
     }
 
     function initContactMotion(root: HTMLElement): void {
@@ -548,6 +587,7 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
         --cream-200: #f6efe0;
         --cream-300: #f5e6c8;
         --terracotta: #b53d25;
+        --wave-height: clamp(40px, 5vw, 64px);
         --font-display:
             "Fraunces Variable", Fraunces, Georgia, "Times New Roman", serif;
         --font-body:
@@ -562,11 +602,42 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
         font-family: var(--font-body);
     }
 
+    .contact__wave {
+        position: absolute;
+        left: 0;
+        right: 0;
+        z-index: 0;
+        height: var(--wave-height);
+        color: var(--gold-400);
+        line-height: 0;
+        pointer-events: none;
+    }
+
+    .contact__wave svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    .contact__wave--top {
+        top: 0;
+    }
+
+    .contact__wave--bottom {
+        bottom: 0;
+        color: var(--cream-200);
+    }
+
+    .contact__wave--bottom svg {
+        transform: scaleY(-1);
+    }
+
     .contact__watermark {
         position: absolute;
-        top: clamp(200px, 30vw, 444px);
+        top: clamp(180px, 20vw, 300px);
         left: -3%;
         z-index: 0;
+        --watermark-tilt: 8deg;
         margin: 0;
         font-family: var(--font-display);
         font-size: clamp(6.75rem, 13vw, 11.75rem);
@@ -577,6 +648,8 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
         white-space: nowrap;
         color: transparent;
         -webkit-text-stroke: 2px rgba(255, 253, 247, 0.14);
+        transform: rotate(var(--watermark-tilt));
+        transform-origin: left top;
         user-select: none;
         pointer-events: none;
     }
@@ -623,40 +696,38 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
         display: inline-block;
         color: var(--cream-100);
         transform-origin: 50% 80%;
+        transition: color 360ms ease;
+    }
+
+    .contact__title-char.is-lit {
+        color: var(--gold-400);
     }
 
     .contact__title-char--space {
         pointer-events: none;
     }
 
-    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-        .contact__title-char:not(.contact__title-char--space) {
-            transition: color 240ms ease;
-            will-change: transform;
-        }
-
-        .contact__title-char:not(.contact__title-char--space):hover {
-            color: var(--gold-400);
-            animation: contact-title-hop 760ms cubic-bezier(0.3, 1.35, 0.6, 1);
-        }
-    }
-
-    @media (hover: hover) and (prefers-reduced-motion: reduce) {
-        .contact__title-char:not(.contact__title-char--space):hover {
-            color: var(--gold-400);
+    @media (prefers-reduced-motion: no-preference) {
+        .contact__title-char.is-hopping {
+            animation: contact-title-hop 800ms cubic-bezier(0.37, 0, 0.63, 1);
         }
     }
 
     @keyframes contact-title-hop {
-        0%,
-        100% {
+        0% {
             transform: translateY(0);
         }
-        42% {
-            transform: translateY(-0.2em) rotate(-3deg);
+        32% {
+            transform: translateY(-0.18em);
         }
-        74% {
-            transform: translateY(0.02em) rotate(2deg);
+        60% {
+            transform: translateY(0.015em);
+        }
+        80% {
+            transform: translateY(-0.02em);
+        }
+        100% {
+            transform: translateY(0);
         }
     }
 
@@ -845,9 +916,8 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
         inset: 0;
         z-index: -1;
         background: var(--gold-400);
-        transform: scale(0);
-        transform-origin: 50% 100%;
-        transition: transform 650ms cubic-bezier(0.25, 0.8, 0.25, 1);
+        clip-path: circle(0% at 50% 100%);
+        transition: clip-path 900ms cubic-bezier(0.4, 0, 0.2, 1);
         pointer-events: none;
     }
 
@@ -877,7 +947,7 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
 
     .pill:not(:disabled):hover::before,
     .pill:not(:disabled):focus-visible::before {
-        transform: scale(1);
+        clip-path: circle(150% at 50% 100%);
     }
 
     .pill--pending,
@@ -968,9 +1038,8 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
         z-index: -1;
         border-radius: inherit;
         background: var(--gold-400);
-        transform: scale(0);
-        transform-origin: 50% 100%;
-        transition: transform 650ms cubic-bezier(0.25, 0.8, 0.25, 1);
+        clip-path: circle(0% at 50% 100%);
+        transition: clip-path 900ms cubic-bezier(0.4, 0, 0.2, 1);
         pointer-events: none;
     }
 
@@ -982,7 +1051,8 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
     }
 
     .contact--motion .contact__watermark {
-        transform: translate3d(calc(var(--drift, 0) * -16vw), 0, 0);
+        transform: translate3d(calc(var(--drift, 0) * -16vw), 0, 0)
+            rotate(var(--watermark-tilt));
         will-change: transform;
     }
 
@@ -1015,7 +1085,7 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
         }
 
         .highlight:hover .highlight__label::before {
-            transform: scale(1);
+            clip-path: circle(150% at 50% 100%);
         }
     }
 
@@ -1053,6 +1123,7 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
 
         .contact__watermark {
             top: 232px;
+            --watermark-tilt: 5deg;
         }
 
         .contact__inner {
@@ -1095,7 +1166,7 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
         }
 
         .contact--motion .contact__watermark {
-            transform: none;
+            transform: rotate(var(--watermark-tilt));
         }
 
         .contact--motion .contact__actions > li,
