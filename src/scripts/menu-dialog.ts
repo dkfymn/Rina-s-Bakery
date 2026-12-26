@@ -2,14 +2,11 @@
  * Interaksi katalog menu dan dialog detail produk Rina's Bakery (Issue #5).
  *
  * Fitur:
- * - Auto-fit font-size pada baris marquee `[data-fit]` agar tulisan latar selalu terstruktur
- *   dan tidak pernah menabrak pinggir kartu (seperti `data-fit` di kesbeke.onform.studio/#zuur).
- * - State hover kartu murni dikendalikan `data-on="true"` (reset penuh saat dialog buka/tutup
- *   sehingga kartu kembali normal setelah keluar dari detail produk).
- * - Badge kursor bulat `"LIHAT"` mengikuti pointer di atas kartu desktop aktif (`pointer: fine`).
- * - Kartu produk di dalam `<dialog>` memakai animasi `clip-path` + marquee + tilt seperti katalog.
- * - Dialog `<dialog>` full-viewport dengan FLIP, DOM API aman (tanpa `innerHTML`), dan tutup via
- *   tombol Tutup, backdrop, Escape, atau Back HP (`history.pushState`/`popstate`).
+ * - Judul interaktif per karakter sesuai docs/DESIGN_DECISIONS.md bagian 2.
+ * - State hover kartu dikendalikan `data-on="true"` hanya dari mouse/pen/Tab (reset saat dialog buka/tutup).
+ * - Badge kursor bulat `"LIHAT"` mengikuti pointer di atas kartu aktif desktop (`pointer: fine`).
+ * - Dialog `<dialog>` full-viewport dengan FLIP, DOM API aman (tanpa `innerHTML`), fallback
+ *   gambar bila foto gagal dimuat, dan tutup via tombol Tutup, backdrop, Escape, atau Back HP.
  */
 
 import {
@@ -18,12 +15,18 @@ import {
   type MenuItem,
 } from '../data/menu';
 
+type MenuPayloadItem = MenuItem & {
+  imageAlt?: string;
+};
+
 type MenuPayload = {
-  items: MenuItem[];
+  items: MenuPayloadItem[];
   whatsappE164: string | null;
 };
 
 const CLOSE_FALLBACK_MS = 280;
+const HOP_DURATION_MS = 800;
+const RESET_DELAY_MS = 500;
 
 function parseMenuPayload(element: Element | null): MenuPayload | null {
   if (!element?.textContent) {
@@ -41,14 +44,20 @@ function parseMenuPayload(element: Element | null): MenuPayload | null {
       return null;
     }
 
-    const items = record.items.filter(
-      (entry): entry is MenuItem =>
-        Boolean(entry) &&
-        typeof entry === 'object' &&
-        typeof (entry as MenuItem).id === 'string' &&
-        typeof (entry as MenuItem).name === 'string' &&
-        typeof (entry as MenuItem).available === 'boolean',
-    );
+    const items = record.items
+      .filter(
+        (entry): entry is MenuPayloadItem =>
+          Boolean(entry) &&
+          typeof entry === 'object' &&
+          typeof (entry as MenuItem).id === 'string' &&
+          typeof (entry as MenuItem).name === 'string' &&
+          typeof (entry as MenuItem).available === 'boolean',
+      )
+      .map((entry) => ({
+        ...entry,
+        imageAlt:
+          typeof entry.imageAlt === 'string' ? entry.imageAlt : undefined,
+      }));
 
     const whatsappE164 =
       typeof record.whatsappE164 === 'string' ? record.whatsappE164 : null;
@@ -112,65 +121,49 @@ function renderAllergens(container: HTMLElement, item: MenuItem): void {
   container.replaceChildren(list);
 }
 
-/**
- * Menyesuaikan ukuran font baris `[data-fit]` agar pas di dalam lebar kartu dengan margin aman
- * di kiri & kanan (tidak pernah menabrak pinggir kartu untuk nama pendek maupun panjang).
- */
-function fitMarqueeLines(root: ParentNode): void {
-  const marquees = root.querySelectorAll<HTMLElement>('[data-marquee]');
-  marquees.forEach((marquee) => {
-    const hostWidth = marquee.clientWidth;
-    if (hostWidth <= 0) {
-      return;
-    }
-
-    // Sisakan ruang aman ~14% total (7% kiri + 7% kanan) agar huruf tidak menyentuh tepi clip-path.
-    const safeWidth = hostWidth * 0.82;
-    const maxFontSize = hostWidth * 0.21;
-    const fitNodes = marquee.querySelectorAll<HTMLElement>('[data-fit]');
-
-    fitNodes.forEach((node) => {
-      node.style.fontSize = `${maxFontSize.toFixed(1)}px`;
-      const measuredWidth = node.scrollWidth;
-      if (measuredWidth > safeWidth && measuredWidth > 0) {
-        const scaled = (maxFontSize * (safeWidth / measuredWidth)) * 0.98;
-        node.style.fontSize = `${Math.max(14, scaled).toFixed(1)}px`;
-      }
-    });
-  });
-}
-
-function renderDialogMedia(
+function renderPlaceholder(
   container: HTMLElement,
-  item: MenuItem,
+  itemName: string,
   placeholderTemplate: HTMLTemplateElement | null,
 ): void {
-  if (item.image) {
-    const img = document.createElement('img');
-    img.src = item.image;
-    img.alt = `Foto ${item.name} dari Rina's Bakery`;
-    img.width = 720;
-    img.height = 720;
-    img.className = 'rb-dialog-img';
-    container.replaceChildren(img);
-    return;
-  }
-
   if (placeholderTemplate) {
     const fragment = placeholderTemplate.content.cloneNode(true) as DocumentFragment;
     const frame = fragment.querySelector<HTMLElement>('[data-placeholder-frame]');
     const title = fragment.querySelector<HTMLElement>('[data-placeholder-title]');
     if (frame) {
-      frame.setAttribute('aria-label', `Foto ${item.name} menyusul`);
+      frame.setAttribute('aria-label', `Foto ${itemName} menyusul`);
     }
     if (title) {
-      title.textContent = item.name;
+      title.textContent = itemName;
     }
     container.replaceChildren(fragment);
     return;
   }
 
-  container.replaceChildren(createInfoParagraph(`Foto ${item.name} menyusul.`));
+  container.replaceChildren(createInfoParagraph(`Foto ${itemName} menyusul.`));
+}
+
+function renderDialogMedia(
+  container: HTMLElement,
+  item: MenuPayloadItem,
+  placeholderTemplate: HTMLTemplateElement | null,
+): void {
+  if (item.image) {
+    const img = document.createElement('img');
+    img.src = item.image;
+    img.alt = item.imageAlt ?? `Foto ${item.name} dari Rina's Bakery`;
+    img.width = 720;
+    img.height = 720;
+    img.decoding = 'async';
+    img.className = 'rb-dialog-img';
+    img.addEventListener('error', () => {
+      renderPlaceholder(container, item.name, placeholderTemplate);
+    });
+    container.replaceChildren(img);
+    return;
+  }
+
+  renderPlaceholder(container, item.name, placeholderTemplate);
 }
 
 function setFlipOriginFromCard(shell: HTMLElement, trigger: HTMLButtonElement): void {
@@ -197,6 +190,48 @@ function setFlipOriginFromCard(shell: HTMLElement, trigger: HTMLButtonElement): 
   shell.style.setProperty('--rb-flip-sy', sy.toFixed(3));
 }
 
+function bindTitleHover(section: HTMLElement, reducedMotion: boolean): void {
+  if (reducedMotion) {
+    return;
+  }
+
+  const chars = section.querySelectorAll<HTMLElement>(
+    '.rb-menu-title-char:not(.rb-menu-title-char--space)',
+  );
+  const resetTimers = new WeakMap<HTMLElement, number>();
+
+  const scheduleReset = (char: HTMLElement, delay: number): void => {
+    const current = resetTimers.get(char);
+    if (current !== undefined) {
+      window.clearTimeout(current);
+    }
+    const timer = window.setTimeout(() => {
+      char.classList.remove('is-lit');
+      char.classList.remove('is-hopping');
+      resetTimers.delete(char);
+    }, delay);
+    resetTimers.set(char, timer);
+  };
+
+  chars.forEach((char) => {
+    char.addEventListener('pointerenter', () => {
+      char.classList.add('is-lit');
+      char.classList.remove('is-hopping');
+      void char.offsetWidth;
+      char.classList.add('is-hopping');
+      scheduleReset(char, HOP_DURATION_MS + RESET_DELAY_MS);
+    });
+
+    char.addEventListener('animationend', (event) => {
+      if (event.animationName === 'rb-menu-title-hop') {
+        char.classList.remove('is-hopping');
+        scheduleReset(char, RESET_DELAY_MS);
+      }
+    });
+  });
+}
+
+/** Hover kartu hanya dari mouse/pen/Tab, plus badge kursor bulat LIHAT mengikuti pointer desktop. */
 function bindCardHoverAndCursor(
   section: HTMLElement,
   cards: NodeListOf<HTMLElement>,
@@ -279,6 +314,7 @@ function bindCardHoverAndCursor(
       if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
         activate();
         if (enableCursorBadge && !isUnavailable && cursorBadge) {
+          cursorBadge.dataset.theme = card.dataset.theme ?? 'gold';
           pointerX = event.clientX;
           pointerY = event.clientY;
           visible = true;
@@ -325,7 +361,7 @@ function bindCardHoverAndCursor(
   return { hideCursor, resetAllCards };
 }
 
-function bindScrollRevealAndDrift(
+function bindScrollReveal(
   section: HTMLElement,
   reducedMotion: boolean,
 ): void {
@@ -379,39 +415,6 @@ function bindScrollRevealAndDrift(
       observer.observe(item);
     }
   });
-
-  const driftTargets = Array.from(
-    section.querySelectorAll<HTMLElement>('[data-menu-drift]'),
-  );
-  if (driftTargets.length === 0) {
-    return;
-  }
-
-  let rafId = 0;
-  const updateDrift = () => {
-    rafId = 0;
-    const viewportHeight = window.innerHeight || 1;
-    for (const el of driftTargets) {
-      const rect = el.getBoundingClientRect();
-      if (rect.bottom < -80 || rect.top > viewportHeight + 80) {
-        continue;
-      }
-      const progress = (rect.top + rect.height / 2) / viewportHeight;
-      const clamped = Math.max(0, Math.min(1, progress));
-      const driftPct = ((0.5 - clamped) * 5).toFixed(2);
-      el.style.setProperty('--rb-drift', `${driftPct}%`);
-    }
-  };
-
-  const scheduleDrift = () => {
-    if (!rafId) {
-      rafId = window.requestAnimationFrame(updateDrift);
-    }
-  };
-
-  updateDrift();
-  window.addEventListener('scroll', scheduleDrift, { passive: true });
-  window.addEventListener('resize', scheduleDrift, { passive: true });
 }
 
 export function initMenuCatalog(): void {
@@ -465,7 +468,7 @@ export function initMenuCatalog(): void {
 
   dialog.dataset.rbMenuBound = 'true';
 
-  const itemsById = new Map<string, MenuItem>(
+  const itemsById = new Map<string, MenuPayloadItem>(
     payload.items.map((item) => [item.id, item]),
   );
 
@@ -477,25 +480,16 @@ export function initMenuCatalog(): void {
   let isClosing = false;
 
   const cards = section.querySelectorAll<HTMLElement>('[data-menu-card]');
+  bindTitleHover(section, reducedMotionQuery.matches);
   const { hideCursor, resetAllCards } = bindCardHoverAndCursor(
     section,
     cards,
     cursorBadge,
     reducedMotionQuery.matches,
   );
-  bindScrollRevealAndDrift(section, reducedMotionQuery.matches);
+  bindScrollReveal(section, reducedMotionQuery.matches);
 
-  // Pasang auto-fit teks marquee saat muat awal, font siap, dan perubahan ukuran layar
-  const refitAll = () => {
-    fitMarqueeLines(section);
-  };
-  refitAll();
-  window.addEventListener('resize', refitAll, { passive: true });
-  if (document.fonts?.ready) {
-    document.fonts.ready.then(refitAll).catch(() => {});
-  }
-
-  const populateDialog = (item: MenuItem, theme: string, numberLabel: string) => {
+  const populateDialog = (item: MenuPayloadItem, theme: string, numberLabel: string) => {
     dialog.dataset.theme = theme;
     dialogNoEl.textContent = `RB-${numberLabel}`;
     if (dialogStamp) {
@@ -542,7 +536,6 @@ export function initMenuCatalog(): void {
     document.documentElement.classList.remove('rb-dialog-lock');
     isClosing = false;
 
-    // Pastikan seluruh kartu katalog kembali ke state diam saat kembali dari detail produk
     hideCursor();
     resetAllCards();
 
@@ -597,7 +590,7 @@ export function initMenuCatalog(): void {
     shell.addEventListener('transitionend', onDone);
   };
 
-  const openDialog = (item: MenuItem, trigger: HTMLButtonElement) => {
+  const openDialog = (item: MenuPayloadItem, trigger: HTMLButtonElement) => {
     if (dialog.open || isClosing) {
       return;
     }

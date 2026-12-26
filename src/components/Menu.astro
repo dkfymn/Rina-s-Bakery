@@ -1,9 +1,13 @@
 ---
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/plus-jakarta-sans';
 import '../styles/menu.css';
+import { Image, getImage } from 'astro:assets';
 import { MENU_ITEMS, formatMenuPrice } from '../data/menu';
+import { MENU_PHOTOS } from '../data/menu-images';
 import { store } from '../data/store';
 
-// Pola warna 3x3 (Latin square) mengikuti UI/UX mockup agar kartu bersebelahan tidak sama warna.
+// Pola warna 3x3 (Latin square) agar kartu bersebelahan tidak memakai warna latar yang sama.
 const CARD_THEMES = [
   'gold',
   'espresso',
@@ -16,8 +20,45 @@ const CARD_THEMES = [
   'espresso',
 ] as const;
 
+// Dekoratif saja (aria-hidden): golongan rasa umum jajanan, bukan data resep toko.
+const MARQUEE_TAGLINE: Record<string, string> = {
+  pastel: 'JAJANAN GURIH',
+  risol: 'JAJANAN GURIH',
+  'sosis-solo': 'JAJANAN GURIH',
+  donat: 'JAJANAN MANIS',
+  'putu-ayu': 'JAJANAN MANIS',
+  'kue-lapis': 'JAJANAN MANIS',
+  'kue-lumpur': 'JAJANAN MANIS',
+  lemper: 'JAJANAN GURIH',
+  apem: 'JAJANAN MANIS',
+};
+
+const headingLines = ['Pilihan Menu', store.name.replace("'", '’')];
+const headingLabel = headingLines.join(' ');
+
+const dialogItems = await Promise.all(
+  MENU_ITEMS.map(async (item) => {
+    const photo = MENU_PHOTOS[item.id];
+    const optimized = photo
+      ? await getImage({
+          src: photo.image,
+          width: 720,
+          height: 720,
+          format: 'webp',
+          quality: 80,
+        })
+      : null;
+
+    return {
+      ...item,
+      image: optimized?.src ?? item.image,
+      imageAlt: photo?.alt ?? `Foto ${item.name} dari ${store.name}`,
+    };
+  }),
+);
+
 const payloadJson = JSON.stringify({
-  items: MENU_ITEMS,
+  items: dialogItems,
   whatsappE164: store.whatsappE164,
 }).replace(/</g, '\\u003c');
 ---
@@ -26,13 +67,29 @@ const payloadJson = JSON.stringify({
   <div class="rb-menu-inner">
     <header class="rb-menu-header">
       <div class="rb-menu-head-group">
-        <h2 id="rb-menu-heading" class="rb-menu-heading" data-menu-head>
-          <span class="rb-menu-head-mask">
-            <span class="rb-menu-head-line">Pilihan Menu</span>
-          </span>
-          <span class="rb-menu-head-mask">
-            <span class="rb-menu-head-line">{store.name.replace("'", '’')}</span>
-          </span>
+        <h2
+          id="rb-menu-heading"
+          class="rb-menu-heading"
+          aria-label={headingLabel}
+          data-menu-head
+        >
+          {headingLines.map((line) => (
+            <span class="rb-menu-head-mask">
+              <span class="rb-menu-head-line">
+                {Array.from(line).map((char) => (
+                  <span
+                    class:list={[
+                      'rb-menu-title-char',
+                      { 'rb-menu-title-char--space': char === ' ' },
+                    ]}
+                    aria-hidden="true"
+                  >
+                    {char === ' ' ? '\u00A0' : char}
+                  </span>
+                ))}
+              </span>
+            </span>
+          ))}
         </h2>
         <span class="rb-menu-count-pill">{MENU_ITEMS.length} JAJANAN PILIHAN</span>
       </div>
@@ -52,14 +109,15 @@ const payloadJson = JSON.stringify({
           const theme = CARD_THEMES[index % CARD_THEMES.length];
           const formattedNumber = String(index + 1).padStart(2, '0');
           const upperName = item.name.toUpperCase();
-          const upperCity = store.codArea.toUpperCase();
+          const tagline = MARQUEE_TAGLINE[item.id] ?? 'RINA’S BAKERY';
+          const photo = MENU_PHOTOS[item.id];
 
           return (
             <li
               class="rb-menu-item"
               id={`menu-${item.id}`}
               data-menu-rise
-              style={`--rb-stagger: ${(index % 3) * 65}ms;`}
+              style={`--rb-stagger: ${(index % 3) * 60}ms;`}
             >
               <article
                 class:list={[
@@ -73,19 +131,18 @@ const payloadJson = JSON.stringify({
                 data-theme={theme}
                 data-number={formattedNumber}
               >
-                {/* Layer latar kartu dengan clip-path mengecil dan marquee terstruktur auto-fit */}
+                {/* Latar hover krem + 5 baris marquee selang-seling nama/golongan, arah bergantian */}
                 <span class="rb-menu-bg" aria-hidden="true">
-                  <span class="rb-menu-words" data-marquee>
-                    {[0, 1].map(() => (
-                      <span class="rb-menu-words-half">
-                        {[0, 1].map(() => (
-                          <span class="rb-menu-words-block">
-                            <span class="rb-menu-words-sub">RINA’S BAKERY</span>
-                            <span class="rb-menu-words-big" data-fit>{upperName}</span>
-                            <span class="rb-menu-words-sub">{upperCity}</span>
-                            <span class="rb-menu-words-big" data-fit>JAJANAN</span>
-                          </span>
-                        ))}
+                  <span class="rb-menu-words">
+                    {[0, 1, 2, 3, 4].map((row) => (
+                      <span class:list={['rb-menu-words-row', row % 2 === 1 && 'rb-menu-words-row--rev']}>
+                        <span class="rb-menu-words-track">
+                          {[0, 1, 2, 3, 4, 5].map(() => (
+                            <span class="rb-menu-words-item">
+                              {row % 2 === 0 ? upperName : tagline}
+                            </span>
+                          ))}
+                        </span>
                       </span>
                     ))}
                   </span>
@@ -98,31 +155,31 @@ const payloadJson = JSON.stringify({
                   )}
                 </div>
 
-                <div class="rb-menu-stage" data-menu-drift>
-                  <div class="rb-menu-frame">
-                    <div class="rb-menu-media">
-                      {item.image ? (
-                        <img
-                          src={item.image}
-                          alt={`Foto ${item.name} dari ${store.name}`}
-                          width="560"
-                          height="560"
-                          loading="lazy"
-                          decoding="async"
-                          class="rb-menu-img"
-                        />
-                      ) : (
-                        <div
-                          class="rb-menu-placeholder"
-                          role="img"
-                          aria-label={`Foto ${item.name} menyusul`}
-                        >
-                          <span class="rb-menu-placeholder-title">{item.name}</span>
-                          <span class="rb-menu-placeholder-label">Foto menyusul</span>
-                        </div>
-                      )}
+                <div class="rb-menu-stage">
+                  {photo ? (
+                    <Image
+                      src={photo.image}
+                      alt={photo.alt}
+                      widths={[320, 480, 640]}
+                      sizes="(min-width: 860px) 300px, (min-width: 520px) 40vw, 78vw"
+                      width={480}
+                      height={480}
+                      format="webp"
+                      quality={80}
+                      loading="lazy"
+                      decoding="async"
+                      class="rb-menu-img"
+                    />
+                  ) : (
+                    <div
+                      class="rb-menu-placeholder"
+                      role="img"
+                      aria-label={`Foto ${item.name} menyusul`}
+                    >
+                      <span class="rb-menu-placeholder-title">{item.name}</span>
+                      <span class="rb-menu-placeholder-label">Foto menyusul</span>
                     </div>
-                  </div>
+                  )}
                 </div>
 
                 <div class="rb-menu-card-info">
@@ -131,7 +188,7 @@ const payloadJson = JSON.stringify({
                   <span class="rb-menu-card-link" aria-hidden="true">Lihat Detail &rarr;</span>
                 </div>
 
-                {/* Tombol native penuh kartu: aksesibel tanpa menaruh teks nama/harga di bawah kartu */}
+                {/* Tombol native penuh kartu: area klik/tap penuh dan fokus keyboard rapi */}
                 <button
                   type="button"
                   class="rb-menu-trigger"
@@ -226,7 +283,6 @@ const payloadJson = JSON.stringify({
               target="_blank"
               rel="noopener noreferrer"
             >
-              <span class="rb-dialog-wa-fill" aria-hidden="true"></span>
               <svg
                 class="rb-dialog-wa-icon"
                 viewBox="0 0 24 24"
