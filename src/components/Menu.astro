@@ -167,16 +167,6 @@ const payloadJson = JSON.stringify({
   aria-labelledby="rb-dialog-title"
   aria-describedby="rb-dialog-desc"
 >
-  {/* Latar tipografi editorial penuh "RINA’S BAKERY" agar tampilan detail tidak polos */}
-  <div class="rb-dialog-page-bg" aria-hidden="true">
-    <span>RINA’S BAKERY · RINA’S BAKERY · RINA’S BAKERY</span>
-    <span>RINA’S BAKERY · RINA’S BAKERY · RINA’S BAKERY</span>
-    <span>RINA’S BAKERY · RINA’S BAKERY · RINA’S BAKERY</span>
-    <span>RINA’S BAKERY · RINA’S BAKERY · RINA’S BAKERY</span>
-    <span>RINA’S BAKERY · RINA’S BAKERY · RINA’S BAKERY</span>
-    <span>RINA’S BAKERY · RINA’S BAKERY · RINA’S BAKERY</span>
-  </div>
-
   <div class="rb-dialog-shell">
     <div class="rb-dialog-bar">
       <span class="rb-dialog-no" data-dialog-no aria-hidden="true"></span>
@@ -206,17 +196,16 @@ const payloadJson = JSON.stringify({
 
     <div class="rb-dialog-scroll">
       <div class="rb-dialog-grid">
-        {/* Kartu visual produk di dialog memakai animasi clip-path + marquee auto-fit + tilt seperti katalog */}
-        <div
-          class="rb-dialog-visual"
-          data-dialog-visual
-          data-on="false"
-        >
-          <span class="rb-dialog-visual-bg" aria-hidden="true">
-            <span class="rb-dialog-words" data-dialog-words data-marquee></span>
-          </span>
-          <span class="rb-dialog-stamp" data-dialog-stamp aria-hidden="true"></span>
+        <div class="rb-dialog-poster" data-dialog-visual>
+          <div class="rb-dialog-poster-top">
+            <span class="rb-dialog-poster-brand" aria-hidden="true">RINA’S BAKERY</span>
+            <span class="rb-dialog-stamp" data-dialog-stamp aria-hidden="true"></span>
+          </div>
           <div class="rb-dialog-media" data-dialog-media></div>
+          <div class="rb-dialog-poster-bottom" aria-hidden="true">
+            <p class="rb-dialog-poster-name" data-dialog-poster-name></p>
+            <p class="rb-dialog-poster-sub">JAJANAN RUMAHAN</p>
+          </div>
         </div>
 
         <div class="rb-dialog-details">
@@ -272,27 +261,21 @@ const payloadJson = JSON.stringify({
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" />
               </svg>
-              <span>Pesan langsung via WhatsApp</span>
+              <span>Konfirmasi via WhatsApp</span>
             </li>
           </ul>
 
-          <div class="rb-dialog-accordions">
-            <details class="rb-dialog-accordion" data-dialog-accordion open>
-              <summary class="rb-dialog-accordion-trigger">
-                <span>Daftar Bahan</span>
-                <span class="rb-dialog-accordion-icon" aria-hidden="true"></span>
-              </summary>
-              <div class="rb-dialog-accordion-body" data-dialog-ingredients></div>
-            </details>
+          <hr class="rb-dialog-divider" />
 
-            <details class="rb-dialog-accordion" data-dialog-accordion open>
-              <summary class="rb-dialog-accordion-trigger">
-                <span>Info Alergen</span>
-                <span class="rb-dialog-accordion-icon" aria-hidden="true"></span>
-              </summary>
-              <div class="rb-dialog-accordion-body" data-dialog-allergens></div>
-            </details>
-          </div>
+          <section class="rb-dialog-info-section" aria-labelledby="rb-dialog-ingredients-heading">
+            <h4 id="rb-dialog-ingredients-heading" class="rb-dialog-info-title">Daftar Bahan</h4>
+            <div data-dialog-ingredients></div>
+          </section>
+
+          <section class="rb-dialog-info-section" aria-labelledby="rb-dialog-allergens-heading">
+            <h4 id="rb-dialog-allergens-heading" class="rb-dialog-info-title">Info Alergen</h4>
+            <div data-dialog-allergens></div>
+          </section>
         </div>
       </div>
     </div>
@@ -301,7 +284,6 @@ const payloadJson = JSON.stringify({
 
 <template id="rb-dialog-placeholder-tpl">
   <div class="rb-dialog-placeholder" role="img" data-placeholder-frame>
-    <span class="rb-menu-seal" data-placeholder-seal aria-hidden="true"></span>
     <span class="rb-dialog-placeholder-title" data-placeholder-title></span>
     <span class="rb-dialog-placeholder-label">Foto menyusul</span>
   </div>

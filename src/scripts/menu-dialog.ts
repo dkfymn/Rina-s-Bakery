@@ -81,14 +81,9 @@ function renderIngredients(container: HTMLElement, item: MenuItem): void {
     return;
   }
 
-  const list = document.createElement('ul');
-  list.className = 'rb-dialog-list';
-  for (const ingredient of item.ingredients) {
-    const li = document.createElement('li');
-    li.textContent = ingredient;
-    list.append(li);
-  }
-  container.replaceChildren(list);
+  container.replaceChildren(
+    createInfoParagraph(`${item.ingredients.join(', ')}.`),
+  );
 }
 
 function renderAllergens(container: HTMLElement, item: MenuItem): void {
@@ -115,44 +110,6 @@ function renderAllergens(container: HTMLElement, item: MenuItem): void {
     list.append(li);
   }
   container.replaceChildren(list);
-}
-
-function renderDialogMarquee(container: HTMLElement, productName: string): void {
-  const upper = productName.toUpperCase();
-  const halves: HTMLElement[] = [];
-
-  for (let h = 0; h < 2; h += 1) {
-    const half = document.createElement('span');
-    half.className = 'rb-menu-words-half';
-
-    for (let b = 0; b < 2; b += 1) {
-      const block = document.createElement('span');
-      block.className = 'rb-menu-words-block';
-
-      const rows: Array<{ cls: string; text: string; fit?: boolean }> = [
-        { cls: 'rb-menu-words-sub', text: 'RINA’S BAKERY' },
-        { cls: 'rb-menu-words-big', text: upper, fit: true },
-        { cls: 'rb-menu-words-sub', text: 'TULUNGAGUNG' },
-        { cls: 'rb-menu-words-big', text: 'JAJANAN', fit: true },
-      ];
-
-      for (const row of rows) {
-        const span = document.createElement('span');
-        span.className = row.cls;
-        span.textContent = row.text;
-        if (row.fit) {
-          span.dataset.fit = 'true';
-        }
-        block.append(span);
-      }
-
-      half.append(block);
-    }
-
-    halves.push(half);
-  }
-
-  container.replaceChildren(...halves);
 }
 
 /**
@@ -186,7 +143,6 @@ function fitMarqueeLines(root: ParentNode): void {
 function renderDialogMedia(
   container: HTMLElement,
   item: MenuItem,
-  numberLabel: string,
   placeholderTemplate: HTMLTemplateElement | null,
 ): void {
   if (item.image) {
@@ -203,13 +159,9 @@ function renderDialogMedia(
   if (placeholderTemplate) {
     const fragment = placeholderTemplate.content.cloneNode(true) as DocumentFragment;
     const frame = fragment.querySelector<HTMLElement>('[data-placeholder-frame]');
-    const seal = fragment.querySelector<HTMLElement>('[data-placeholder-seal]');
     const title = fragment.querySelector<HTMLElement>('[data-placeholder-title]');
     if (frame) {
       frame.setAttribute('aria-label', `Foto ${item.name} menyusul`);
-    }
-    if (seal) {
-      seal.textContent = `RB · ${numberLabel}`;
     }
     if (title) {
       title.textContent = item.name;
@@ -478,9 +430,7 @@ export function initMenuCatalog(): void {
   const closeButton = dialog.querySelector<HTMLButtonElement>('[data-dialog-close]');
   const dialogNoEl = dialog.querySelector<HTMLElement>('[data-dialog-no]');
   const dialogStamp = dialog.querySelector<HTMLElement>('[data-dialog-stamp]');
-  const dialogVisual = dialog.querySelector<HTMLElement>('[data-dialog-visual]');
-  const accordions = dialog.querySelectorAll<HTMLDetailsElement>('[data-dialog-accordion]');
-  const wordsContainer = dialog.querySelector<HTMLElement>('[data-dialog-words]');
+  const posterNameEl = dialog.querySelector<HTMLElement>('[data-dialog-poster-name]');
   const mediaContainer = dialog.querySelector<HTMLElement>('[data-dialog-media]');
   const statusBadge = dialog.querySelector<HTMLElement>('[data-dialog-status]');
   const titleEl = dialog.querySelector<HTMLElement>('[data-dialog-title]');
@@ -499,8 +449,6 @@ export function initMenuCatalog(): void {
   if (
     !closeButton ||
     !dialogNoEl ||
-    !dialogVisual ||
-    !wordsContainer ||
     !mediaContainer ||
     !statusBadge ||
     !titleEl ||
@@ -540,9 +488,6 @@ export function initMenuCatalog(): void {
   // Pasang auto-fit teks marquee saat muat awal, font siap, dan perubahan ukuran layar
   const refitAll = () => {
     fitMarqueeLines(section);
-    if (dialog.open) {
-      fitMarqueeLines(dialog);
-    }
   };
   refitAll();
   window.addEventListener('resize', refitAll, { passive: true });
@@ -550,28 +495,16 @@ export function initMenuCatalog(): void {
     document.fonts.ready.then(refitAll).catch(() => {});
   }
 
-  // Interaksi kartu produk di dalam dialog (clip-path mengecil + marquee naik + tilt seperti katalog)
-  dialogVisual.addEventListener('pointerenter', (event) => {
-    if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
-      dialogVisual.dataset.on = 'true';
-    }
-  });
-  dialogVisual.addEventListener('pointerleave', () => {
-    dialogVisual.dataset.on = 'false';
-  });
-
   const populateDialog = (item: MenuItem, theme: string, numberLabel: string) => {
     dialog.dataset.theme = theme;
-    dialogVisual.dataset.on = 'false';
-    dialogNoEl.textContent = `No. ${numberLabel}`;
+    dialogNoEl.textContent = `RB-${numberLabel}`;
     if (dialogStamp) {
-      dialogStamp.textContent = item.available ? `RB · ${numberLabel}` : 'Habis';
+      dialogStamp.textContent = item.available ? `RB-${numberLabel}` : 'HABIS';
     }
-    accordions.forEach((accordion) => {
-      accordion.open = true;
-    });
-    renderDialogMarquee(wordsContainer, item.name);
-    renderDialogMedia(mediaContainer, item, numberLabel, placeholderTemplate);
+    if (posterNameEl) {
+      posterNameEl.textContent = item.name.toUpperCase();
+    }
+    renderDialogMedia(mediaContainer, item, placeholderTemplate);
     statusBadge.hidden = item.available;
     titleEl.textContent = item.name;
     priceEl.textContent = formatMenuPrice(item.priceIdr, item.unitLabel);
@@ -606,7 +539,6 @@ export function initMenuCatalog(): void {
   const finishClose = (fromPopstate: boolean) => {
     dialog.close();
     delete dialog.dataset.state;
-    dialogVisual.dataset.on = 'false';
     document.documentElement.classList.remove('rb-dialog-lock');
     isClosing = false;
 
@@ -684,7 +616,6 @@ export function initMenuCatalog(): void {
 
     dialog.showModal();
     document.documentElement.classList.add('rb-dialog-lock');
-    fitMarqueeLines(dialog);
 
     const scrollContainer = dialog.querySelector<HTMLElement>('.rb-dialog-scroll');
     if (scrollContainer) {
