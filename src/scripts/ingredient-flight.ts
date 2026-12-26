@@ -10,7 +10,19 @@ export type FlightView = {
   distance: number;
 };
 
-export function createFlight(group: Group, index: number, count: number, scale: number, modelRadius: number) {
+// Radii in hero.glb and on the pastry plane respectively, in orbit order.
+export const ingredients = [
+  { name: 'wortel', modelRadius: .15, radius: .245 },
+  { name: 'telur', modelRadius: .263, radius: .135 },
+  { name: 'daun-bawang', modelRadius: .164, radius: .30 },
+  { name: 'kentang', modelRadius: .161, radius: .18 },
+  { name: 'seledri', modelRadius: .226, radius: .36 },
+];
+
+export function createFlight(group: Group, index: number, count: number) {
+  const ingredient = ingredients[index % ingredients.length];
+  const copy = Math.floor(index / ingredients.length);
+  const baseRadius = ingredient.radius * (1 - .04 * copy);
   const start = 2 * Math.PI * index / count;
   const phase = index * 2.4;
   const direction = index % 2 ? -1 : 1;
@@ -32,20 +44,20 @@ export function createFlight(group: Group, index: number, count: number, scale: 
     const reveal = MathUtils.smoothstep(split, 0, .7);
     const depth = MathUtils.lerp(
       Math.sin(angle) * (1.18 + .22 * Math.sin(t * .41 + phase)),
-      -1.65 + .35 * Math.sin(angle), reveal,
+      -1.82 + .35 * Math.sin(angle), reveal,
     );
 
     // Cancel perspective for both the projected position and size. Rotation stays 3D.
     const perspective = 1 - depth / view.distance;
-    const size = scale * Math.min(1, view.width * .56);
-    group.scale.setScalar(size * perspective);
-    radius = size * modelRadius;
+    radius = baseRadius * Math.min(1, view.width * .56);
+    group.scale.setScalar(radius * perspective / ingredient.modelRadius);
     const edge = view.width - radius * (1 + view.width / view.distance);
     const x = edge * Math.cos(angle) * (.8 + .1 * reveal + swell * .6) + offset.x;
-    position.x = MathUtils.clamp(x, -edge, edge) + drift.x;
+    const orbitX = MathUtils.clamp(x, -edge, edge);
+    position.x = orbitX + drift.x;
 
     // The sides extend to the wave. Cross the centre above the copy and actions.
-    const side = MathUtils.smoothstep(Math.abs(position.x) - radius, view.copyWidth, view.copyWidth + .35);
+    const side = MathUtils.smoothstep(Math.abs(orbitX) - radius, view.copyWidth, view.copyWidth + .35);
     const low = MathUtils.lerp(view.copyTop, view.bottom, side);
     const lift = Math.max(0, Math.sin(t * .34 + phase)) ** 4;
     const height = .55 * Math.sin(t * .63 + phase) + .2 * Math.cos(t * 1.13 + start) + .58 * lift;
@@ -73,16 +85,22 @@ export function createFlight(group: Group, index: number, count: number, scale: 
     delta.subVectors(pointer, position);
     const along = MathUtils.clamp(delta.dot(movement) / movement.lengthSq(), 0, 1);
     const distance = delta.addScaledVector(movement, -along).length();
-    const influence = Math.max(0, 1 - distance / (.42 + radius));
-    impulse.addScaledVector(movement, 36 * influence);
-    impulse.clampLength(0, 12);
+    const influence = 1 - MathUtils.smoothstep(distance, radius * .55, radius + .5);
+    impulse.addScaledVector(movement, 90 * influence);
+    impulse.clampLength(0, 20);
   }
 
   function settle(dt: number) {
-    velocity.addScaledVector(offset, -24 * dt).multiplyScalar(Math.exp(-5 * dt));
+    velocity.addScaledVector(offset, -24 * dt).multiplyScalar(Math.exp(-9 * dt));
     offset.addScaledVector(velocity, dt);
-    drift.addScaledVector(impulse, dt);
-    impulse.addScaledVector(drift, -17 * dt).multiplyScalar(Math.exp(-5 * dt));
+    // A short kick feeds a slower return. Integrate both decays exactly so the
+    // ingredient rejoins its moving orbit without bouncing past it at low FPS.
+    const kickRate = 9;
+    const returnRate = 2.25;
+    const kick = Math.exp(-kickRate * dt);
+    const release = Math.exp(-returnRate * dt);
+    drift.multiplyScalar(release).addScaledVector(impulse, (release - kick) / (kickRate - returnRate));
+    impulse.multiplyScalar(kick);
   }
 
   return { position, get radius() { return radius; }, move, repel, sweep, settle };

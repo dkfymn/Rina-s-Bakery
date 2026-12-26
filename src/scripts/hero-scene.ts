@@ -1,7 +1,7 @@
 import { DirectionalLight, Group, HemisphereLight, Vector2 } from 'three';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { createFlight, type FlightView } from './ingredient-flight';
+import { createFlight, ingredients, type FlightView } from './ingredient-flight';
 import { createCrumbs } from './pastry-crumbs';
 import { createSplit } from './pastry-split';
 import { createStage } from './stage';
@@ -33,22 +33,15 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
   const orbit = new Group();
   scene.add(orbit);
 
-  // Radius in hero.glb coordinates before applying the visual scale.
-  const ingredients = [
-    { source: part('wortel', orbit), radius: .15, scale: 1.85 },
-    { source: part('telur', orbit), radius: .263, scale: .65 },
-    { source: part('daun-bawang', orbit), radius: .164, scale: 1.58 },
-    { source: part('kentang', orbit), radius: .161, scale: 1.05 },
-    { source: part('seledri', orbit), radius: .226, scale: 1.22 },
-  ];
+  const sources = ingredients.map(({ name }) => part(name, orbit));
   // Cloning only the transforms keeps the geometry, textures and materials shared.
   const count = ingredients.length * 3;
   const flights = Array.from({ length: count }, (_, i) => {
-    const { source, scale, radius } = ingredients[i % ingredients.length];
+    const source = sources[i % ingredients.length];
     const copy = Math.floor(i / ingredients.length);
     const group = copy ? source.clone() : source;
     if (copy) orbit.add(group);
-    return createFlight(group, i, count, scale * (1 - .11 * copy), radius);
+    return createFlight(group, i, count);
   });
   const pointer = new Vector2(10, 10);
   const movement = new Vector2();
