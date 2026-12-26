@@ -1,0 +1,219 @@
+---
+import mapFallback from "../../assets/images/map-fallback.svg";
+import { store } from "../../data/store";
+import { getMapConfig } from "../../lib/contact-links";
+
+const apiKey = import.meta.env.PUBLIC_GOOGLE_MAPS_API_KEY as string | undefined;
+const config = getMapConfig(store.map, apiKey);
+---
+
+<figure
+    class="store-map"
+    data-store-map
+    data-map-state={config ? "idle" : "unavailable"}
+    data-map-has-config={config ? "true" : "false"}
+    data-map-key={config?.apiKey}
+    data-map-id={config?.mapId}
+    data-map-lat={config?.lat}
+    data-map-lng={config?.lng}
+    data-map-label={store.name}
+>
+    <div class="store-map__viewport">
+        <div class="store-map__fallback" data-map-fallback>
+            <img
+                src={mapFallback.src}
+                alt=""
+                width={mapFallback.width}
+                height={mapFallback.height}
+                loading="lazy"
+                decoding="async"
+            />
+            <div class="store-map__fallback-card">
+                <span class="store-map__fallback-pin" aria-hidden="true">
+                    R
+                </span>
+                <p class="store-map__fallback-title">Lokasi menyusul</p>
+                <p class="store-map__fallback-text">
+                    Peta interaktif menunggu koordinat dan Map ID dari pemilik.
+                </p>
+            </div>
+            <span class="store-map__tag">Area {store.codArea}</span>
+        </div>
+        <div
+            class="store-map__canvas"
+            data-map-canvas
+            role="region"
+            aria-label={`Peta lokasi ${store.name}`}
+        ></div>
+    </div>
+    <p class="store-map__status" data-map-status role="status"></p>
+    <figcaption class="store-map__caption">
+        {config
+            ? "Peta Google Maps dimuat saat bagian ini terlihat. Geser peta dengan dua jari atau Ctrl + gulir."
+            : "Google Maps aktif setelah koordinat dan Map ID dikonfirmasi pemilik."}
+    </figcaption>
+</figure>
+
+<script>
+    import { initStoreMap } from "../../scripts/store-map";
+    document
+        .querySelectorAll<HTMLElement>("[data-store-map]")
+        .forEach(initStoreMap);
+</script>
+
+<style>
+    .store-map {
+        margin: 0;
+        padding: 8px;
+        border-radius: 28px;
+        background: #61402a;
+    }
+
+    .store-map__viewport {
+        position: relative;
+        aspect-ratio: 652 / 492;
+        overflow: hidden;
+        border-radius: 20px;
+        background: #fffdf7;
+    }
+
+    .store-map__fallback {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        transition:
+            opacity 220ms ease,
+            visibility 220ms ease;
+    }
+
+    .store-map__fallback img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .store-map__fallback-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        max-width: 250px;
+        padding: 16px 20px;
+        border-radius: 16px;
+        background: rgba(255, 253, 247, 0.94);
+        box-shadow: 0 6px 14px rgba(74, 46, 27, 0.18);
+        color: #4a2e1b;
+        font-family:
+            "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui,
+            sans-serif;
+        text-align: center;
+    }
+
+    .store-map[data-map-has-config="true"] .store-map__fallback-card {
+        display: none;
+    }
+
+    .store-map__fallback-pin {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 999px;
+        background: #e59a38;
+        color: #3a2213;
+        font-family: "Fraunces Variable", Fraunces, Georgia, serif;
+        font-size: 1.25rem;
+        font-weight: 700;
+    }
+
+    .store-map__fallback-title {
+        margin: 4px 0 0;
+        font-family: "Fraunces Variable", Fraunces, Georgia, serif;
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .store-map__fallback-text {
+        margin: 0;
+        font-size: 0.75rem;
+        line-height: 1.5;
+        color: #664631;
+    }
+
+    .store-map__tag {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgba(74, 46, 27, 0.92);
+        color: #fffdf7;
+        font-family:
+            "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui,
+            sans-serif;
+        font-size: 0.625rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .store-map__canvas {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition:
+            opacity 220ms ease,
+            visibility 220ms ease;
+    }
+
+    .store-map[data-map-state="ready"] .store-map__canvas {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    .store-map[data-map-state="ready"] .store-map__fallback {
+        opacity: 0;
+        visibility: hidden;
+    }
+
+    .store-map__status,
+    .store-map__caption {
+        margin: 8px 4px 0;
+        font-family:
+            "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui,
+            sans-serif;
+        font-size: 0.75rem;
+        line-height: 1.5;
+        color: #f5e6c8;
+    }
+
+    .store-map__status:empty {
+        display: none;
+    }
+
+    @media (max-width: 1023px) {
+        .store-map {
+            padding: 4px;
+            border-radius: 16px;
+        }
+
+        .store-map__viewport {
+            border-radius: 12px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .store-map__fallback,
+        .store-map__canvas {
+            transition: none;
+        }
+    }
+</style>
