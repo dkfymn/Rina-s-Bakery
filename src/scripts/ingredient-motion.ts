@@ -3,6 +3,7 @@ import { MathUtils, Vector2 } from 'three';
 // Distances for idle and input are CSS pixels, angles are degrees, time is seconds.
 export const motion = {
   maxStep: .033,
+  ingredientScale: 1.1,
   mobile: { width: 700, amplitude: .55, orbitHeight: .82 },
   idle: { x: [6, 16], y: [12, 28], degrees: [4, 12], speed: [.5, 1] },
   // Start where the two largest greens flank the pastry on opposite sides.

@@ -17,6 +17,8 @@ for (const width of [1, 3]) {
       flight.move(0, view, 0);
       const startAngle = group.rotation.y;
       const size = group.scale.x / (1 - group.position.z / view.distance);
+      expect(size).toBeCloseTo(ingredients[index].radius * motion.ingredientScale * Math.min(1, width * .56));
+      expect(flight.radius).toBeCloseTo(size);
       let front = false;
       let back = false;
       let clearance = Infinity;

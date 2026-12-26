@@ -113,7 +113,7 @@ export function createFlight(group: Group, index: number) {
 
     // Cancel perspective for both the projected position and size. Rotation stays 3D.
     const perspective = 1 - z / view.distance;
-    radius = ingredient.radius * Math.min(1, view.width * .56);
+    radius = ingredient.radius * motion.ingredientScale * Math.min(1, view.width * .56);
     group.scale.setScalar(radius * perspective);
     const edge = view.width - radius * (1 + view.width / view.distance);
     const x = edge * Math.cos(angle) * (.8 + .1 * reveal + swell * wander.width) + offset.x
