@@ -15,7 +15,7 @@ for (const aspect of [1, 3]) {
       flight.move(0, aspect, 0, size, 5);
       const startAngle = group.rotation.y;
       for (let step = 1; step <= 3000; step++) {
-        flight.move(step / 30, aspect, step > 1800 ? 1 : 0, size, 5);
+        flight.move(step / 30, aspect, 0, size, 5);
         const { x, y, z } = group.position;
         const radius = .27 * group.scale.x;
         const halfHeight = 1 - (z + radius) / 5;
@@ -30,6 +30,29 @@ for (const aspect of [1, 3]) {
       expect(front).toBe(true);
       expect(back).toBe(true);
       expect(Math.abs(group.rotation.y - startAngle)).toBeGreaterThan(2 * Math.PI);
+    }
+  });
+
+  test(`foreground ingredients clear the exposed filling (aspect ${aspect})`, () => {
+    const size = Math.min(1.1, aspect * .47);
+    const centre = (1 - size / 1.22) * .27;
+    for (let index = 0; index < 15; index++) {
+      const group = new Group();
+      const flight = createFlight(group, index, 15, 1.5);
+      let clearance = Infinity;
+      for (let step = 0; step < 3000; step++) {
+        flight.move(step / 30, aspect, 1, size, 5);
+        const { x, y, z } = group.position;
+        if (z < 0) continue;
+        // Bound the nearest projected edge against the two cut faces, including their tilt.
+        const radius = .27 * group.scale.x;
+        const depth = 1 - (z - radius) / 5;
+        const gapX = (Math.abs(x) - radius) / depth - .96 * size;
+        const gapY = Math.abs(y / depth - centre) - radius / depth - .57 * size;
+        clearance = Math.min(clearance, Math.max(gapX, gapY));
+      }
+      expect(clearance).toBeGreaterThan(0);
+      expect(clearance).toBeFinite();
     }
   });
 }

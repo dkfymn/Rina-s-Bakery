@@ -34,11 +34,11 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
   scene.add(orbit);
 
   const ingredients = [
-    { source: part('wortel', orbit), scale: 1.19 },
-    { source: part('telur', orbit), scale: 1.32 },
-    { source: part('daun-bawang', orbit), scale: 1.48 },
-    { source: part('kentang', orbit), scale: 1.25 },
-    { source: part('seledri', orbit), scale: 1.05 },
+    { source: part('wortel', orbit), scale: 1.5 },
+    { source: part('telur', orbit), scale: .88 },
+    { source: part('daun-bawang', orbit), scale: 1.35 },
+    { source: part('kentang', orbit), scale: 1.15 },
+    { source: part('seledri', orbit), scale: 1.12 },
   ];
   // Cloning only the transforms keeps the geometry, textures and materials shared.
   const count = ingredients.length * 3;
