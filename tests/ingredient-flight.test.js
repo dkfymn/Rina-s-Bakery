@@ -130,14 +130,14 @@ test('a centred sweep curves back consistently across refresh rates', () => {
   expect(sample(120).distanceTo(offset)).toBeLessThan(1e-8);
 });
 
-test('hero contains exactly one whole and one cut model per ingredient', async () => {
+test('hero contains the two pastry halves and one whole and cut model per ingredient', async () => {
   const bytes = await Bun.file(new URL('../src/assets/models/hero.glb', import.meta.url)).arrayBuffer();
   const length = new DataView(bytes).getUint32(12, true);
   const gltf = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 20, length)));
-  const nodes = gltf.nodes.filter(node => node.mesh != null && !node.name.startsWith('pastel-'));
+  const nodes = gltf.nodes.filter(node => node.mesh != null);
   const names = ingredients.map(item => item.name);
   expect(names.length).toBe(10);
-  expect(nodes.map(node => node.name).sort()).toEqual(names.sort());
+  expect(nodes.map(node => node.name).sort()).toEqual([...names, 'pastel-left', 'pastel-right'].sort());
 
   let previous = Infinity;
   for (const name of ['seledri', 'daun-bawang', 'wortel', 'kentang', 'telur']) {

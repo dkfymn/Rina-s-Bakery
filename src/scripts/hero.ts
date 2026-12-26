@@ -1,9 +1,4 @@
 export function enhanceHero(hero: HTMLElement) {
-  function updateHeader() {
-    hero.toggleAttribute('data-scrolled', window.scrollY > 20);
-  }
-  updateHeader();
-  window.addEventListener('scroll', updateHeader, { passive: true });
   const stopScene = mountScene(hero);
   const removal = new MutationObserver(() => {
     if (!hero.isConnected) cleanup();
@@ -14,7 +9,6 @@ export function enhanceHero(hero: HTMLElement) {
   }
   function cleanup() {
     removal.disconnect();
-    window.removeEventListener('scroll', updateHeader);
     window.removeEventListener('pagehide', onPageHide);
     stopScene?.();
   }

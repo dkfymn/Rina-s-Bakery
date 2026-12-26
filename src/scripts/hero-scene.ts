@@ -29,7 +29,6 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
     parent.add(group);
     return group;
   }
-  const whole = part('pastel-whole', pastry);
   const left = part('pastel-left', pastry);
   const right = part('pastel-right', pastry);
   const opening = createSplit();
@@ -52,29 +51,28 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
   let frame = 0;
   let slow = 0;
   let resolution = 1.25;
-  const toggle = hero.querySelector('button')!;
   const food = hero.querySelector<HTMLElement>('.food')!;
-  const copy = hero.querySelector<HTMLElement>('.copy')!;
+  const tagline = hero.querySelector<HTMLElement>('.tagline')!;
   const wave = hero.querySelector('.wave')!;
-  const header = hero.querySelector('header')!;
   let timeline: gsap.core.Timeline | undefined;
   let events: AbortController | undefined;
 
   function resize() {
     const frame = food.getBoundingClientRect();
     const screen = canvas.getBoundingClientRect();
-    const text = copy.getBoundingClientRect();
+    const text = tagline.getBoundingClientRect();
     const unit = frame.height / 2;
     const center = frame.top + unit;
     frameCenter = center - screen.top;
     screenHeight = screen.height;
     const compact = screen.width <= motion.mobile.width;
-    const top = screen.top + header.getBoundingClientRect().height;
+    canvas.style.setProperty('--text-top', `${text.top - screen.top}px`);
+    canvas.style.setProperty('--text-half', `${text.width / 2 + 4}px`);
     const bottom = wave.getBoundingClientRect().top;
     stage.resize(resolution, frame.height, frame.top - screen.top);
     view = {
       width: camera.aspect, distance: camera.position.z, unit, compact,
-      top: (center - top) / unit,
+      top: frameCenter / unit,
       bottom: (center - bottom) / unit,
       copyTop: (center - text.top) / unit,
       copyWidth: text.width / (2 * unit),
@@ -112,8 +110,7 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
   }
 
   function draw(now: number) {
-    const paused = toggle.getAttribute('aria-pressed') === 'true';
-    const elapsed = paused ? 0 : last ? now - last : 16;
+    const elapsed = last ? now - last : 16;
     last = now;
     slow = elapsed > 65 ? slow + elapsed : 0;
     if (slow > 1800) {
@@ -128,19 +125,20 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
     const dt = duration / steps;
     const { exit } = progress;
     const section = hero.getBoundingClientRect();
-    const { split, burstAge } = opening.update(-section.top, window.innerHeight, elapsed / 1000, paused);
+    const { split, burstAge } = opening.update(-section.top, window.innerHeight, duration);
     for (let i = 0; i < steps; i++) {
       time += dt;
       float(dt, split, section);
     }
-    const size = Math.min(1.22 - .12 * split, camera.aspect * (.65 - .18 * split));
+    // Fit the open silhouette from the outset so the crust keeps its size.
+    const size = Math.min(1.16, camera.aspect * .64);
     pastry.scale.setScalar(size * (1 - exit * .35));
-    pastry.position.y = exit * .5 + .025 * Math.sin(time * 1.2) + (1 - size / 1.22) * .27;
-    pastry.rotation.set(.12 * Math.sin(time * .62), .09 * Math.cos(time * .8), -.33 + split * .23);
-    whole.visible = split < .001;
-    left.visible = right.visible = !whole.visible;
-    left.position.x = -.48 * split;
-    right.position.x = .48 * split;
+    pastry.position.y = exit * .5 + .025 * Math.sin(time * 1.2);
+    pastry.rotation.set(.12 * Math.sin(time * .62), .09 * Math.cos(time * .8), -.28 + split * .09);
+    // A small overlap seals the cut without swapping meshes on the first frame.
+    const separation = -.005 + .485 * split;
+    left.position.x = -separation;
+    right.position.x = separation;
     left.rotation.y = -.72 * split;
     right.rotation.y = .72 * split;
     crumbs(burstAge);
@@ -149,11 +147,10 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
     } catch {
       return fallback();
     }
-    if (!paused) frame = requestAnimationFrame(draw);
+    frame = requestAnimationFrame(draw);
   }
 
   function point(event: PointerEvent) {
-    if (toggle.getAttribute('aria-pressed') === 'true') return;
     if (event.type === 'pointerdown') {
       // Keep a brief tap until the next frame even if pointerup arrives first.
       tap = event;
@@ -187,17 +184,10 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
       if (events) return;
       events = new AbortController();
       const options = { signal: events.signal, passive: true };
-      function refresh() {
-        if (toggle.getAttribute('aria-pressed') === 'true') draw(performance.now());
-      }
-      toggle.addEventListener('click', () => {
-        const paused = toggle.getAttribute('aria-pressed') !== 'true';
-        toggle.setAttribute('aria-pressed', String(paused));
-        cancelAnimationFrame(frame);
-        last = 0;
-        if (!paused) draw(performance.now());
-      }, options);
-      window.addEventListener('resize', () => { resize(); refresh(); }, options);
+      const observer = new ResizeObserver(resize);
+      observer.observe(tagline);
+      events.signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+      window.addEventListener('resize', resize, options);
       hero.addEventListener('pointerdown', point, options);
       window.addEventListener('pointermove', point, options);
       window.addEventListener('blur', release, options);
@@ -207,11 +197,10 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
       resize();
       timeline = gsap.timeline({
         scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: .25 },
-        onUpdate: refresh,
         defaults: { ease: 'none' },
       });
       timeline.to(hero.querySelector('h1'), { scale: .84, yPercent: -23, duration: .8 }, 0)
-        .to(hero.querySelector('p'), { opacity: 0, duration: .26 }, .31)
+        .to(tagline, { opacity: 0, duration: .26 }, .31)
         .to(progress, { exit: 1, duration: .57 }, .43)
         .to(food, { opacity: 0, duration: .32 }, .56);
       draw(performance.now());

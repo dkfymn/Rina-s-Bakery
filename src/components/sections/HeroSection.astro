@@ -1,13 +1,9 @@
 ---
 import '@fontsource/lilita-one/latin-400.css';
-import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/fraunces/wght-italic.css';
 import '@fontsource-variable/fraunces/soft.css';
 import poster from '../../assets/images/hero-pastel-fallback.webp';
 import { store } from '../../data/store';
-
-const whatsapp = store.whatsappE164 && /^[1-9]\d{7,14}$/.test(store.whatsappE164)
-  ? `https://wa.me/${store.whatsappE164}`
-  : undefined;
 
 // Stretch the outer letters toward the baseline to frame the pastry.
 const words = store.name.replace("'", '’').toUpperCase().split(' ').map((word, i) => {
@@ -23,9 +19,6 @@ const words = store.name.replace("'", '’').toUpperCase().split(' ').map((word,
 ---
 
 <section class="hero" aria-labelledby="bakery">
-  <header>
-    <a href="#top" aria-label={`RB, ${store.name}, kembali ke atas`}>RB</a>
-  </header>
   <div class="screen">
     <div class="stage">
       <h1 id="bakery">
@@ -44,22 +37,7 @@ const words = store.name.replace("'", '’').toUpperCase().split(' ').map((word,
       </div>
     </div>
     <canvas aria-hidden="true"></canvas>
-    <div class="copy">
-      <p>Yuk, cicipi jajanan rumahan dari {store.codArea}.</p>
-      <div class="actions">
-        <a class="order" href={whatsapp} role="link" aria-disabled={!whatsapp} aria-describedby={!whatsapp ? 'pending' : undefined}>
-          Pesan via WhatsApp
-        </a>
-        <a class="menu" href="#menu">Lihat Menu</a>
-      </div>
-      {!whatsapp && <small id="pending">Nomor WhatsApp belum tersedia.</small>}
-    </div>
-    <button type="button" aria-label="Jeda animasi" aria-pressed="false">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M5 4h5v16H5zm9 0h5v16h-5z" />
-        <path d="M6 3v18l14-9z" />
-      </svg>
-    </button>
+    <p class="tagline">Jajanan pasar, rasa rumah.</p>
     <svg class="wave" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <path d="M0 24 Q115 3 290 23 T649 26 T1002 24 T1440 18 V48 H0Z" />
     </svg>
@@ -77,21 +55,8 @@ const words = store.name.replace("'", '’').toUpperCase().split(' ').map((word,
     --ink: #461c0f;
     --peach: #ffd4b7;
     color: var(--ink);
-    font: 400 1rem/1.35 'DM Sans Variable', system-ui, sans-serif;
     background: var(--peach);
   }
-  header {
-    position: fixed;
-    inset: 0 0 auto;
-    z-index: 5;
-    padding: 1.6svh 3.5vw;
-    font: 400 clamp(2rem, min(4.5vw, 7svh), 4.5rem)/1 'Lilita One', sans-serif;
-    letter-spacing: -.045em;
-    pointer-events: none;
-  }
-  header a { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; pointer-events: auto; }
-  .hero[data-scrolled] header { background: var(--peach); padding-block: .5svh; }
-  .hero[data-scrolled] header a { font-size: 1.9rem; }
   .screen {
     position: relative;
     display: grid;
@@ -104,7 +69,7 @@ const words = store.name.replace("'", '’').toUpperCase().split(' ').map((word,
   }
   .stage {
     width: min(100%, 180svh);
-    height: 72svh;
+    height: 80svh;
     position: relative;
   }
   .screen::before {
@@ -117,7 +82,7 @@ const words = store.name.replace("'", '’').toUpperCase().split(' ').map((word,
   }
   h1 {
     position: absolute;
-    inset: 23% 5% 35%;
+    inset: 12% 5% 44%;
     margin: 0;
     display: grid;
     grid-template-columns: 43fr 55fr;
@@ -130,7 +95,7 @@ const words = store.name.replace("'", '’').toUpperCase().split(' ').map((word,
   h1 svg { width: 100%; height: 100%; overflow: visible; }
   .food {
     position: absolute;
-    inset: 27% 0 -4%;
+    inset: 22% 0 0;
     pointer-events: none;
   }
   .food::before {
@@ -149,90 +114,35 @@ const words = store.name.replace("'", '’').toUpperCase().split(' ').map((word,
   canvas {
     visibility: hidden;
     pointer-events: none;
+    /* Allow swept ingredients to leave through the sides, behind the tagline. */
+    mask-image:
+      linear-gradient(black calc(var(--text-top) - 1rem), transparent var(--text-top)),
+      linear-gradient(to right, black calc(50% - var(--text-half) - 1rem),
+        transparent calc(50% - var(--text-half)), transparent calc(50% + var(--text-half)),
+        black calc(50% + var(--text-half) + 1rem));
   }
   .hero[data-ready] img { visibility: hidden; }
   .hero[data-ready] canvas { visibility: visible; }
-  .copy {
+  .tagline {
     position: relative;
+    margin: 1svh 0 10svh;
+    max-width: 94vw;
     text-align: center;
-    box-sizing: border-box;
-    padding: 2svh 1rem max(5.5svh, 2.5rem);
-    min-height: 28svh;
+    font: italic 500 clamp(1.125rem, min(3.4vw, 5svh), 3.5rem)/1.2 'Fraunces Variable', Georgia, serif;
+    letter-spacing: -.025em;
+    text-wrap: balance;
   }
-  p { font-size: clamp(1rem, min(2.1vw, 3.6svh), 2.2rem); margin: 0 auto; }
-  .actions {
-    margin-top: clamp(.7rem, 3svh, 2rem);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: clamp(1rem, 3.6vw, 4rem);
-    font-size: clamp(.9rem, min(1.7vw, 2.8svh), 1.6rem);
-    font-weight: 750;
-  }
-  a { color: inherit; text-decoration: none; }
-  :is(a, button):focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
-  .actions a { display: inline-grid; place-items: center; min-height: 44px; }
-  .order {
-    padding: .58em 1.2em;
-    color: #fff7e6;
-    background: #ae3816;
-    box-sizing: border-box;
-    position: relative;
-    isolation: isolate;
-    border-radius: .35em;
-  }
-  .order::before {
-    content: '';
-    position: absolute;
-    inset: -.12em .12em;
-    background: inherit;
-    mask: radial-gradient(53% 100% at 50% 100%, #000 94%, transparent) top / 1.05em .25em repeat-x,
-      radial-gradient(53% 100% at 50% 0, #000 94%, transparent) bottom / 1.05em .25em repeat-x;
-    z-index: -1;
-  }
-  .order[aria-disabled=true] { cursor: not-allowed; }
-  .menu { text-decoration: underline; text-underline-offset: .32em; text-decoration-thickness: .12em; }
-  small { display: block; margin-top: .5rem; font-size: .8rem; }
   .wave { position: absolute; bottom: -1px; width: 100%; height: 5svh; fill: currentColor; }
-  button {
-    display: none;
-    position: absolute;
-    bottom: 5svh;
-    right: 3vw;
-    background: none;
-    border: 0;
-    width: 44px;
-    height: 44px;
-    padding: 12px;
-    fill: var(--ink);
-    cursor: pointer;
-  }
-  .hero[data-ready] button { display: block; }
-  button[aria-pressed=false] path:last-child, button[aria-pressed=true] path:first-child { display: none; }
   @media (max-aspect-ratio: 1/1) {
-    .stage { width: 100%; height: min(72svh, 152vw); }
-    h1 { inset: 13% 6% 46%; grid-template-columns: 1fr; grid-template-rows: 50% 50%; gap: 0; }
+    .stage { width: 100%; height: min(79svh, 158vw); }
+    h1 { inset: 6% 6% 48%; grid-template-columns: 1fr; grid-template-rows: 50% 50%; gap: 0; }
     h1 svg:first-child { width: 83%; justify-self: center; }
-    .food { inset: 37% 0 0; }
+    .food { inset: 38% 0 0; }
     .food::before { inset: 77% 18% 9%; }
-    button { bottom: 30%; right: 0; }
-    p { max-width: 23em; font-size: clamp(1rem, 4.7vw, 1.45rem); }
-    .copy { padding-inline: .65rem; }
-    .order { padding-inline: .9em; }
-    .actions { font-size: clamp(.8rem, 3.8vw, 1.1rem); gap: 4vw; }
-  }
-  @media (max-height: 560px) and (orientation: landscape) {
-    .stage { height: 62svh; }
-    .copy { min-height: 38svh; padding-block: 1svh 4svh; }
-    .actions, small { margin-top: .25rem; }
-    header { padding-block: 0; font-size: 1.5rem; }
+    .tagline { font-size: clamp(1.15rem, 6.3vw, 2.6rem); }
   }
   @media (prefers-reduced-motion: no-preference) {
     .hero[data-ready] .screen { position: sticky; top: 0; }
     .hero[data-ready]::after { content: ''; display: block; height: 45svh; }
-    header { transition: background-color .25s, padding .25s; }
-    a[href] { transition: transform .2s, color .2s; }
-    a[href]:hover { transform: translateY(-2px); }
-    a[href]:active { transform: scale(.97); }
   }
 </style>
