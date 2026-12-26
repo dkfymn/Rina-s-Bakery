@@ -130,15 +130,34 @@ test('a centred sweep curves back consistently across refresh rates', () => {
   expect(sample(120).distanceTo(offset)).toBeLessThan(1e-8);
 });
 
-test('hero contains the whole pastry, both halves and all ten ingredient models', async () => {
+async function readHero() {
   const bytes = await Bun.file(new URL('../src/assets/models/hero.glb', import.meta.url)).arrayBuffer();
   const length = new DataView(bytes).getUint32(12, true);
-  const gltf = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 20, length)));
+  return JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 20, length)));
+}
+
+test('hero contains the whole pastry, both halves and all ten ingredient models', async () => {
+  const gltf = await readHero();
   const nodes = gltf.nodes.filter(node => node.mesh != null);
   const names = ingredients.map(item => item.name);
   expect(names.length).toBe(10);
   const pastry = ['pastel-whole', 'pastel-left', 'pastel-right'];
   expect(nodes.map(node => node.name).sort()).toEqual([...names, ...pastry].sort());
+});
+
+test('both pastry halves share the closed crust geometry and shading at the swap', async () => {
+  const gltf = await readHero();
+  const [whole, left, right] = ['pastel-whole', 'pastel-left', 'pastel-right']
+    .map(name => gltf.nodes.find(node => node.name === name));
+  const crust = gltf.meshes[whole.mesh].primitives[0];
+  for (const half of [left, right]) {
+    expect(half.translation).toEqual(whole.translation);
+    expect(half.rotation).toEqual(whole.rotation);
+    expect(half.scale).toEqual(whole.scale);
+    const shell = gltf.meshes[half.mesh].primitives.find(p => p.material === crust.material);
+    expect(shell.attributes).toEqual(crust.attributes);
+    expect(shell.indices).not.toBe(crust.indices);
+  }
 });
 
 test('whole ingredients follow the size order and cut pieces are smaller and lighter', () => {

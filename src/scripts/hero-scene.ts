@@ -136,8 +136,8 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
     pastry.scale.setScalar(size * (1 - exit * .35));
     pastry.position.y = exit * .5 + .025 * Math.sin(time * 1.2);
     pastry.rotation.set(.12 * Math.sin(time * .62), .09 * Math.cos(time * .8), -.28 + split * .09);
-    // Swap to the split halves only once opening starts; the baked overlap in
-    // the halves shows cut-edge slivers while the pastry is still whole.
+    // The halves share the whole crust's vertices. Draw the cut edges and
+    // filling only once the pastry starts to open.
     whole.visible = split < .001;
     left.visible = right.visible = !whole.visible;
     const separation = .485 * split;
