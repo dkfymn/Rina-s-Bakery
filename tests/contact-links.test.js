@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   directionsUrl,
   getMapConfig,
+  mapsLink,
   safeSocialLinks,
   telHref,
   whatsappUrl,
@@ -50,4 +51,20 @@ test('social links only accept non-empty https URLs', () => {
     { label: '   ', url: 'https://example.com' },
     { label: 'Rusak', url: 'bukan url' },
   ])).toEqual([{ label: 'Instagram', url: 'https://instagram.com/rina' }]);
+});
+
+test('maps link prefers a validated place URL, then coordinates, then address', () => {
+  expect(mapsLink({ map: { lat: null, lng: null, placeUrl: null }, address: null })).toBeUndefined();
+  expect(mapsLink({
+    map: { lat: null, lng: null, placeUrl: 'https://evil.example/maps/x' },
+    address: 'Jl. Raya',
+  })).toBe('https://www.google.com/maps/search/?api=1&query=Jl.%20Raya');
+  expect(mapsLink({
+    map: { lat: -8.0612821, lng: 111.8738753, placeUrl: 'https://www.google.com/maps/place/Bu+RINA' },
+    address: null,
+  })).toBe('https://www.google.com/maps/place/Bu+RINA');
+  expect(mapsLink({
+    map: { lat: -8.0612821, lng: 111.8738753, placeUrl: null },
+    address: null,
+  })).toBe('https://www.google.com/maps/search/?api=1&query=-8.0612821,111.8738753');
 });

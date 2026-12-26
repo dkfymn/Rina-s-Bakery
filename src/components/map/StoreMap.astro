@@ -1,17 +1,19 @@
 ---
-import mapFallback from "../../assets/images/map-fallback.svg";
+import mapArt from "../../assets/images/map-fallback.svg?raw";
 import { store } from "../../data/store";
-import { getMapConfig } from "../../lib/contact-links";
+import { getMapConfig, mapsLink } from "../../lib/contact-links";
 
 const apiKey = import.meta.env.PUBLIC_GOOGLE_MAPS_API_KEY as string | undefined;
 const config = getMapConfig(store.map, apiKey);
+const href = mapsLink(store);
+const locationKnown = Boolean(href);
+const hasCoords = store.map.lat !== null && store.map.lng !== null;
 ---
 
 <figure
     class="store-map"
     data-store-map
     data-map-state={config ? "idle" : "unavailable"}
-    data-map-has-config={config ? "true" : "false"}
     data-map-key={config?.apiKey}
     data-map-id={config?.mapId}
     data-map-lat={config?.lat}
@@ -20,24 +22,58 @@ const config = getMapConfig(store.map, apiKey);
 >
     <div class="store-map__viewport">
         <div class="store-map__fallback" data-map-fallback>
-            <img
-                src={mapFallback.src}
-                alt=""
-                width={mapFallback.width}
-                height={mapFallback.height}
-                loading="lazy"
-                decoding="async"
-            />
-            <div class="store-map__fallback-card">
-                <span class="store-map__fallback-pin" aria-hidden="true">
-                    R
-                </span>
-                <p class="store-map__fallback-title">Lokasi menyusul</p>
-                <p class="store-map__fallback-text">
-                    Peta interaktif menunggu koordinat dan Map ID dari pemilik.
-                </p>
+            <div class="store-map__art" data-map-art aria-hidden="true">
+                <Fragment set:html={mapArt} />
             </div>
-            <span class="store-map__tag">Area {store.codArea}</span>
+            <div class="store-map__overlay" aria-hidden="true">
+                <span
+                    class="map-pill map-pill--area"
+                    style="left: 68.4%; top: 11.4%; --map-pill-delay: 0.45s"
+                >
+                    Area {store.codArea}
+                </span>
+                <span
+                    class="map-pill map-pill--cod"
+                    style="left: 54.6%; top: 43.1%; --map-pill-delay: 0.7s"
+                >
+                    Zona COD
+                </span>
+                <span
+                    class="map-pill map-pill--pickup"
+                    style="left: 25.2%; top: 62.6%; --map-pill-delay: 0.95s"
+                >
+                    Ambil di dapur
+                </span>
+                <span
+                    class="map-pill map-pill--chat"
+                    style="left: 61.7%; top: 65.4%; --map-pill-delay: 1.2s"
+                >
+                    Pesan WhatsApp
+                </span>
+                {locationKnown && (
+                    <span class="store-map__marker" data-map-marker>
+                        <span class="store-map__ripple"></span>
+                        <span class="store-map__ripple store-map__ripple--2"></span>
+                        <span class="store-map__pin">R</span>
+                        <span class="store-map__bubble">
+                            Di sini!
+                            <small>{store.name}</small>
+                        </span>
+                    </span>
+                )}
+            </div>
+            {!locationKnown && (
+                <div class="store-map__fallback-card">
+                    <span class="store-map__fallback-pin" aria-hidden="true">
+                        R
+                    </span>
+                    <p class="store-map__fallback-title">Lokasi menyusul</p>
+                    <p class="store-map__fallback-text">
+                        Peta interaktif menunggu koordinat dan Map ID dari
+                        pemilik.
+                    </p>
+                </div>
+            )}
         </div>
         <div
             class="store-map__canvas"
@@ -48,17 +84,39 @@ const config = getMapConfig(store.map, apiKey);
     </div>
     <p class="store-map__status" data-map-status role="status"></p>
     <figcaption class="store-map__caption">
-        {config
-            ? "Peta Google Maps dimuat saat bagian ini terlihat. Geser peta dengan dua jari atau Ctrl + gulir."
-            : "Google Maps aktif setelah koordinat dan Map ID dikonfirmasi pemilik."}
+        <span>
+            {config
+                ? "Peta Google Maps dimuat saat bagian ini terlihat. Geser peta dengan dua jari atau Ctrl + gulir."
+                : hasCoords
+                  ? "Koordinat lokasi sudah dikonfirmasi. Peta interaktif aktif setelah API key dan Map ID tersedia."
+                  : "Google Maps aktif setelah koordinat dan Map ID dikonfirmasi pemilik."}
+        </span>
+        {href && (
+            <a
+                class="store-map__link"
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                Buka di Google Maps
+            </a>
+        )}
     </figcaption>
 </figure>
 
 <script>
-    import { initStoreMap } from "../../scripts/store-map";
+    import {
+        initMapMotion,
+        initMapTilt,
+        initStoreMap,
+    } from "../../scripts/store-map";
     document
         .querySelectorAll<HTMLElement>("[data-store-map]")
-        .forEach(initStoreMap);
+        .forEach((root) => {
+            initMapMotion(root);
+            initMapTilt(root);
+            initStoreMap(root);
+        });
 </script>
 
 <style>
@@ -87,12 +145,124 @@ const config = getMapConfig(store.map, apiKey);
             visibility 220ms ease;
     }
 
-    .store-map__fallback img {
+    .store-map__art {
         position: absolute;
         inset: 0;
+    }
+
+    .store-map__art :global(svg) {
+        display: block;
         width: 100%;
         height: 100%;
-        object-fit: cover;
+    }
+
+    .store-map__overlay {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+    }
+
+    .map-pill {
+        position: absolute;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(74, 46, 27, 0.92);
+        color: #fffdf7;
+        font-family:
+            "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui,
+            sans-serif;
+        font-size: clamp(9px, 1vw + 5px, 11px);
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        line-height: 1.2;
+        text-transform: uppercase;
+        white-space: nowrap;
+        box-shadow: 0 3px 8px rgba(74, 46, 27, 0.19);
+        transform: translate(-50%, -50%);
+    }
+
+    .map-pill::before {
+        content: "";
+        flex: none;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #e59a38;
+    }
+
+    .store-map__marker {
+        position: absolute;
+        left: 47.85%;
+        top: 54.47%;
+        z-index: 2;
+        width: 0;
+        height: 0;
+    }
+
+    .store-map__pin {
+        position: absolute;
+        left: -22px;
+        bottom: 0;
+        display: grid;
+        place-items: start center;
+        width: 44px;
+        height: 56px;
+        padding-top: 9px;
+        border-radius: 50% 50% 50% 50% / 42% 42% 58% 58%;
+        background: #b53d25;
+        color: #fffdf7;
+        clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
+        font-family: "Fraunces Variable", Fraunces, Georgia, serif;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1;
+        filter: drop-shadow(0 6px 10px rgba(58, 34, 19, 0.35));
+        transform-origin: 50% 100%;
+    }
+
+    .store-map__bubble {
+        position: absolute;
+        right: 20px;
+        bottom: 40px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 8px 14px;
+        border-radius: 16px 16px 4px 16px;
+        background: #e59a38;
+        color: #3a2213;
+        font-family: "Fraunces Variable", Fraunces, Georgia, serif;
+        font-size: clamp(14px, 1vw + 8px, 20px);
+        font-weight: 700;
+        line-height: 1.1;
+        white-space: nowrap;
+        box-shadow: 0 6px 14px rgba(58, 34, 19, 0.25);
+        transform: rotate(-2deg);
+        transform-origin: 100% 100%;
+    }
+
+    .store-map__bubble small {
+        font-family:
+            "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui,
+            sans-serif;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+    }
+
+    .store-map__ripple {
+        position: absolute;
+        left: -24px;
+        top: -8px;
+        width: 48px;
+        height: 16px;
+        border: 2px solid #b53d25;
+        border-radius: 50%;
+        opacity: 0;
     }
 
     .store-map__fallback-card {
@@ -111,10 +281,6 @@ const config = getMapConfig(store.map, apiKey);
             "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui,
             sans-serif;
         text-align: center;
-    }
-
-    .store-map[data-map-has-config="true"] .store-map__fallback-card {
-        display: none;
     }
 
     .store-map__fallback-pin {
@@ -143,23 +309,6 @@ const config = getMapConfig(store.map, apiKey);
         font-size: 0.75rem;
         line-height: 1.5;
         color: #664631;
-    }
-
-    .store-map__tag {
-        position: absolute;
-        top: 12px;
-        left: 12px;
-        padding: 4px 12px;
-        border-radius: 999px;
-        background: rgba(74, 46, 27, 0.92);
-        color: #fffdf7;
-        font-family:
-            "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui,
-            sans-serif;
-        font-size: 0.625rem;
-        font-weight: 700;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
     }
 
     .store-map__canvas {
@@ -199,6 +348,156 @@ const config = getMapConfig(store.map, apiKey);
         display: none;
     }
 
+    .store-map__caption {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 10px;
+    }
+
+    .store-map__link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        color: #fffdf7;
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .store-map__link:hover {
+        color: #e59a38;
+    }
+
+    .store-map__link:focus-visible {
+        outline: 2px solid #e59a38;
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+
+    /* Animasi mengikuti referensi bar-topas.ch: peta digambar bertahap dari titik toko. */
+    .store-map--motion .store-map__art :global(svg) {
+        transform: scale(1.06);
+        transform-origin: 47.85% 54.47%;
+        transition: transform 3.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+        will-change: transform;
+    }
+
+    .store-map.is-drawing .store-map__art :global(svg) {
+        transform: scale(1);
+    }
+
+    .store-map--motion .store-map__art :global([data-map-line]) {
+        stroke-dasharray: var(--map-len);
+        stroke-dashoffset: var(--map-len);
+    }
+
+    .store-map--motion .store-map__art :global([data-map-fill]) {
+        fill-opacity: 0;
+    }
+
+    .store-map--motion .store-map__art :global([data-map-glow]) {
+        opacity: 0;
+    }
+
+    .store-map.is-drawing .store-map__art :global([data-map-line]) {
+        animation: store-map-draw var(--map-dur) cubic-bezier(0.2, 0.8, 0.2, 1)
+            var(--map-delay) forwards;
+    }
+
+    .store-map.is-drawing .store-map__art :global([data-map-fill]) {
+        animation: store-map-fill 300ms ease-out
+            calc(var(--map-delay) + var(--map-dur)) forwards;
+    }
+
+    .store-map.is-drawing .store-map__art :global([data-map-glow]) {
+        animation: store-map-glow 600ms ease-out 400ms forwards;
+    }
+
+    @keyframes store-map-draw {
+        to {
+            stroke-dashoffset: 0;
+        }
+    }
+
+    @keyframes store-map-fill {
+        to {
+            fill-opacity: 1;
+        }
+    }
+
+    @keyframes store-map-glow {
+        to {
+            opacity: 1;
+        }
+    }
+
+    .store-map--motion .map-pill {
+        transform: translate(-50%, -50%) scale(0);
+    }
+
+    .store-map.is-drawing .map-pill {
+        animation: store-map-pill-pop 550ms cubic-bezier(0.3, 1.7, 0.5, 1)
+            var(--map-pill-delay, 450ms) forwards;
+    }
+
+    @keyframes store-map-pill-pop {
+        to {
+            transform: translate(-50%, -50%) scale(1);
+        }
+    }
+
+    .store-map--motion .store-map__pin {
+        opacity: 0;
+        transform: translateY(-140px) scale(0.6);
+    }
+
+    .store-map.is-drawing .store-map__pin {
+        animation: store-map-pin-drop 900ms cubic-bezier(0.3, 1.5, 0.5, 1) 200ms
+            forwards;
+    }
+
+    @keyframes store-map-pin-drop {
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    .store-map--motion .store-map__bubble {
+        transform: scale(0) rotate(12deg);
+    }
+
+    .store-map.is-drawing .store-map__bubble {
+        animation: store-map-bubble-pop 700ms cubic-bezier(0.3, 1.8, 0.5, 1)
+            600ms forwards;
+    }
+
+    @keyframes store-map-bubble-pop {
+        to {
+            transform: rotate(-2deg) scale(1);
+        }
+    }
+
+    .store-map.is-drawing .store-map__ripple {
+        animation: store-map-ripple 1.6s ease-out 500ms 2;
+    }
+
+    .store-map.is-drawing .store-map__ripple--2 {
+        animation-delay: 1300ms;
+    }
+
+    @keyframes store-map-ripple {
+        0% {
+            transform: scale(0.35);
+            opacity: 0.8;
+        }
+        100% {
+            transform: scale(1.55);
+            opacity: 0;
+        }
+    }
+
     @media (max-width: 1023px) {
         .store-map {
             padding: 4px;
@@ -208,12 +507,86 @@ const config = getMapConfig(store.map, apiKey);
         .store-map__viewport {
             border-radius: 12px;
         }
+
+        .store-map__pin {
+            left: -17px;
+            width: 34px;
+            height: 44px;
+            padding-top: 7px;
+            font-size: 16px;
+        }
+
+        .store-map__bubble {
+            right: 16px;
+            bottom: 34px;
+            padding: 6px 10px;
+            border-radius: 12px 12px 3px 12px;
+        }
+
+        .store-map__bubble small {
+            font-size: 8px;
+        }
+
+        .store-map__ripple {
+            left: -19px;
+            top: -6px;
+            width: 38px;
+            height: 13px;
+            border-width: 2px;
+        }
+
+        .map-pill--pickup,
+        .map-pill--chat {
+            display: none;
+        }
     }
 
     @media (prefers-reduced-motion: reduce) {
         .store-map__fallback,
         .store-map__canvas {
             transition: none;
+        }
+
+        .store-map--motion .store-map__art :global(svg) {
+            transform: none;
+            transition: none;
+        }
+
+        .store-map--motion .store-map__art :global([data-map-line]) {
+            stroke-dasharray: none;
+            stroke-dashoffset: 0;
+            animation: none;
+        }
+
+        .store-map--motion .store-map__art :global([data-map-fill]) {
+            fill-opacity: 1;
+            animation: none;
+        }
+
+        .store-map--motion .store-map__art :global([data-map-glow]) {
+            opacity: 1;
+            animation: none;
+        }
+
+        .store-map--motion .store-map__pin {
+            opacity: 1;
+            transform: none;
+            animation: none;
+        }
+
+        .store-map--motion .store-map__bubble {
+            transform: rotate(-2deg);
+            animation: none;
+        }
+
+        .store-map--motion .map-pill {
+            transform: translate(-50%, -50%);
+            animation: none;
+        }
+
+        .store-map--motion .store-map__ripple {
+            opacity: 0;
+            animation: none;
         }
     }
 </style>

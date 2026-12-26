@@ -2,6 +2,7 @@ import type { StoreInfo } from '../data/store';
 
 const WA_DIGITS = /^[1-9]\d{7,14}$/;
 const PHONE = /^\+?[1-9]\d{7,14}$/;
+const GOOGLE_MAPS_HOSTS = new Set(['google.com', 'www.google.com', 'maps.google.com']);
 
 export function whatsappUrl(value: string | null): string | undefined {
   const digits = value?.trim();
@@ -31,6 +32,34 @@ export function directionsUrl(store: {
   const address = store.address?.trim();
   if (!address) return undefined;
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`;
+}
+
+export function mapsLink(store: {
+  address: string | null;
+  map: { lat: number | null; lng: number | null; placeUrl?: string | null };
+}): string | undefined {
+  const placeUrl = store.map.placeUrl?.trim();
+  if (placeUrl) {
+    try {
+      const parsed = new URL(placeUrl);
+      if (
+        parsed.protocol === 'https:' &&
+        GOOGLE_MAPS_HOSTS.has(parsed.hostname) &&
+        parsed.pathname.startsWith('/maps')
+      ) {
+        return parsed.href;
+      }
+    } catch {
+      // URL tempat yang tidak valid diabaikan.
+    }
+  }
+  const { lat, lng } = store.map;
+  if (lat !== null && lng !== null && validCoordinates(lat, lng)) {
+    return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+  }
+  const address = store.address?.trim();
+  if (!address) return undefined;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 }
 
 export type MapConfig = { apiKey: string; mapId: string; lat: number; lng: number };

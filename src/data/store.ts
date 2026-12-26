@@ -14,7 +14,7 @@ export type StoreInfo = {
   codArea: 'Tulungagung';
   openingHours: Record<Weekday, DayHours>;
   closedDays: Weekday[]; // hari yang sudah dikonfirmasi tutup; null tanpa entri ini berarti belum diketahui
-  map: { lat: number | null; lng: number | null; mapId: string | null };
+  map: { lat: number | null; lng: number | null; mapId: string | null; placeUrl: string | null };
 };
 
 // Nilai yang belum diberikan pemilik tetap null/kosong. Jangan mengarang data.
@@ -38,5 +38,11 @@ export const store: StoreInfo = {
     sun: null,
   },
   closedDays: [],
-  map: { lat: null, lng: null, mapId: null },
+  map: {
+    lat: -8.0612821,
+    lng: 111.8738753,
+    mapId: null,
+    placeUrl:
+      'https://www.google.com/maps/place/Bu+RINA+%22Aneka+jajanan+dan+kue+basah%22/@-8.0614769,111.8738062,20z/data=!4m6!3m5!1s0x2e78e3fbd818f2cf:0xf7254e85a10c1ef6!8m2!3d-8.0612821!4d111.8738753!16s%2Fg%2F11s376pxj1',
+  },
 };

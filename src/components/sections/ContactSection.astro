@@ -29,9 +29,17 @@ const schedule = weekdays.map((day) => {
         text: formatDaySchedule(daySchedule),
     };
 });
-const hasPendingContact =
-    !directionsHref || !phoneHref || !whatsappHref || socials.length === 0;
-const pendingNoteId = hasPendingContact ? "contact-pending" : undefined;
+const pendingLabels = [
+    !phoneHref ? "nomor telepon" : null,
+    !whatsappHref ? "nomor WhatsApp" : null,
+    socials.length === 0 ? "akun sosial" : null,
+    !directionsHref ? "koordinat" : null,
+].filter((label): label is string => label !== null);
+const pendingNote =
+    pendingLabels.length > 0
+        ? `Aktif setelah konfirmasi pemilik: ${pendingLabels.join(", ")}.`
+        : "";
+const pendingNoteId = pendingNote ? "contact-pending" : undefined;
 ---
 
 <section
@@ -318,10 +326,9 @@ const pendingNoteId = hasPendingContact ? "contact-pending" : undefined;
                 )}
             </ul>
 
-            {hasPendingContact && (
+            {pendingNote && (
                 <p class="contact__note" id="contact-pending">
-                    Nomor telepon, akun sosial, dan koordinat aktif setelah
-                    konfirmasi pemilik.
+                    {pendingNote}
                 </p>
             )}
 
@@ -451,6 +458,62 @@ const pendingNoteId = hasPendingContact ? "contact-pending" : undefined;
         } catch {
             // Biarkan teks cadangan dari server bila data jadwal tidak terbaca.
         }
+    }
+
+    if (
+        section &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+        initContactMotion(section);
+    }
+
+    function initContactMotion(root: HTMLElement): void {
+        const revealItems = root.querySelectorAll<HTMLElement>(
+            ".contact__actions > li, .contact__highlights > li",
+        );
+        revealItems.forEach((item, index) =>
+            item.style.setProperty("--reveal-index", String(index)),
+        );
+        root.classList.add("contact--motion");
+
+        const revealTrigger =
+            root.querySelector<HTMLElement>(".contact__actions");
+        if (revealTrigger && "IntersectionObserver" in window) {
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    if (entries.some((entry) => entry.isIntersecting)) {
+                        root.classList.add("is-revealed");
+                        observer.disconnect();
+                    }
+                },
+                { rootMargin: "0px 0px -10% 0px" },
+            );
+            observer.observe(revealTrigger);
+        } else {
+            root.classList.add("is-revealed");
+        }
+
+        const watermark = root.querySelector<HTMLElement>(
+            ".contact__watermark",
+        );
+        if (!watermark) return;
+        let frame = 0;
+        const update = () => {
+            frame = 0;
+            const rect = root.getBoundingClientRect();
+            const viewport = window.innerHeight || 1;
+            const progress = Math.min(
+                1,
+                Math.max(0, (viewport - rect.top) / (viewport + rect.height)),
+            );
+            watermark.style.setProperty("--drift", (progress - 0.5).toFixed(4));
+        };
+        const requestUpdate = () => {
+            if (!frame) frame = requestAnimationFrame(update);
+        };
+        update();
+        window.addEventListener("scroll", requestUpdate, { passive: true });
+        window.addEventListener("resize", requestUpdate);
     }
 </script>
 
@@ -778,6 +841,9 @@ const pendingNoteId = hasPendingContact ? "contact-pending" : undefined;
         border-radius: 999px;
         background: var(--cream-100);
         color: var(--terracotta);
+        transition:
+            background-color 180ms ease,
+            color 180ms ease;
     }
 
     .contact__map {
@@ -785,6 +851,55 @@ const pendingNoteId = hasPendingContact ? "contact-pending" : undefined;
         max-width: 672px;
         justify-self: end;
         padding-top: 140px;
+    }
+
+    .contact--motion .contact__watermark {
+        transform: translate3d(calc(var(--drift, 0) * -16vw), 0, 0);
+        will-change: transform;
+    }
+
+    .contact--motion .contact__actions > li,
+    .contact--motion .contact__highlights > li {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    .contact--motion.is-revealed .contact__actions > li,
+    .contact--motion.is-revealed .contact__highlights > li {
+        animation: contact-reveal 700ms cubic-bezier(0.34, 1.8, 0.64, 1)
+            calc(var(--reveal-index, 0) * 60ms) both;
+    }
+
+    @keyframes contact-reveal {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .highlight:hover .highlight__icon {
+            background: var(--gold-400);
+            color: var(--cocoa-900);
+            animation: highlight-wiggle 600ms ease-in-out;
+        }
+    }
+
+    @keyframes highlight-wiggle {
+        0%,
+        100% {
+            transform: rotate(0deg);
+        }
+        25% {
+            transform: rotate(-6deg);
+        }
+        75% {
+            transform: rotate(6deg);
+        }
     }
 
     @media (max-width: 1023px) {
@@ -826,6 +941,17 @@ const pendingNoteId = hasPendingContact ? "contact-pending" : undefined;
     @media (prefers-reduced-motion: reduce) {
         .pill {
             transition: none;
+        }
+
+        .contact--motion .contact__watermark {
+            transform: none;
+        }
+
+        .contact--motion .contact__actions > li,
+        .contact--motion .contact__highlights > li {
+            opacity: 1;
+            transform: none;
+            animation: none;
         }
     }
 </style>
