@@ -32,8 +32,8 @@ html.rb-dialog-lock {
 
 .rb-sr-only {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  inline-size: 1px;
+  block-size: 1px;
   padding: 0;
   margin: -1px;
   overflow: hidden;
@@ -68,7 +68,7 @@ html.rb-dialog-lock {
 
   position: relative;
   box-sizing: border-box;
-  width: 100%;
+  inline-size: 100%;
   background-color: var(--rb-menu-bg);
   color: var(--rb-menu-ink);
   font-family: var(--rb-menu-font-body);
@@ -88,8 +88,8 @@ html.rb-dialog-lock {
 }
 
 .rb-menu-inner {
-  width: 100%;
-  max-width: 1240px;
+  inline-size: 100%;
+  max-inline-size: 1240px;
   margin-inline: auto;
 }
 
@@ -98,7 +98,7 @@ html.rb-dialog-lock {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  margin-bottom: clamp(32px, 5.5svh, 52px);
+  margin-block-end: clamp(32px, 5.5svh, 52px);
 }
 
 .rb-menu-head-group {
@@ -112,7 +112,7 @@ html.rb-dialog-lock {
   display: inline-flex;
   align-items: center;
   padding: 6px 14px;
-  margin-bottom: 6px;
+  margin-block-end: 6px;
   border-radius: 999px;
   background-color: var(--rb-menu-surface);
   color: var(--rb-menu-ink);
@@ -140,7 +140,7 @@ html.rb-dialog-lock {
 .rb-menu-head-mask {
   display: block;
   overflow: clip;
-  padding-bottom: 0.08em;
+  padding-block-end: 0.08em;
 }
 
 .rb-menu-head-line {
@@ -158,7 +158,7 @@ html.rb-dialog-lock {
 
 .rb-menu-lead {
   margin: 0;
-  max-width: 34ch;
+  max-inline-size: 34ch;
   color: var(--rb-menu-ink-soft);
   font-size: clamp(1rem, 1.35vw, 1.15rem);
   font-weight: 500;
@@ -188,8 +188,8 @@ html.rb-dialog-lock {
 }
 
 .rb-menu-item {
-  min-width: 0;
-  scroll-margin-top: 88px;
+  min-inline-size: 0;
+  scroll-margin-block-start: 88px;
   transition:
     opacity 540ms var(--rb-menu-ease-expo) var(--rb-stagger, 0ms),
     transform 620ms var(--rb-menu-ease-expo) var(--rb-stagger, 0ms);
@@ -217,7 +217,7 @@ html.rb-dialog-lock {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  height: 100%;
+  block-size: 100%;
   padding: 16px 18px 20px;
   border-radius: 18px;
   border: 2px solid #2b160c;
@@ -293,7 +293,7 @@ html.rb-dialog-lock {
   inset: 0 0 auto;
   display: flex;
   flex-direction: column;
-  width: 100%;
+  inline-size: 100%;
   pointer-events: none;
   user-select: none;
   opacity: 0;
@@ -310,14 +310,14 @@ html.rb-dialog-lock {
 .rb-menu-words-half {
   display: flex;
   flex-direction: column;
-  width: 100%;
+  inline-size: 100%;
 }
 
 .rb-menu-words-block {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 100%;
+  inline-size: 100%;
   padding: 3.5cqw 7%;
   gap: 2.2cqw;
   color: var(--card-pattern);
@@ -325,7 +325,7 @@ html.rb-dialog-lock {
 
 .rb-menu-words-sub {
   display: block;
-  max-width: 100%;
+  max-inline-size: 100%;
   font-size: 5.2cqw;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -335,7 +335,7 @@ html.rb-dialog-lock {
 
 .rb-menu-words-big {
   display: block;
-  max-width: 100%;
+  max-inline-size: 100%;
   font-family: var(--rb-menu-font-display);
   font-size: 16cqw;
   font-weight: 400;
@@ -347,7 +347,7 @@ html.rb-dialog-lock {
 .rb-menu-card-top {
   position: relative;
   z-index: 1;
-  width: 100%;
+  inline-size: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -385,7 +385,7 @@ html.rb-dialog-lock {
 .rb-menu-stage {
   position: relative;
   z-index: 1;
-  width: 100%;
+  inline-size: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -393,7 +393,7 @@ html.rb-dialog-lock {
 }
 
 .rb-menu-frame {
-  width: min(82%, 256px);
+  inline-size: min(82%, 256px);
   padding: 10px;
   border-radius: 16px;
   border: 1.5px dashed var(--card-dash);
@@ -405,7 +405,7 @@ html.rb-dialog-lock {
 }
 
 .rb-menu-media {
-  width: 100%;
+  inline-size: 100%;
   aspect-ratio: 1 / 1;
   border-radius: 12px;
   overflow: hidden;
@@ -424,15 +424,15 @@ html.rb-dialog-lock {
 
 .rb-menu-img {
   display: block;
-  width: 100%;
-  height: 100%;
+  inline-size: 100%;
+  block-size: 100%;
   object-fit: cover;
 }
 
 .rb-menu-placeholder {
   position: relative;
-  width: 100%;
-  height: 100%;
+  inline-size: 100%;
+  block-size: 100%;
   padding: 18px;
   display: flex;
   flex-direction: column;
@@ -469,7 +469,7 @@ html.rb-dialog-lock {
 .rb-menu-card-info {
   position: relative;
   z-index: 1;
-  width: 100%;
+  inline-size: 100%;
   padding: 8px 12px 4px;
   border-radius: 12px;
   background-color: var(--card-bg);
@@ -500,7 +500,7 @@ html.rb-dialog-lock {
 }
 
 .rb-menu-card-link {
-  margin-top: 2px;
+  margin-block-start: 2px;
   font-size: 0.875rem;
   font-weight: 700;
   line-height: 1.2;
@@ -518,8 +518,8 @@ html.rb-dialog-lock {
   position: absolute;
   inset: 0;
   z-index: 2;
-  width: 100%;
-  height: 100%;
+  inline-size: 100%;
+  block-size: 100%;
   padding: 0;
   margin: 0;
   border: 0;
@@ -536,11 +536,11 @@ html.rb-dialog-lock {
 /* Badge kursor bulat "LIHAT" seperti "BEKIJK" di Kesbeke #zuur (desktop pointer presisi) */
 .rb-menu-cursor {
   position: fixed;
-  top: 0;
-  left: 0;
+  inset-block-start: 0;
+  inset-inline-start: 0;
   z-index: 40;
-  width: 96px;
-  height: 96px;
+  inline-size: 96px;
+  block-size: 96px;
   border-radius: 999px;
   display: grid;
   place-items: center;
@@ -598,10 +598,10 @@ html.rb-dialog-lock {
   --dialog-pattern: #8c250b;
 
   position: fixed;
-  width: 100%;
-  height: 100%;
-  max-width: 100vw;
-  max-height: 100dvh;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: 100vw;
+  max-block-size: 100dvh;
   margin: 0;
   padding: 0;
   border: 0;
@@ -665,7 +665,7 @@ html.rb-dialog-lock {
 
 .rb-dialog-page-bg span {
   display: block;
-  width: 140%;
+  inline-size: 140%;
   text-align: center;
   font-family: var(--rb-menu-font-display);
   font-weight: 400;
@@ -685,9 +685,9 @@ html.rb-dialog-lock {
   z-index: 1;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  height: 100%;
-  max-width: 1320px;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: 1320px;
   margin-inline: auto;
   overflow: hidden;
   transform-origin: center center;
@@ -713,7 +713,7 @@ html.rb-dialog-lock {
   align-items: center;
   gap: 12px;
   padding: 16px clamp(16px, 4vw, 36px);
-  border-bottom: 1px solid var(--rb-menu-border);
+  border-block-end: 1px solid var(--rb-menu-border);
   background-color: rgba(248, 242, 232, 0.94);
 }
 
@@ -742,8 +742,8 @@ html.rb-dialog-lock {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-width: 44px;
-  min-height: 44px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
   padding: 8px 16px;
   border-radius: 10px;
   border: 1px solid rgba(74, 45, 27, 0.28);
@@ -772,8 +772,8 @@ html.rb-dialog-lock {
 }
 
 .rb-dialog-close-icon {
-  width: 18px;
-  height: 18px;
+  inline-size: 18px;
+  block-size: 18px;
   flex-shrink: 0;
 }
 
@@ -799,7 +799,7 @@ html.rb-dialog-lock {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
+  inline-size: 100%;
   aspect-ratio: 4 / 3.4;
   padding: clamp(20px, 4vw, 40px);
   transition: transform 280ms ease-out;
@@ -823,8 +823,8 @@ html.rb-dialog-lock {
 
 .rb-dialog-stamp {
   position: absolute;
-  top: 18px;
-  right: 18px;
+  inset-block-start: 18px;
+  inset-inline-end: 18px;
   z-index: 2;
   padding: 10px 14px;
   border-radius: 999px;
@@ -849,7 +849,7 @@ html.rb-dialog-lock {
   inset: 0 0 auto;
   display: flex;
   flex-direction: column;
-  width: 100%;
+  inline-size: 100%;
   pointer-events: none;
   user-select: none;
   opacity: 0.92;
@@ -869,7 +869,7 @@ html.rb-dialog-lock {
 .rb-dialog-media {
   position: relative;
   z-index: 1;
-  width: min(74%, 340px);
+  inline-size: min(74%, 340px);
   aspect-ratio: 1 / 1;
   border-radius: 18px;
   overflow: hidden;
@@ -889,15 +889,15 @@ html.rb-dialog-lock {
 
 .rb-dialog-img {
   display: block;
-  width: 100%;
-  height: 100%;
+  inline-size: 100%;
+  block-size: 100%;
   object-fit: cover;
 }
 
 .rb-dialog-placeholder {
   position: relative;
-  width: 100%;
-  height: 100%;
+  inline-size: 100%;
+  block-size: 100%;
   padding: 24px;
   display: flex;
   flex-direction: column;
@@ -936,8 +936,8 @@ html.rb-dialog-lock {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  width: 100%;
-  max-width: 480px;
+  inline-size: 100%;
+  max-inline-size: 480px;
   padding: clamp(22px, 3vw, 34px);
   border-radius: 18px;
   border: 1px solid var(--rb-menu-border);
@@ -949,8 +949,8 @@ html.rb-dialog-lock {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--rb-menu-border);
+  padding-block-end: 14px;
+  border-block-end: 1px solid var(--rb-menu-border);
 }
 
 .rb-dialog-status {
@@ -990,7 +990,7 @@ html.rb-dialog-lock {
   font-size: 1rem;
   line-height: 1.6;
   color: var(--rb-menu-ink-soft);
-  max-width: 56ch;
+  max-inline-size: 56ch;
 }
 
 /* Baris info ringkas toko di bawah CTA (seperti micro-row Levain) */
@@ -1014,19 +1014,19 @@ html.rb-dialog-lock {
 }
 
 .rb-dialog-meta-row svg {
-  width: 18px;
-  height: 18px;
+  inline-size: 18px;
+  block-size: 18px;
   flex-shrink: 0;
   color: var(--rb-menu-accent);
 }
 
 /* Accordion bergaris tipis multi-buka untuk Daftar Bahan & Info Alergen (ala Levain) */
 .rb-dialog-accordions {
-  border-top: 1px solid rgba(70, 28, 15, 0.22);
+  border-block-start: 1px solid rgba(70, 28, 15, 0.22);
 }
 
 .rb-dialog-accordion {
-  border-bottom: 1px solid rgba(70, 28, 15, 0.22);
+  border-block-end: 1px solid rgba(70, 28, 15, 0.22);
 }
 
 .rb-dialog-accordion-trigger {
@@ -1035,7 +1035,7 @@ html.rb-dialog-lock {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 54px;
+  min-block-size: 54px;
   padding-block: 14px;
   font-size: 1rem;
   font-weight: 700;
@@ -1082,7 +1082,7 @@ html.rb-dialog-lock {
 
 .rb-dialog-list {
   margin: 0;
-  padding-left: 20px;
+  padding-inline-start: 20px;
   color: var(--rb-menu-ink);
   display: flex;
   flex-direction: column;
@@ -1114,7 +1114,7 @@ html.rb-dialog-lock {
   flex-direction: column;
   align-items: flex-start;
   gap: 12px;
-  padding-top: 4px;
+  padding-block-start: 4px;
 }
 
 /* Tombol CTA WhatsApp: tepi bergelombang pastel Hero V3 + efek digigit 3x dari sisi kanan */
@@ -1179,8 +1179,8 @@ html.rb-dialog-lock {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  width: 100%;
-  min-height: 56px;
+  inline-size: 100%;
+  min-block-size: 56px;
   padding: 12px 2.75em 12px 24px;
   margin-block: 4px;
   border: 0;
@@ -1237,10 +1237,10 @@ html.rb-dialog-lock {
 .rb-dialog-wa::after {
   content: '';
   position: absolute;
-  top: 50%;
-  right: 0.4em;
-  width: 0.24em;
-  height: 0.24em;
+  inset-block-start: 50%;
+  inset-inline-end: 0.4em;
+  inline-size: 0.24em;
+  block-size: 0.24em;
   border-radius: 50%;
   background-color: var(--wa-bg);
   box-shadow:
@@ -1286,8 +1286,8 @@ html.rb-dialog-lock {
 }
 
 .rb-dialog-wa-icon {
-  width: 20px;
-  height: 20px;
+  inline-size: 20px;
+  block-size: 20px;
   flex-shrink: 0;
 }
 
@@ -1329,7 +1329,7 @@ html.rb-dialog-lock {
   }
 
   .rb-menu-lead {
-    padding-bottom: 6px;
+    padding-block-end: 6px;
   }
 }
 
@@ -1346,7 +1346,7 @@ html.rb-dialog-lock {
 
   .rb-dialog-visual {
     position: sticky;
-    top: 24px;
+    inset-block-start: 24px;
     aspect-ratio: 5 / 4;
   }
 }
