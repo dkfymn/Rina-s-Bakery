@@ -1,6 +1,6 @@
 import {
   DirectionalLight, Group, HemisphereLight, InstancedMesh, Mesh, MeshStandardMaterial,
-  Object3D, OctahedronGeometry, OrthographicCamera, Scene, Texture, WebGLRenderer,
+  Object3D, OctahedronGeometry, OrthographicCamera, Scene, SphereGeometry, Texture, WebGLRenderer,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
@@ -8,7 +8,10 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import modelUrl from '../assets/models/donat-process.glb?url';
-import { interval, processPose } from './process-motion';
+import {
+  interval, processCameraZoom, processDonutRotation, processDonutScale, processPose,
+  smooth, titleCharProgress,
+} from './process-motion';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -35,6 +38,62 @@ function createGlaze(mesh: Mesh) {
     mesh.visible = amount > 0;
     mesh.morphTargetInfluences![mesh.morphTargetDictionary!.GlazeSpread] = amount;
     spread.value = amount;
+  };
+}
+
+function createDroplets(donut: Object3D) {
+  // Chocolate drops fall and splat before the existing glaze shader spreads them.
+  const specs = [
+    { angle: .35, radius: .44, size: .058, delay: 0, height: 1.02 },
+    { angle: 1.55, radius: .62, size: .046, delay: .1, height: .94 },
+    { angle: 2.7, radius: .37, size: .052, delay: .22, height: 1.08 },
+    { angle: 3.85, radius: .58, size: .042, delay: .34, height: .98 },
+    { angle: 4.95, radius: .49, size: .055, delay: .47, height: 1.04 },
+    { angle: 5.9, radius: .67, size: .04, delay: .6, height: .92 },
+    { angle: 1.05, radius: .54, size: .048, delay: .74, height: 1 },
+  ];
+  const mesh = new InstancedMesh(
+    new SphereGeometry(1, 14, 10),
+    new MeshStandardMaterial({ color: 0x4f2a1e, roughness: .3, metalness: .03 }),
+    specs.length,
+  );
+  mesh.frustumCulled = false;
+  donut.add(mesh);
+  const item = new Object3D();
+  return (drops: number, glaze: number) => {
+    mesh.visible = drops > 0 && glaze < 1;
+    if (!mesh.visible) return;
+    specs.forEach((spec, i) => {
+      const start = spec.delay * .38;
+      const local = interval(drops, start, start + .61);
+      const x = Math.cos(spec.angle) * spec.radius;
+      const z = Math.sin(spec.angle) * spec.radius;
+      const landingY = .455 - .05 * Math.max(0, spec.radius - .5);
+      item.position.set(x, landingY, z);
+      item.rotation.set(0, 0, 0);
+      if (local <= 0) {
+        item.scale.setScalar(0);
+      } else if (local < .72) {
+        const fall = local / .72;
+        const stretch = 1 - fall;
+        item.position.y = landingY + spec.height * (1 - fall * fall);
+        const side = spec.size * (1 - .18 * stretch);
+        item.scale.set(side, spec.size * (1 + .85 * stretch), side);
+      } else {
+        const splat = smooth(interval(local, .72, 1));
+        const melt = interval(glaze, .18 + spec.delay * .12, .62 + spec.delay * .12);
+        const remain = 1 - melt;
+        item.position.y = landingY - .004;
+        item.scale.set(
+          spec.size * (1 + .38 * splat) * remain,
+          spec.size * (1 - .52 * splat) * remain,
+          spec.size * (1 + .38 * splat) * remain,
+        );
+      }
+      item.updateMatrix();
+      mesh.setMatrixAt(i, item.matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
   };
 }
 
@@ -124,27 +183,44 @@ export async function createProcessScene(section: HTMLElement, canvas: HTMLCanva
   }
 
   const glaze = createGlaze(donut.getObjectByName('donut-glaze') as Mesh);
+  const droplets = createDroplets(donut);
   const sprinkle = createSprinkles(donut.getObjectByName('donut-sprinkles')!);
   const crumbs = createCrumbs(scene);
   const steps = section.querySelectorAll('li');
+  const finishChars = section.querySelectorAll<HTMLElement>('[data-finish-char]');
   const state = { progress: 0 };
   let animation: gsap.core.Tween | undefined;
   let step = -1;
 
   function draw() {
-    const pose = processPose(state.progress);
+    const progress = state.progress;
+    const pose = processPose(progress);
     if (step !== pose.step) {
       steps[step]?.removeAttribute('aria-current');
       step = pose.step;
       steps[step].setAttribute('aria-current', 'step');
     }
+    section.style.setProperty('--progress', String(progress));
     section.style.setProperty('--reveal', String(pose.reveal));
+    section.style.setProperty('--caption', String(pose.caption));
+    section.style.setProperty('--cta', String(pose.cta));
+    section.style.setProperty('--impact', String(pose.impact));
     section.style.setProperty('--contact', String(1 - .65 * pose.lift));
     section.toggleAttribute('data-finished', pose.reveal > .2);
+    finishChars.forEach((char, index) =>
+      char.style.setProperty('--char', String(titleCharProgress(pose.finish, index, finishChars.length))),
+    );
+    const rotation = processDonutRotation(progress, pose);
+    const scale = processDonutScale(pose);
     donut.position.y = pose.lift;
-    donut.rotation.y = -.52 + .97 * state.progress + .36 * pose.finish;
-    donut.rotation.z = -.13 * pose.lift;
-    donut.scale.setScalar(.98 + .1 * pose.finish);
+    donut.rotation.set(0, rotation.y, rotation.z);
+    donut.scale.set(scale.x, scale.y, scale.z);
+    const zoom = processCameraZoom(pose);
+    if (Math.abs(camera.zoom - zoom) > 1e-4) {
+      camera.zoom = zoom;
+      camera.updateProjectionMatrix();
+    }
+    droplets(pose.drops, pose.glaze);
     glaze(pose.glaze);
     sprinkle(pose.sprinkles);
     crumbs(pose.crumbs);
