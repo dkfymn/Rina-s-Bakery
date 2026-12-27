@@ -1,0 +1,2711 @@
+/*
+ * Stylesheet section Menu dan dialog detail produk Rina's Bakery (Issue #5).
+ * Prefix `.rb-menu*`, `.rb-dialog*`, dan `--rb-menu-*` menjaga isolasi dari section rekan tim.
+ *
+ * Acuan tunggal: docs/DESIGN_DECISIONS.md (selaras dengan ContactSection.astro):
+ * - Palet: cream `#f6efe0` / `#fffdf7` / `#f5e6c8`, cocoa `#3a2213` / `#4a2e1b`,
+ *   gold `#e59a38` (aksen teks hover di atas krem `#9c5b0b` AA 4.69:1), terracotta `#b53d25`.
+ * - Tipografi: `Fraunces Variable` (display) & `Plus Jakarta Sans Variable` (isi).
+ * - Hover tombol: `clip-path: circle()` dari tengah bawah selama 900ms.
+ * - Menggunakan 100% CSS Logical Properties.
+ */
+
+html {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
+
+html.rb-dialog-lock {
+  overflow: hidden;
+}
+
+@property --rb-bite-1 {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --rb-bite-2 {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --rb-bite-3 {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@keyframes rb-bite-chomp {
+  0%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: translateX(-0.2em) rotate(-1.5deg) scale(0.97);
+  }
+  16% {
+    transform: none;
+  }
+  38% {
+    transform: translateX(-0.26em) rotate(1.5deg) scale(0.96);
+  }
+  46% {
+    transform: none;
+  }
+  68% {
+    transform: translateX(-0.3em) rotate(-1.8deg) scale(0.95);
+  }
+  78% {
+    transform: none;
+  }
+}
+
+@keyframes rb-bite-crumbs {
+  0%,
+  30%,
+  60% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  6%,
+  36%,
+  66% {
+    opacity: 1;
+  }
+  26%,
+  56%,
+  92% {
+    opacity: 0;
+    transform: translate(1.45em, 0.85em) scale(1.08) rotate(40deg);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Efek button digigit 3x dari sisi kanan ala kesbeke.onform.studio/zurebom */
+.rb-bite-btn {
+  --btn-bg: var(--rb-menu-ink);
+  --btn-ink: var(--rb-menu-surface);
+  --rb-bite-1: 0px;
+  --rb-bite-2: 0px;
+  --rb-bite-3: 0px;
+
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--btn-ink);
+  font-family: var(--rb-menu-font-body);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 300ms ease-out,
+    --rb-bite-1 140ms ease-in,
+    --rb-bite-2 140ms ease-in,
+    --rb-bite-3 140ms ease-in;
+}
+
+.rb-bite-fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 999px;
+  clip-path: inset(0 round 999px);
+  background-color: var(--btn-bg);
+  -webkit-mask:
+    radial-gradient(circle at calc(100% + 0.1em) 0%, transparent var(--rb-bite-1), #000 calc(var(--rb-bite-1) + 0.6px)),
+    radial-gradient(circle at calc(100% + 0.1em) 100%, transparent var(--rb-bite-2), #000 calc(var(--rb-bite-2) + 0.6px)),
+    radial-gradient(circle at calc(100% - 0.55em) 50%, transparent var(--rb-bite-3), #000 calc(var(--rb-bite-3) + 0.6px));
+  mask:
+    radial-gradient(circle at calc(100% + 0.1em) 0%, transparent var(--rb-bite-1), #000 calc(var(--rb-bite-1) + 0.6px)),
+    radial-gradient(circle at calc(100% + 0.1em) 100%, transparent var(--rb-bite-2), #000 calc(var(--rb-bite-2) + 0.6px)),
+    radial-gradient(circle at calc(100% - 0.55em) 50%, transparent var(--rb-bite-3), #000 calc(var(--rb-bite-3) + 0.6px));
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.rb-bite-btn::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 0.4em;
+  inline-size: 0.24em;
+  block-size: 0.24em;
+  border-radius: 50%;
+  background-color: var(--btn-bg);
+  box-shadow:
+    0.5em -0.6em 0 -0.02em var(--btn-bg),
+    0.9em 0.3em 0 0.03em var(--btn-bg),
+    0.2em 0.8em 0 -0.05em var(--btn-bg),
+    1.3em -0.2em 0 -0.04em var(--btn-bg),
+    0.7em -1em 0 -0.06em var(--btn-bg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .rb-bite-btn:not([aria-disabled='true']):not(:disabled):hover {
+    --rb-bite-1: 1.55em;
+    --rb-bite-2: 1.55em;
+    --rb-bite-3: 1.3em;
+    transition:
+      --rb-bite-1 90ms ease-in 30ms,
+      --rb-bite-2 90ms ease-in 260ms,
+      --rb-bite-3 90ms ease-in 490ms;
+    animation: 750ms ease-out both rb-bite-chomp;
+  }
+
+  .rb-bite-btn:not([aria-disabled='true']):not(:disabled):hover::after {
+    animation: 750ms ease-out both rb-bite-crumbs;
+  }
+}
+
+.rb-sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.rb-menu {
+  --rb-menu-bg: #f6efe0;
+  --rb-menu-surface: #fffdf7;
+  --rb-menu-cream-tile: #fffdf7;
+  --rb-menu-cream-soft: #f5e6c8;
+  --rb-menu-ink: #3a2213;
+  --rb-menu-ink-soft: #4a2e1b;
+  --rb-menu-gold: #e59a38;
+  --rb-menu-gold-ink: #3a2213;
+  --rb-menu-gold-accent-light: #9c5b0b;
+  --rb-menu-gold-marquee: #7d2511;
+  --rb-menu-espresso: #3a2213;
+  --rb-menu-espresso-ink: #fffdf7;
+  --rb-menu-espresso-marquee: #e59a38;
+  --rb-menu-terra: #b53d25;
+  --rb-menu-terra-ink: #fffdf7;
+  --rb-menu-terra-marquee: #f5e6c8;
+  --rb-menu-border: rgba(58, 34, 19, 0.18);
+  --rb-menu-font-display: 'Fraunces Variable', Fraunces, Georgia, 'Times New Roman', serif;
+  --rb-menu-font-body:
+    'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --rb-menu-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --rb-menu-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --rb-menu-ease-fill: cubic-bezier(0.4, 0, 0.2, 1);
+
+  position: relative;
+  box-sizing: border-box;
+  inline-size: 100%;
+  background-color: var(--rb-menu-bg);
+  color: var(--rb-menu-ink);
+  font-family: var(--rb-menu-font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  padding: clamp(56px, 8svh, 96px) clamp(16px, 3vw, 40px) clamp(64px, 9svh, 108px);
+  overflow-x: clip;
+}
+
+.rb-menu *,
+.rb-menu *::before,
+.rb-menu *::after,
+.rb-dialog *,
+.rb-dialog *::before,
+.rb-dialog *::after {
+  box-sizing: border-box;
+}
+
+.rb-menu-inner {
+  inline-size: 100%;
+  max-inline-size: 1240px;
+  margin-inline: auto;
+}
+
+/* Header retro 2 kolom dengan badge jumlah produk dan judul interaktif per karakter */
+.rb-menu-header {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-block-end: clamp(32px, 5.5svh, 52px);
+}
+
+.rb-menu-head-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 18px;
+}
+
+.rb-menu-count-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  margin-block-end: 6px;
+  border-radius: 999px;
+  background-color: var(--rb-menu-surface);
+  color: var(--rb-menu-ink);
+  border: 2px solid var(--rb-menu-ink);
+  box-shadow: 0 3px 0 var(--rb-menu-ink);
+  font-family: var(--rb-menu-font-display);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  white-space: nowrap;
+  transform: rotate(-2.5deg);
+}
+
+.rb-menu-heading {
+  margin: 0;
+  color: var(--rb-menu-ink);
+  font-family: var(--rb-menu-font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: clamp(2.25rem, 4.6vw, 4rem);
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+}
+
+/* Padding atas negatif mencegah lompatan karakter (-0.18em) terpotong saat animasi */
+.rb-menu-head-mask {
+  display: block;
+  overflow: clip;
+  padding-block-start: 0.22em;
+  margin-block-start: -0.22em;
+  padding-block-end: 0.08em;
+}
+
+.rb-menu-head-line {
+  display: block;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .rb-menu-heading {
+    font-size: clamp(1.5rem, 7.6vw, 2.25rem);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .rb-menu-cursor,
+  .rb-related-cursor {
+    display: none;
+  }
+}
+
+.rb-menu-title-char {
+  display: inline-block;
+  color: var(--rb-menu-ink);
+  transform-origin: 50% 80%;
+  transition: color 360ms ease;
+}
+
+.rb-menu-title-char.is-lit {
+  color: var(--rb-menu-gold-accent-light);
+}
+
+.rb-menu-title-char--space {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rb-menu-title-char.is-hopping {
+    animation: rb-menu-title-hop 800ms cubic-bezier(0.37, 0, 0.63, 1);
+  }
+}
+
+@keyframes rb-menu-title-hop {
+  0% {
+    transform: translateY(0);
+  }
+  32% {
+    transform: translateY(-0.18em);
+  }
+  60% {
+    transform: translateY(0.015em);
+  }
+  80% {
+    transform: translateY(-0.02em);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.rb-menu-lead {
+  margin: 0;
+  max-inline-size: 36ch;
+  color: var(--rb-menu-ink-soft);
+  font-size: clamp(0.975rem, 1.25vw, 1.1rem);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.rb-menu-empty {
+  padding: 32px 24px;
+  border: 1.5px solid var(--rb-menu-border);
+  border-radius: 16px;
+  background-color: var(--rb-menu-surface);
+  color: var(--rb-menu-ink-soft);
+  text-align: center;
+}
+
+.rb-menu-empty p {
+  margin: 0;
+}
+
+.rb-menu-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: stretch;
+  gap: 18px;
+}
+
+.rb-menu-item {
+  display: flex;
+  min-inline-size: 0;
+  scroll-margin-block-start: 88px;
+}
+
+/*
+ * Kartu menu bergaya Kesbeke: backdrop warna solid & foto cutout berada di layer sibling.
+ * Hover (mouse/pen/Tab): backdrop menyusut via clip-path inset(4%), dinding tipografi vertikal
+ * bergerak ke atas, foto di luar clip membesar scale(1.16) rotate(-4deg), dan kursor krem LIHAT mengikuti pointer.
+ */
+.rb-menu-card {
+  --card-bg: var(--rb-menu-gold);
+  --card-ink: var(--rb-menu-gold-ink);
+  --card-words-ink: #7d2511;
+  --card-pill-bg: rgba(255, 253, 247, 0.62);
+  --card-pill-border: rgba(58, 34, 19, 0.45);
+
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  inline-size: 100%;
+  block-size: 100%;
+  aspect-ratio: 4 / 5;
+  min-block-size: 360px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  align-items: center;
+  row-gap: 12px;
+  padding: 18px 20px 22px;
+  border-radius: 20px;
+  background-color: transparent;
+  color: var(--card-ink);
+  text-align: center;
+  overflow: visible;
+  transition: transform 300ms ease-out;
+}
+
+.rb-menu-card--gold {
+  --card-bg: var(--rb-menu-gold);
+  --card-ink: var(--rb-menu-gold-ink);
+  --card-words-ink: #7d2511;
+  --card-pill-bg: rgba(255, 253, 247, 0.62);
+  --card-pill-border: rgba(58, 34, 19, 0.45);
+}
+
+.rb-menu-card--espresso {
+  --card-bg: var(--rb-menu-espresso);
+  --card-ink: var(--rb-menu-espresso-ink);
+  --card-words-ink: #e59a38;
+  --card-pill-bg: rgba(255, 253, 247, 0.14);
+  --card-pill-border: rgba(255, 253, 247, 0.45);
+}
+
+.rb-menu-card--terracotta {
+  --card-bg: var(--rb-menu-terra);
+  --card-ink: var(--rb-menu-terra-ink);
+  --card-words-ink: #f5e6c8;
+  --card-pill-bg: rgba(255, 253, 247, 0.16);
+  --card-pill-border: rgba(255, 253, 247, 0.5);
+}
+
+.rb-menu-card:not(.rb-menu-card--unavailable):active {
+  transform: scale(0.975);
+}
+
+.rb-menu-card--unavailable {
+  opacity: 0.78;
+}
+
+/* Backdrop warna solid terklip terpisah: menyusut ke inset(4%) saat hover */
+.rb-menu-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  overflow: clip;
+  background-color: var(--card-bg);
+  clip-path: inset(0 round 20px);
+  transition: clip-path 700ms var(--rb-menu-ease-expo);
+  pointer-events: none;
+  user-select: none;
+}
+
+.rb-menu-card[data-on='true'] .rb-menu-backdrop {
+  clip-path: inset(4% round 24px);
+}
+
+@keyframes rb-words-up {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+/* Dinding tipografi vertikal 4 blok identik: geser -50% agar loop mulus tanpa celah */
+.rb-menu-words {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: var(--card-words-ink);
+  opacity: 0;
+  transition: opacity 500ms var(--rb-menu-ease-out);
+  animation: rb-words-up 22s linear infinite paused;
+  will-change: transform, opacity;
+}
+
+.rb-menu-card[data-on='true'] .rb-menu-words,
+.rb-related-card[data-on='true'] .rb-menu-words {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+.rb-menu-words-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.2cqw;
+  padding-block: 5cqw;
+  inline-size: 100%;
+  flex: none;
+}
+
+.rb-menu-words-kicker {
+  font-family: var(--rb-menu-font-body);
+  font-size: 5.5cqw;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  opacity: 0.82;
+}
+
+.rb-menu-words-title {
+  font-family: var(--rb-menu-font-display);
+  font-size: var(--rb-word-size, 18cqw);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.rb-menu-words-sub {
+  font-family: var(--rb-menu-font-display);
+  font-size: 9cqw;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  opacity: 0.9;
+}
+
+.rb-menu-card-top {
+  position: relative;
+  z-index: 1;
+  inline-size: 100%;
+  min-block-size: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: opacity 300ms var(--rb-menu-ease-out);
+}
+
+.rb-menu-card[data-on='true'] .rb-menu-card-top,
+.rb-menu-card[data-on='true'] .rb-menu-card-info {
+  opacity: 0;
+}
+
+.rb-menu-code {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--card-pill-border);
+  background-color: var(--card-pill-bg);
+  color: var(--card-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.rb-menu-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: var(--rb-menu-ink);
+  color: var(--rb-menu-surface);
+  border: 1.5px solid rgba(255, 253, 247, 0.55);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* Area foto cutout terpisah (tanpa clip) agar bisa menembus bingkai inset(4%) saat hover */
+.rb-menu-stage {
+  position: relative;
+  z-index: 2;
+  inline-size: 74%;
+  max-inline-size: 270px;
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.rb-menu-drift,
+.rb-menu-settle,
+.rb-menu-bob {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.rb-menu-drift,
+.rb-menu-settle {
+  will-change: transform;
+}
+
+@keyframes rb-menu-bob {
+  0% {
+    transform: translate3d(0, -7px, 0) rotate(-2.5deg);
+  }
+  100% {
+    transform: translate3d(0, 7px, 0) rotate(2.5deg);
+  }
+}
+
+.rb-menu-bob {
+  animation: rb-menu-bob var(--rb-bob-dur, 3.6s) ease-in-out var(--rb-bob-delay, 0s) infinite alternate;
+  will-change: transform;
+}
+
+.rb-menu-card--unavailable .rb-menu-bob {
+  animation: none;
+}
+
+.rb-menu-img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  object-position: center;
+  filter: drop-shadow(0 18px 22px rgba(58, 34, 19, 0.28));
+  transition: transform 700ms var(--rb-menu-ease-expo);
+  will-change: transform;
+}
+
+.rb-menu-card[data-on='true'] .rb-menu-img {
+  transform: scale(1.16) rotate(-4deg);
+}
+
+/* Badge kursor bulat krem "LIHAT" mengikuti pointer desktop via GSAP quickTo */
+.rb-menu-cursor {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 40;
+  inline-size: 96px;
+  block-size: 96px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background-color: #fffdf7;
+  color: #3a2213;
+  border: 1.5px solid rgba(58, 34, 19, 0.14);
+  font-family: var(--rb-menu-font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 0 8px 24px rgba(58, 34, 19, 0.22);
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+@media (pointer: fine) {
+  .rb-menu[data-cursor-ready='true']
+    .rb-menu-card:not(.rb-menu-card--unavailable),
+  .rb-menu[data-cursor-ready='true']
+    .rb-menu-card:not(.rb-menu-card--unavailable)
+    .rb-menu-trigger {
+    cursor: none;
+  }
+}
+
+.rb-menu-placeholder {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.rb-menu-placeholder-title {
+  font-family: var(--rb-menu-font-display);
+  font-size: clamp(1.15rem, 1.6vw, 1.4rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+}
+
+.rb-menu-placeholder-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--rb-menu-ink-soft);
+}
+
+.rb-menu-card-info {
+  position: relative;
+  z-index: 1;
+  inline-size: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  transition: opacity 300ms var(--rb-menu-ease-out);
+}
+
+.rb-menu-card-name {
+  margin: 0;
+  font-family: var(--rb-menu-font-display);
+  font-size: clamp(1.25rem, 1.65vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.18;
+  color: var(--card-ink);
+}
+
+.rb-menu-card-price {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  color: var(--card-ink);
+}
+
+.rb-menu-card-link {
+  margin-block-start: 4px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--card-ink);
+  transition: transform 240ms var(--rb-menu-ease-out);
+}
+
+/* Tombol transparan penuh kartu: area klik/tap penuh & focus ring mengelilingi kartu */
+.rb-menu-trigger {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.rb-menu-trigger:focus-visible {
+  outline: 3px solid var(--rb-menu-ink);
+  outline-offset: 4px;
+}
+
+.rb-menu-card--unavailable,
+.rb-menu-card--unavailable .rb-menu-trigger {
+  cursor: not-allowed;
+}
+
+/* Dialog detail produk editorial 4-band bergaya Rina's Bakery (selaras DESIGN_DECISIONS.md) */
+.rb-dialog {
+  --rb-menu-bg: #f6efe0;
+  --rb-menu-surface: #fffdf7;
+  --rb-menu-cream-soft: #f5e6c8;
+  --rb-menu-ink: #3a2213;
+  --rb-menu-ink-soft: #4a2e1b;
+  --rb-menu-gold: #e59a38;
+  --rb-menu-gold-accent-light: #9c5b0b;
+  --rb-menu-terra: #b53d25;
+  --rb-menu-font-display: 'Fraunces Variable', Fraunces, Georgia, 'Times New Roman', serif;
+  --rb-menu-font-body:
+    'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --rb-menu-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --rb-menu-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --rb-menu-ease-fill: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --hero-bg: #3a2213;
+  --hero-title: #e59a38;
+  --hero-title-lit: #fffdf7;
+  --hero-ink: #fffdf7;
+  --hero-muted: #f5e6c8;
+  --hero-line: rgba(255, 253, 247, 0.22);
+
+  --ticker-bg: #f5e6c8;
+  --ticker-ink: #3a2213;
+
+  --band2-bg: #b53d25;
+  --band2-title: #f5e6c8;
+  --band2-title-lit: #fffdf7;
+  --band2-ink: #fffdf7;
+  --band2-muted: #f5e6c8;
+
+  --band3-bg: #e59a38;
+  --band3-title: #3a2213;
+  --band3-title-lit: #7d2511;
+  --band3-ink: #3a2213;
+  --band3-muted: #4a2e1b;
+  --band3-stamp-bg: #3a2213;
+  --band3-stamp-ink: #f5e6c8;
+  --band3-stamp-value: #e59a38;
+  --band3-stamp-ring: #3a2213;
+  --band3-cta-bg: #3a2213;
+  --band3-cta-ink: #fffdf7;
+  --band3-cta-fill: #fffdf7;
+  --band3-cta-fill-ink: #3a2213;
+  --band3-disabled-bg: rgba(58, 34, 19, 0.12);
+  --band3-disabled-border: rgba(58, 34, 19, 0.56);
+  --band3-disabled-ink: #3a2213;
+
+  position: fixed;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: 100vw;
+  max-block-size: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: var(--rb-menu-bg);
+  color: var(--rb-menu-ink);
+  font-family: var(--rb-menu-font-body);
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 260ms var(--rb-menu-ease-out);
+}
+
+.rb-dialog[data-theme='terracotta'] {
+  --hero-bg: #b53d25;
+  --hero-title: #f5e6c8;
+  --hero-title-lit: #fffdf7;
+  --hero-ink: #fffdf7;
+  --hero-muted: #f5e6c8;
+  --hero-line: rgba(255, 253, 247, 0.24);
+
+  --ticker-bg: #3a2213;
+  --ticker-ink: #f5e6c8;
+
+  --band2-bg: #3a2213;
+  --band2-title: #e59a38;
+  --band2-title-lit: #fffdf7;
+  --band2-ink: #fffdf7;
+  --band2-muted: #f5e6c8;
+
+  --band3-bg: #e59a38;
+  --band3-title: #3a2213;
+  --band3-title-lit: #7d2511;
+  --band3-ink: #3a2213;
+  --band3-muted: #4a2e1b;
+  --band3-stamp-bg: #b53d25;
+  --band3-stamp-ink: #fffdf7;
+  --band3-stamp-value: #f5e6c8;
+  --band3-stamp-ring: #3a2213;
+  --band3-cta-bg: #3a2213;
+  --band3-cta-ink: #fffdf7;
+  --band3-cta-fill: #b53d25;
+  --band3-cta-fill-ink: #fffdf7;
+  --band3-disabled-bg: rgba(58, 34, 19, 0.12);
+  --band3-disabled-border: rgba(58, 34, 19, 0.56);
+  --band3-disabled-ink: #3a2213;
+}
+
+.rb-dialog[data-theme='gold'] {
+  --hero-bg: #e59a38;
+  --hero-title: #3a2213;
+  --hero-title-lit: #7d2511;
+  --hero-ink: #3a2213;
+  --hero-muted: #4a2e1b;
+  --hero-line: rgba(58, 34, 19, 0.22);
+
+  --ticker-bg: #3a2213;
+  --ticker-ink: #e59a38;
+
+  --band2-bg: #3a2213;
+  --band2-title: #e59a38;
+  --band2-title-lit: #fffdf7;
+  --band2-ink: #fffdf7;
+  --band2-muted: #f5e6c8;
+
+  --band3-bg: #e59a38;
+  --band3-title: #3a2213;
+  --band3-title-lit: #7d2511;
+  --band3-ink: #3a2213;
+  --band3-muted: #4a2e1b;
+  --band3-stamp-bg: #3a2213;
+  --band3-stamp-ink: #f5e6c8;
+  --band3-stamp-value: #e59a38;
+  --band3-stamp-ring: #3a2213;
+  --band3-cta-bg: #3a2213;
+  --band3-cta-ink: #fffdf7;
+  --band3-cta-fill: #fffdf7;
+  --band3-cta-fill-ink: #3a2213;
+  --band3-disabled-bg: rgba(58, 34, 19, 0.12);
+  --band3-disabled-border: rgba(58, 34, 19, 0.56);
+  --band3-disabled-ink: #3a2213;
+}
+
+.rb-dialog::backdrop {
+  background-color: var(--hero-bg);
+}
+
+.rb-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.rb-dialog[data-state='open'] {
+  opacity: 1;
+}
+
+.rb-dialog[data-state='closing'] {
+  opacity: 0;
+}
+
+.rb-dialog-shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+  transform-origin: center center;
+  transform: translate(var(--rb-flip-x, 0px), var(--rb-flip-y, 20px))
+    scale(var(--rb-flip-sx, 0.96), var(--rb-flip-sy, 0.96));
+  transition: transform 340ms var(--rb-menu-ease-expo);
+}
+
+.rb-dialog[data-state='open'] .rb-dialog-shell {
+  transform: translate(0px, 0px) scale(1, 1);
+}
+
+.rb-dialog[data-state='closing'] .rb-dialog-shell {
+  transform: translate(var(--rb-flip-x, 0px), var(--rb-flip-y, 16px))
+    scale(var(--rb-flip-sx, 0.96), var(--rb-flip-sy, 0.96));
+  transition-duration: 220ms;
+}
+
+/* Header dialog selalu berada di atas overlay loader agar pengguna tidak pernah terjebak */
+.rb-dialog-bar {
+  position: relative;
+  z-index: 30;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px clamp(16px, 4vw, 48px);
+  background-color: var(--hero-bg);
+  color: var(--hero-ink);
+  border-block-end: 1px solid var(--hero-line);
+}
+
+.rb-dialog-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-inline-size: 0;
+}
+
+.rb-dialog-brand {
+  font-family: var(--rb-menu-font-display);
+  font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--hero-ink);
+  white-space: nowrap;
+}
+
+.rb-dialog-code {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--hero-line);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--hero-ink);
+  white-space: nowrap;
+}
+
+.rb-dialog-progress {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rb-dialog-progress-fill {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  background-color: var(--hero-title);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.rb-dialog-close {
+  --btn-bg: var(--hero-ink);
+  --btn-ink: var(--hero-bg);
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 8px 20px;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.rb-dialog-close:focus-visible {
+  outline: 3px solid var(--hero-ink);
+  outline-offset: 3px;
+}
+
+.rb-dialog-close-icon {
+  inline-size: 18px;
+  block-size: 18px;
+  flex-shrink: 0;
+}
+
+/* Loading overlay tirai 5 kolom Rina's Bakery saat model 3D benar-benar sedang dimuat */
+@keyframes rb-loader-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes rb-loader-hop {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.08, 0.9);
+  }
+  18% {
+    transform: translate3d(0, 0, 0) scale(0.95, 1.06);
+  }
+  50% {
+    transform: translate3d(0, -24px, 0) rotate(-6deg) scale(1.02, 1.02);
+  }
+  82% {
+    transform: translate3d(0, 0, 0) scale(1.06, 0.92);
+  }
+}
+
+.rb-dialog-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  overflow: clip;
+  padding: 32px 24px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background-color: var(--rb-menu-ink);
+}
+
+.rb-dialog-loader[hidden] {
+  display: none;
+}
+
+.rb-dialog-loader[data-state='exiting'] {
+  background-color: transparent;
+  pointer-events: none;
+}
+
+.rb-loader-stripes {
+  position: absolute;
+  inset: -2px;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  pointer-events: none;
+}
+
+.rb-loader-stripe {
+  display: block;
+  inline-size: calc(100% + 2px);
+  margin-inline-start: -1px;
+  block-size: calc(100% + 4px);
+  transform: translate3d(0, 0, 0);
+  transition: transform 780ms cubic-bezier(0.76, 0, 0.24, 1);
+  will-change: transform;
+}
+
+.rb-loader-stripe--1 {
+  background-color: #3a2213;
+  transition-delay: 0ms;
+}
+
+.rb-loader-stripe--2 {
+  background-color: #7d2511;
+  transition-delay: 45ms;
+}
+
+.rb-loader-stripe--3 {
+  background-color: #b53d25;
+  transition-delay: 90ms;
+}
+
+.rb-loader-stripe--4 {
+  background-color: #e59a38;
+  transition-delay: 135ms;
+}
+
+.rb-loader-stripe--5 {
+  background-color: #f5e6c8;
+  transition-delay: 180ms;
+}
+
+.rb-dialog-loader[data-state='exiting'] .rb-loader-stripe {
+  transform: translate3d(0, -104%, 0);
+}
+
+.rb-loader-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  max-inline-size: min(90vw, 360px);
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 260ms var(--rb-menu-ease-out),
+    transform 260ms var(--rb-menu-ease-out);
+}
+
+.rb-dialog-loader[data-state='exiting'] .rb-loader-stage {
+  opacity: 0;
+  transform: translate3d(0, -14px, 0) scale(0.95);
+}
+
+.rb-loader-photo {
+  display: block;
+  inline-size: clamp(92px, 16vw, 136px);
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  transform-origin: 50% 90%;
+  filter: drop-shadow(0 16px 18px rgba(58, 34, 19, 0.36));
+  animation: rb-loader-hop 1s cubic-bezier(0.3, 0, 0.3, 1) infinite;
+}
+
+.rb-loader-photo[hidden] {
+  display: none;
+}
+
+.rb-loader-pill {
+  margin: 0;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background-color: var(--rb-menu-ink);
+  color: var(--rb-menu-surface);
+  font-family: var(--rb-menu-font-body);
+  font-size: clamp(0.95rem, 1.5vw, 1.05rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 8px 20px rgba(58, 34, 19, 0.28);
+}
+
+.rb-dialog-loader-track {
+  position: relative;
+  inline-size: min(76vw, 280px);
+  block-size: 6px;
+  border-radius: 999px;
+  background-color: rgba(58, 34, 19, 0.36);
+  border: 1px solid rgba(255, 253, 247, 0.28);
+  overflow: hidden;
+}
+
+.rb-dialog-loader-bar {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  display: block;
+  inline-size: var(--rb-load-pct, 42%);
+  border-radius: inherit;
+  background-color: var(--rb-menu-surface);
+  transition: inline-size 180ms ease-out;
+}
+
+.rb-dialog-loader-bar[data-indeterminate='true'] {
+  inline-size: 42%;
+  animation: rb-loader-sweep 1.2s ease-in-out infinite;
+}
+
+.rb-dialog-skip {
+  --btn-bg: var(--rb-menu-surface);
+  --btn-ink: var(--rb-menu-ink);
+  min-block-size: 44px;
+  padding: 10px 24px;
+  margin-block-start: 4px;
+  font-size: 0.9rem;
+  box-shadow: 0 3px 0 rgba(58, 34, 19, 0.28);
+}
+
+.rb-dialog-skip .rb-bite-fill {
+  border: 2px solid var(--rb-menu-ink);
+}
+
+.rb-dialog-skip:focus-visible {
+  outline: 3px solid var(--rb-menu-surface);
+  outline-offset: 4px;
+}
+
+.rb-loader-corner {
+  position: absolute;
+  inset-block-end: clamp(16px, 3vw, 28px);
+  inset-inline-start: clamp(16px, 3vw, 32px);
+  z-index: 2;
+  margin: 0;
+  font-family: var(--rb-menu-font-display);
+  font-size: clamp(0.95rem, 1.6vw, 1.15rem);
+  font-weight: 700;
+  color: var(--rb-menu-surface);
+  opacity: 0.96;
+  transition: opacity 240ms var(--rb-menu-ease-out);
+}
+
+.rb-dialog-loader[data-state='exiting'] .rb-loader-corner {
+  opacity: 0;
+}
+
+.rb-dialog-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: clip;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  background-color: var(--rb-menu-bg);
+}
+
+.rb-dialog-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Cutout 2D dekoratif dari aset foto lokal (pointer-events none, aria-hidden) */
+.rb-detail-deco {
+  position: absolute;
+  z-index: 0;
+  display: block;
+  inline-size: clamp(92px, 14vw, 188px);
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.22));
+  transform: translate3d(0, var(--rb-float-y, 0px), 0) rotate(var(--rb-deco-rot, 0deg));
+}
+
+.rb-detail-deco--hero-left {
+  inset-block-end: clamp(78px, 12svh, 118px);
+  inset-inline-start: clamp(6px, 2.2vw, 34px);
+  inline-size: clamp(62px, 10.5vw, 152px);
+  --rb-deco-rot: -14deg;
+  opacity: 0.96;
+}
+
+.rb-detail-deco--hero-right {
+  inset-block-end: clamp(86px, 14svh, 148px);
+  inset-inline-end: clamp(6px, 2.2vw, 34px);
+  inline-size: clamp(62px, 10.5vw, 152px);
+  --rb-deco-rot: 14deg;
+  opacity: 0.96;
+}
+
+.rb-detail-deco--band2-tr {
+  display: none;
+}
+
+.rb-detail-deco--band2-bl {
+  inset-block-end: -24px;
+  inset-inline-start: -38px;
+  inline-size: clamp(74px, 9.5vw, 126px);
+  --rb-deco-rot: -12deg;
+  opacity: 0.84;
+}
+
+.rb-detail-deco--band3-tr {
+  inset-block-start: -10px;
+  inset-inline-end: -26px;
+  inline-size: clamp(78px, 10vw, 138px);
+  --rb-deco-rot: -10deg;
+  opacity: 0.9;
+}
+
+@media (max-width: 420px) {
+  .rb-dialog-code {
+    display: none;
+  }
+
+  .rb-detail-deco--hero-left {
+    inset-block-end: 112px;
+    inset-inline-start: -10px;
+    inline-size: 58px;
+  }
+
+  .rb-detail-deco--hero-right {
+    inset-block-end: 120px;
+    inset-inline-end: -10px;
+    inline-size: 58px;
+  }
+
+  .rb-detail-deco--band2-bl,
+  .rb-detail-deco--band3-tr {
+    display: none;
+  }
+}
+
+/* Band 1: Hero full-bleed bertema warna produk */
+.rb-detail-hero {
+  position: relative;
+  overflow: clip;
+  min-block-size: calc(100dvh - 69px);
+  display: flex;
+  flex-direction: column;
+  background-color: var(--hero-bg);
+  color: var(--hero-ink);
+  padding: clamp(18px, 3vw, 34px) clamp(16px, 4vw, 48px) clamp(18px, 3vw, 28px);
+}
+
+.rb-detail-hero-inner {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  inline-size: 100%;
+  max-inline-size: 1320px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: clamp(10px, 2svh, 18px);
+}
+
+.rb-detail-hero-top {
+  min-block-size: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rb-dialog-status {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background-color: var(--hero-ink);
+  color: var(--hero-bg);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.rb-dialog-status[hidden] {
+  display: none;
+}
+
+.rb-detail-hero-center {
+  position: relative;
+  inline-size: 100%;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+
+.rb-detail-hero-title {
+  margin: 0;
+  margin-block-end: clamp(-14px, -1.5svh, -4px);
+  inline-size: 100%;
+  text-align: center;
+  font-family: var(--rb-menu-font-display);
+  font-weight: 700;
+  font-size: clamp(2.1rem, 7.6vw, 6.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: var(--hero-title);
+  z-index: 3;
+}
+
+.rb-detail-hero-mask {
+  display: block;
+  overflow: clip;
+  padding-block-start: 0.28em;
+  margin-block-start: -0.28em;
+  padding-block-end: 0.62em;
+}
+
+.rb-detail-head-mask {
+  display: block;
+  overflow: clip;
+  padding-block-start: 0.2em;
+  margin-block-start: -0.2em;
+  padding-block-end: 0.08em;
+}
+
+.rb-detail-hero-arch {
+  display: inline-block;
+  transform-origin: 50% 100%;
+  transform: translateY(var(--rb-arch-y, 0em)) rotate(var(--rb-arch-rot, 0deg));
+}
+
+.rb-detail-hero-line,
+.rb-detail-head-line {
+  display: block;
+  transition: transform 780ms var(--rb-menu-ease-expo);
+}
+
+.rb-detail-head-mask:nth-child(2) .rb-detail-head-line {
+  transition-delay: 70ms;
+}
+
+.rb-dialog[data-reveal-init='true'] .rb-detail-hero-title:not([data-shown='true']) .rb-detail-hero-line,
+.rb-dialog[data-reveal-init='true'] [data-band-reveal]:not([data-shown='true']) .rb-detail-head-line {
+  transform: translateY(112%);
+}
+
+.rb-detail-hero-char,
+.rb-detail-char {
+  display: inline-block;
+  transform-origin: 50% 80%;
+  transition: color 360ms ease;
+}
+
+.rb-detail-hero-char {
+  color: var(--hero-title);
+}
+
+.rb-detail-hero-char.is-lit {
+  color: var(--hero-title-lit);
+}
+
+.rb-detail-char.is-lit {
+  color: var(--rb-menu-gold-accent-light);
+}
+
+.rb-detail-band-title--accent .rb-detail-char.is-lit {
+  color: var(--band3-title-lit);
+}
+
+.rb-detail-ingredients-band .rb-detail-char.is-lit {
+  color: var(--band2-title-lit);
+}
+
+.rb-detail-hero-char--space,
+.rb-detail-char--space {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rb-detail-hero-char.is-hopping,
+  .rb-detail-char.is-hopping {
+    animation: rb-menu-title-hop 800ms cubic-bezier(0.37, 0, 0.63, 1);
+  }
+}
+
+.rb-detail-stage {
+  position: relative;
+  z-index: 2;
+  inline-size: min(92vw, 420px);
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+}
+
+.rb-detail-model-btn {
+  position: relative;
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: 24px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.rb-detail-model-btn:disabled {
+  cursor: default;
+}
+
+.rb-detail-model-btn:not(:disabled):active {
+  transform: scale(0.97);
+  transition: transform 300ms ease-out;
+}
+
+.rb-detail-model-btn:focus-visible {
+  outline: 3px solid var(--hero-ink);
+  outline-offset: 6px;
+}
+
+.rb-dialog-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 8px;
+  display: grid;
+  place-items: center;
+}
+
+.rb-dialog-fallback:has(+ .rb-dialog-canvas[data-ready='true']) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.rb-dialog-img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  object-position: center;
+  filter: drop-shadow(0 20px 26px rgba(0, 0, 0, 0.28));
+}
+
+.rb-dialog-placeholder {
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 24px;
+  border-radius: 18px;
+  background-color: var(--rb-menu-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  color: var(--rb-menu-ink);
+}
+
+.rb-dialog-placeholder-title {
+  font-family: var(--rb-menu-font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.rb-dialog-placeholder-label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--rb-menu-ink-soft);
+}
+
+.rb-dialog-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  background: transparent;
+  opacity: 0;
+  transition: opacity 500ms var(--rb-menu-ease-expo);
+}
+
+.rb-dialog-canvas[hidden] {
+  display: none;
+}
+
+.rb-dialog-canvas[data-ready='true'] {
+  opacity: 1;
+}
+
+.rb-dialog-3d-note {
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background-color: var(--rb-menu-surface);
+  color: var(--rb-menu-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.rb-dialog-3d-note[hidden] {
+  display: none;
+}
+
+.rb-detail-hero-meta {
+  inline-size: 100%;
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--hero-line);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--hero-muted);
+}
+
+.rb-detail-meta-center {
+  color: var(--hero-ink);
+}
+
+/* Pita ticker 3 salinan berbasis persentase track (-33.333%) */
+.rb-detail-ticker {
+  overflow: clip;
+  background-color: var(--ticker-bg);
+  color: var(--ticker-ink);
+  padding-block: 14px;
+  border-block: 1px solid rgba(58, 34, 19, 0.14);
+}
+
+.rb-detail-ticker-track {
+  display: flex;
+  inline-size: max-content;
+  will-change: transform;
+  transform: translate3d(calc(var(--rb-marquee, 0) * -33.333%), 0, 0);
+}
+
+.rb-detail-ticker-item {
+  flex: 0 0 auto;
+  padding-inline-end: 24px;
+  font-family: var(--rb-menu-font-display);
+  font-size: clamp(1rem, 2.2vw, 1.45rem);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+/* Band 2: Bahan, Alergen & Pemesanan Cepat (blok warna kontras datar ala /uien) */
+.rb-detail-ingredients-band {
+  position: relative;
+  overflow: clip;
+  background-color: var(--band2-bg);
+  color: var(--band2-ink);
+  padding: clamp(64px, 10svh, 112px) clamp(16px, 4vw, 48px);
+}
+
+/* Watermark diagonal 3 salinan mengikuti scroll (DESIGN_DECISIONS.md bagian 4) */
+.rb-band2-watermark {
+  position: absolute;
+  inset-inline: -12%;
+  inset-block-start: 46%;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  overflow: visible;
+}
+
+.rb-band2-watermark-track {
+  display: flex;
+  inline-size: max-content;
+  will-change: transform;
+  transform: translate3d(calc(var(--rb-marquee, 0) * -33.333%), 0, 0) rotate(-8deg);
+  font-family: var(--rb-menu-font-display);
+  font-size: clamp(3.4rem, 8.5vw, 7.2rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--band2-ink);
+  opacity: 0.065;
+}
+
+@media (max-width: 1023px) {
+  .rb-band2-watermark-track {
+    transform: translate3d(calc(var(--rb-marquee, 0) * -33.333%), 0, 0) rotate(-5deg);
+  }
+}
+
+.rb-detail-band-inner {
+  position: relative;
+  z-index: 2;
+  inline-size: 100%;
+  max-inline-size: 1180px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(28px, 4.5vw, 48px);
+}
+
+.rb-detail-band-head {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: end;
+}
+
+.rb-detail-band-title {
+  margin: 0;
+  font-family: var(--rb-menu-font-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 5.2vw, 4.1rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  color: var(--band2-title);
+}
+
+.rb-detail-band-title--accent {
+  color: var(--band3-title);
+}
+
+.rb-detail-band-title--cream {
+  color: var(--rb-menu-ink);
+}
+
+.rb-detail-band-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-inline-size: 46ch;
+}
+
+.rb-detail-desc {
+  margin: 0;
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  line-height: 1.58;
+  color: var(--band2-ink);
+}
+
+.rb-detail-avail {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--band2-muted);
+}
+
+.rb-detail-panel[data-clip-reveal] {
+  clip-path: inset(0% 0 0 round 22px);
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    clip-path 700ms var(--rb-menu-ease-expo),
+    opacity 600ms var(--rb-menu-ease-expo),
+    transform 700ms var(--rb-menu-ease-expo);
+  transition-delay: var(--rb-card-stagger, 0ms);
+}
+
+.rb-dialog[data-reveal-init='true'] .rb-detail-panel[data-clip-reveal]:not([data-shown='true']) {
+  clip-path: inset(12% 0 0 round 22px);
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.rb-detail-panels {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(16px, 2.2vw, 24px);
+  align-items: stretch;
+}
+
+.rb-detail-side {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2.2vw, 24px);
+  min-inline-size: 0;
+}
+
+.rb-detail-panel {
+  padding: clamp(24px, 2.8vw, 34px);
+  border-radius: 22px;
+  border: 2px solid var(--rb-menu-ink);
+  box-shadow: 0 3px 0 rgba(58, 34, 19, 0.16);
+  background-color: var(--rb-menu-surface);
+  color: var(--rb-menu-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rb-detail-panel--ingredients {
+  outline: 1.5px dashed rgba(58, 34, 19, 0.22);
+  outline-offset: -10px;
+}
+
+.rb-detail-panel--allergens {
+  background-color: var(--rb-menu-cream-soft);
+}
+
+.rb-detail-panel--order {
+  flex: 1 1 auto;
+  justify-content: space-between;
+  box-shadow: 5px 5px 0 var(--rb-menu-gold);
+}
+
+.rb-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rb-panel-count {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(58, 34, 19, 0.24);
+  background-color: var(--rb-menu-bg);
+  color: var(--rb-menu-ink);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rb-panel-count[hidden] {
+  display: none;
+}
+
+.rb-panel-count--allergen {
+  background-color: var(--rb-menu-surface);
+  border-color: rgba(156, 91, 11, 0.55);
+}
+
+.rb-detail-panel-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rb-detail-panel-title {
+  margin: 0;
+  font-family: var(--rb-menu-font-display);
+  font-size: clamp(1.3rem, 2.1vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--rb-menu-ink);
+}
+
+.rb-detail-text {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.58;
+  color: var(--rb-menu-ink-soft);
+}
+
+.rb-ingredient-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  inline-size: 100%;
+}
+
+.rb-ingredient-row {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding-block: 11px;
+  padding-inline: 8px;
+  margin-inline: -8px;
+  border-radius: 10px;
+  border-block-end: 1px solid rgba(58, 34, 19, 0.16);
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    background-color 220ms ease,
+    opacity 520ms var(--rb-menu-ease-expo),
+    transform 520ms var(--rb-menu-ease-expo);
+  transition-delay: 0ms, calc(var(--rb-ing-i, 0) * 45ms), calc(var(--rb-ing-i, 0) * 45ms);
+}
+
+.rb-dialog[data-reveal-init='true'] .rb-detail-panel--ingredients:not([data-shown='true']) .rb-ingredient-row {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.rb-ingredient-row:last-child {
+  border-block-end: 0;
+}
+
+.rb-ingredient-num {
+  flex-shrink: 0;
+  min-inline-size: 2ch;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--rb-menu-gold-accent-light);
+  transition: transform 240ms var(--rb-menu-ease-expo);
+}
+
+@media (hover: hover) {
+  .rb-ingredient-row:hover {
+    background-color: var(--rb-menu-bg);
+  }
+  .rb-ingredient-row:hover .rb-ingredient-num {
+    transform: translateX(4px);
+  }
+}
+
+.rb-ingredient-name {
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--rb-menu-ink);
+}
+
+.rb-dialog-tags {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.rb-dialog-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(156, 91, 11, 0.65);
+  background-color: var(--rb-menu-surface);
+  color: var(--rb-menu-ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  transition:
+    transform 240ms var(--rb-menu-ease-expo),
+    border-color 240ms ease;
+}
+
+@media (hover: hover) {
+  .rb-dialog-tag:hover {
+    transform: translateY(-2px);
+    border-color: var(--rb-menu-ink);
+  }
+}
+
+.rb-allergen-icon {
+  inline-size: 16px;
+  block-size: 16px;
+  flex-shrink: 0;
+  color: var(--rb-menu-gold-accent-light);
+}
+
+.rb-order-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rb-order-card-price {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background-color: var(--rb-menu-gold);
+  color: var(--rb-menu-gold-ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rb-order-card-copy {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--rb-menu-ink-soft);
+}
+
+.rb-order-ticket-btn {
+  --btn-bg: var(--rb-menu-ink);
+  --btn-ink: var(--rb-menu-surface);
+  inline-size: 100%;
+  min-block-size: 54px;
+  padding: 12px 24px;
+  gap: 10px;
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+}
+
+.rb-order-ticket-btn .rb-bite-fill {
+  border-radius: 8px;
+  clip-path: none;
+  -webkit-mask:
+    radial-gradient(circle 8px at 0% 50%, transparent 7.5px, #000 8px),
+    radial-gradient(circle 8px at 100% 50%, transparent 7.5px, #000 8px),
+    radial-gradient(circle at calc(100% + 0.1em) 0%, transparent var(--rb-bite-1), #000 calc(var(--rb-bite-1) + 0.6px)),
+    radial-gradient(circle at calc(100% + 0.1em) 100%, transparent var(--rb-bite-2), #000 calc(var(--rb-bite-2) + 0.6px)),
+    radial-gradient(circle at calc(100% - 0.55em) 50%, transparent var(--rb-bite-3), #000 calc(var(--rb-bite-3) + 0.6px));
+  mask:
+    radial-gradient(circle 8px at 0% 50%, transparent 7.5px, #000 8px),
+    radial-gradient(circle 8px at 100% 50%, transparent 7.5px, #000 8px),
+    radial-gradient(circle at calc(100% + 0.1em) 0%, transparent var(--rb-bite-1), #000 calc(var(--rb-bite-1) + 0.6px)),
+    radial-gradient(circle at calc(100% + 0.1em) 100%, transparent var(--rb-bite-2), #000 calc(var(--rb-bite-2) + 0.6px)),
+    radial-gradient(circle at calc(100% - 0.55em) 50%, transparent var(--rb-bite-3), #000 calc(var(--rb-bite-3) + 0.6px));
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.rb-order-ticket-btn:focus-visible {
+  outline: 3px solid var(--rb-menu-ink);
+  outline-offset: 4px;
+}
+
+.rb-order-ticket-btn[aria-disabled='true'] {
+  color: var(--rb-menu-ink);
+  cursor: not-allowed;
+}
+
+.rb-order-ticket-btn[aria-disabled='true'] .rb-bite-fill {
+  border-radius: 10px;
+  background-color: rgba(58, 34, 19, 0.08);
+  border: 1.5px dashed rgba(58, 34, 19, 0.52);
+  -webkit-mask: none;
+  mask: none;
+}
+
+.rb-order-ticket-btn[aria-disabled='true']::after {
+  display: none;
+}
+
+.rb-order-card-note {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--rb-menu-ink-soft);
+}
+
+.rb-order-card-meta {
+  margin: 0;
+  padding-block-start: 12px;
+  border-block-start: 1.5px dashed rgba(58, 34, 19, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--rb-menu-ink-soft);
+}
+
+.rb-order-meta-icon {
+  inline-size: 16px;
+  block-size: 16px;
+  flex-shrink: 0;
+}
+
+/* Pembatas gelombang ganda berlapis antar-band */
+.rb-detail-wave {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  block-size: clamp(36px, 4.8vw, 62px);
+  line-height: 0;
+  overflow: hidden;
+  margin-block: -1px;
+  pointer-events: none;
+}
+
+.rb-detail-wave svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.rb-detail-wave--to-band3 {
+  background-color: var(--band2-bg);
+}
+
+.rb-detail-wave--to-band3 .rb-wave-back {
+  fill: var(--band3-bg);
+  opacity: 0.36;
+}
+
+.rb-detail-wave--to-band3 .rb-wave-front {
+  fill: var(--band3-bg);
+}
+
+.rb-detail-wave--to-band4 {
+  background-color: var(--band3-bg);
+}
+
+.rb-detail-wave--to-band4 .rb-wave-back {
+  fill: var(--rb-menu-bg);
+  opacity: 0.42;
+}
+
+.rb-detail-wave--to-band4 .rb-wave-front {
+  fill: var(--rb-menu-bg);
+}
+
+/* Band 3: Pemesanan WhatsApp & 4 stempel bundar bergulir dan flip */
+.rb-detail-order-band {
+  position: relative;
+  overflow: clip;
+  background-color: var(--band3-bg);
+  color: var(--band3-ink);
+  padding: clamp(68px, 10svh, 112px) clamp(16px, 4vw, 48px);
+}
+
+.rb-detail-order-head {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: end;
+}
+
+.rb-detail-order-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rb-detail-order-lead {
+  margin: 0;
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  line-height: 1.55;
+  color: var(--band3-muted);
+  max-inline-size: 48ch;
+}
+
+.rb-stamp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(18px, 2.4vw, 32px);
+  inline-size: 100%;
+  max-inline-size: 1180px;
+}
+
+.rb-stamp-roll {
+  transform: translate3d(var(--rb-roll-x, 0vw), 0, 0) rotate(var(--rb-roll-rot, 0deg));
+  will-change: transform;
+}
+
+.rb-stamp {
+  position: relative;
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  inline-size: 100%;
+  background: transparent;
+  perspective: 900px;
+  aspect-ratio: 1 / 1;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  cursor: pointer;
+  transition: transform 500ms var(--rb-menu-ease-expo);
+}
+
+@media (hover: hover) {
+  .rb-stamp:hover {
+    transform: translateY(-4%) rotate(-6deg);
+  }
+}
+
+.rb-stamp:focus-visible {
+  outline: 3px solid var(--band3-ink);
+  outline-offset: 8px;
+  border-radius: 999px;
+}
+
+.rb-stamp-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: clamp(4px, 0.5vw, 6px) dashed var(--band3-stamp-ring);
+  pointer-events: none;
+  transform: rotate(var(--rb-rim-rot, 0deg));
+}
+
+.rb-stamp-inner {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  transform-style: preserve-3d;
+  transition: transform 720ms var(--rb-menu-ease-expo);
+}
+
+.rb-stamp[aria-pressed='true'] .rb-stamp-inner {
+  transform: rotateY(180deg);
+}
+
+.rb-stamp-face {
+  position: absolute;
+  inset: clamp(10px, 1vw, 14px);
+  border-radius: 999px;
+  background-color: var(--band3-stamp-bg);
+  color: var(--band3-stamp-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 16px;
+  text-align: center;
+  backface-visibility: hidden;
+}
+
+.rb-stamp-face--back {
+  transform: rotateY(180deg);
+}
+
+.rb-stamp-label {
+  font-size: clamp(0.68rem, 0.9vw, 0.78rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--band3-stamp-ink);
+  opacity: 0.92;
+}
+
+.rb-stamp-value {
+  font-family: var(--rb-menu-font-display);
+  font-size: clamp(1.05rem, 2.3vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.06;
+  font-variant-numeric: tabular-nums;
+  color: var(--band3-stamp-value, var(--band3-stamp-ink));
+}
+
+.rb-detail-order-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  max-inline-size: 520px;
+}
+
+.rb-dialog-wa {
+  --btn-bg: var(--band3-cta-bg);
+  --btn-ink: var(--band3-cta-ink);
+  gap: 10px;
+  inline-size: 100%;
+  min-block-size: 56px;
+  padding: 12px 2.5em 12px 24px;
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+}
+
+.rb-dialog-wa:focus-visible {
+  outline: 3px solid var(--band3-ink);
+  outline-offset: 4px;
+}
+
+/* Status nonaktif/pending tidak ikut beranimasi dan jelas tidak bisa ditekan */
+.rb-dialog-wa[aria-disabled='true'] {
+  color: var(--band3-disabled-ink);
+  cursor: not-allowed;
+}
+
+.rb-dialog-wa[aria-disabled='true'] .rb-bite-fill {
+  background-color: var(--band3-disabled-bg);
+  border: 1.5px dashed var(--band3-disabled-border);
+  clip-path: none;
+  -webkit-mask: none;
+  mask: none;
+}
+
+.rb-dialog-wa[aria-disabled='true']::after {
+  display: none;
+}
+
+.rb-dialog-wa-icon {
+  inline-size: 20px;
+  block-size: 20px;
+  flex-shrink: 0;
+}
+
+.rb-dialog-note {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--band3-muted);
+}
+
+/* Band 4: Pilihan Menu Lainnya (grid 4-kolom staggered ala referensi) */
+@keyframes rb-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.rb-detail-related-band {
+  position: relative;
+  overflow: clip;
+  background-color: var(--rb-menu-bg);
+  color: var(--rb-menu-ink);
+  padding: clamp(56px, 8svh, 96px) clamp(16px, 4vw, 48px) clamp(68px, 10svh, 112px);
+}
+
+.rb-detail-related-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.rb-detail-all-btn {
+  --btn-bg: var(--rb-menu-ink);
+  --btn-ink: var(--rb-menu-surface);
+  min-block-size: 44px;
+  padding: 10px 24px;
+  font-size: 0.92rem;
+}
+
+.rb-detail-all-btn:focus-visible {
+  outline: 3px solid var(--rb-menu-ink);
+  outline-offset: 4px;
+}
+
+.rb-related-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+  row-gap: 32px;
+  align-items: start;
+}
+
+.rb-related-item:nth-child(even) {
+  margin-block-start: clamp(28px, 10vw, 52px);
+}
+
+.rb-related-card {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  inline-size: 100%;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: start;
+  gap: 14px;
+  cursor: pointer;
+}
+
+.rb-related-card:focus-visible {
+  outline: 3px solid var(--rb-menu-ink);
+  outline-offset: 6px;
+  border-radius: 28px;
+}
+
+.rb-related-frame {
+  --card-bg: var(--rb-menu-gold);
+  --card-words-ink: #7d2511;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  aspect-ratio: 4 / 5;
+  background: transparent;
+  overflow: visible;
+  transition: transform 300ms ease-out;
+}
+
+.rb-related-frame--gold {
+  --card-bg: var(--rb-menu-gold);
+  --card-words-ink: #7d2511;
+}
+
+.rb-related-frame--espresso {
+  --card-bg: var(--rb-menu-ink);
+  --card-words-ink: #e59a38;
+}
+
+.rb-related-frame--terracotta {
+  --card-bg: var(--rb-menu-terra);
+  --card-words-ink: #f5e6c8;
+}
+
+.rb-related-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  overflow: clip;
+  background-color: var(--card-bg);
+  clip-path: inset(0 round 24px);
+  transition: clip-path 700ms var(--rb-menu-ease-expo);
+  pointer-events: none;
+  user-select: none;
+}
+
+.rb-related-card[data-on='true'] .rb-related-backdrop {
+  clip-path: inset(4% round 22px);
+}
+
+.rb-related-card:active .rb-related-frame {
+  transform: scale(0.975);
+}
+
+.rb-related-stage {
+  position: relative;
+  z-index: 2;
+  inline-size: 76%;
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.rb-related-img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 22px rgba(58, 34, 19, 0.28));
+  transition: transform 700ms var(--rb-menu-ease-expo);
+  will-change: transform;
+}
+
+.rb-related-card[data-on='true'] .rb-related-img {
+  transform: scale(1.16) rotate(-4deg);
+}
+
+.rb-related-cursor {
+  z-index: 60;
+}
+
+@media (pointer: fine) {
+  .rb-dialog[data-related-cursor-ready='true'] .rb-related-card {
+    cursor: none;
+  }
+}
+
+.rb-related-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rb-related-name {
+  font-family: var(--rb-menu-font-display);
+  font-size: clamp(1.15rem, 2.2vw, 1.7rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  color: var(--rb-menu-ink);
+}
+
+.rb-related-price {
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--rb-menu-ink-soft);
+}
+
+@media (max-width: 767px) {
+  .rb-detail-meta-left,
+  .rb-detail-meta-right {
+    display: none;
+  }
+
+  .rb-detail-meta-center {
+    font-size: 0.95rem;
+  }
+}
+
+@media (min-width: 520px) {
+  .rb-menu-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+@media (min-width: 640px) {
+  .rb-stamp-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .rb-related-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: clamp(16px, 2vw, 28px);
+  }
+
+  .rb-related-item:nth-child(even) {
+    margin-block-start: clamp(56px, 6.5vw, 92px);
+  }
+
+  .rb-menu-header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+  }
+
+  .rb-menu-lead {
+    padding-block-end: 6px;
+  }
+
+  /* Desktop: judul melengkung seperti pelangi tepat di atas model 3D */
+  .rb-detail-hero-center {
+    min-block-size: clamp(440px, 68svh, 620px);
+  }
+
+  .rb-detail-hero-title {
+    font-size: clamp(3.2rem, 6.8vw, 6.4rem);
+    margin-block-end: clamp(-18px, -2svh, -6px);
+    transform: translate3d(0, var(--rb-hero-lag, 0px), 0);
+  }
+
+  .rb-detail-stage {
+    inline-size: min(54vw, 520px);
+    block-size: clamp(310px, 50svh, 450px);
+    aspect-ratio: auto;
+  }
+
+  .rb-detail-deco--hero-left {
+    inset-block-start: auto;
+    inset-block-end: clamp(78px, 11svh, 116px);
+    inset-inline-start: clamp(22px, 3.2vw, 52px);
+    inline-size: clamp(104px, 11vw, 152px);
+  }
+
+  .rb-detail-deco--hero-right {
+    inset-block-start: auto;
+    inset-block-end: clamp(78px, 11svh, 116px);
+    inset-inline-end: clamp(22px, 3.2vw, 52px);
+    inline-size: clamp(104px, 11vw, 152px);
+  }
+
+  .rb-detail-deco--band2-tr {
+    display: block;
+    inset-block-end: -28px;
+    inset-inline-end: -38px;
+    inline-size: clamp(82px, 10vw, 134px);
+    --rb-deco-rot: 18deg;
+    opacity: 0.9;
+  }
+
+  .rb-detail-hero-meta {
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    text-align: start;
+  }
+
+  .rb-detail-meta-center {
+    text-align: center;
+  }
+
+  .rb-detail-meta-right {
+    text-align: end;
+  }
+
+  .rb-detail-band-head {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .rb-detail-band-head .rb-detail-band-title {
+    grid-column: 1 / 9;
+  }
+
+  .rb-detail-band-head .rb-detail-band-copy {
+    grid-column: 9 / 13;
+  }
+
+  .rb-detail-order-head {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 32px;
+  }
+
+  .rb-detail-order-head .rb-detail-band-title {
+    grid-column: 1 / 9;
+  }
+
+  .rb-detail-order-aside {
+    grid-column: 9 / 13;
+  }
+
+  .rb-detail-panels {
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+  }
+
+  .rb-detail-related-head {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+@media (min-width: 860px) {
+  .rb-menu-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-menu-head-line,
+  .rb-menu-title-char,
+  .rb-menu-item,
+  .rb-menu-card,
+  .rb-menu-card-top,
+  .rb-menu-card-info,
+  .rb-menu-backdrop,
+  .rb-menu-words,
+  .rb-menu-drift,
+  .rb-menu-settle,
+  .rb-menu-bob,
+  .rb-menu-img,
+  .rb-menu-cursor,
+  .rb-dialog,
+  .rb-dialog-shell,
+  .rb-dialog-fallback,
+  .rb-dialog-canvas,
+  .rb-dialog-loader,
+  .rb-loader-stripe,
+  .rb-loader-stage,
+  .rb-loader-photo,
+  .rb-loader-corner,
+  .rb-dialog-loader-bar,
+  .rb-dialog-close,
+  .rb-dialog-skip,
+  .rb-dialog-wa,
+  .rb-order-ticket-btn,
+  .rb-detail-all-btn,
+  .rb-bite-btn,
+  .rb-bite-btn::after,
+  .rb-bite-fill,
+  .rb-detail-hero-line,
+  .rb-detail-head-line,
+  .rb-detail-hero-char,
+  .rb-detail-char,
+  .rb-stamp,
+  .rb-stamp-roll,
+  .rb-stamp-rim,
+  .rb-stamp-inner,
+  .rb-detail-panel[data-clip-reveal],
+  .rb-band2-watermark-track,
+  .rb-ingredient-row,
+  .rb-ingredient-num,
+  .rb-dialog-tag,
+  .rb-related-frame,
+  .rb-related-backdrop,
+  .rb-related-stage,
+  .rb-related-img {
+    transition: none;
+    animation: none;
+  }
+
+  .rb-bite-btn:not([aria-disabled='true']):not(:disabled):hover {
+    --rb-bite-1: 0px;
+    --rb-bite-2: 0px;
+    --rb-bite-3: 0px;
+    animation: none;
+  }
+
+  .rb-menu-cursor,
+  .rb-related-cursor {
+    display: none;
+  }
+
+  .rb-dialog[data-reveal-init='true'] .rb-detail-hero-title:not([data-shown='true']) .rb-detail-hero-line,
+  .rb-dialog[data-reveal-init='true'] [data-band-reveal]:not([data-shown='true']) .rb-detail-head-line,
+  .rb-dialog[data-reveal-init='true'] .rb-detail-panel[data-clip-reveal]:not([data-shown='true']),
+  .rb-dialog[data-reveal-init='true'] .rb-detail-panel--ingredients:not([data-shown='true']) .rb-ingredient-row {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+  }
+
+  .rb-band2-watermark-track {
+    transform: rotate(-8deg);
+  }
+
+  .rb-menu-card[data-on='true'] .rb-menu-backdrop,
+  .rb-related-card[data-on='true'] .rb-related-backdrop {
+    clip-path: inset(0 round 20px);
+  }
+
+  .rb-menu-card[data-on='true'],
+  .rb-menu-card:active,
+  .rb-menu-card[data-on='true'] .rb-menu-img,
+  .rb-dialog-shell,
+  .rb-dialog[data-state='open'] .rb-dialog-shell,
+  .rb-dialog[data-state='closing'] .rb-dialog-shell,
+  .rb-detail-hero-title,
+  .rb-detail-ticker-track,
+  .rb-detail-deco,
+  .rb-stamp-roll,
+  .rb-stamp-rim,
+  .rb-related-card:active .rb-related-frame,
+  .rb-related-card[data-on='true'] .rb-related-img {
+    transform: none;
+  }
+}
