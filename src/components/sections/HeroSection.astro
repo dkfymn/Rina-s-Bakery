@@ -1,0 +1,189 @@
+---
+import '@fontsource/lilita-one/latin-400.css';
+import '@fontsource-variable/fraunces/soft.css';
+import poster from '../../assets/images/hero-pastel-fallback.webp';
+import { store } from '../../data/store';
+
+// Stretch the outer letters toward the baseline to frame the pastry.
+const words = store.name.replace("'", '’').toUpperCase().split(' ').map((word, i) => {
+  const widths = Array.from(word, letter => letter === 'I' ? .55 : letter === '’' ? .36 : 1);
+  const unit = 600 / widths.reduce((total, width) => total + width);
+  return Array.from(word, (letter, j) => {
+    const distance = (i === 0 ? word.length - j - 1 : j) / (word.length - 1);
+    const x = widths.slice(0, j).reduce((total, w) => total + w, 0) * unit;
+    const transform = `translate(${x} ${12 + 18 * distance ** 2}) scale(1 ${1 + .27 * distance ** 2})`;
+    return { letter, transform, width: unit * widths[j] - 4 };
+  });
+});
+---
+
+<section class="hero" aria-labelledby="bakery">
+  <div class="screen">
+    <div class="stage">
+      <h1 id="bakery">
+        <span>{store.name}</span>
+        {words.map(word => (
+          <svg viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true">
+            {word.map(({ letter, transform, width }) => (
+              <text transform={transform} y="200" textLength={width} lengthAdjust="spacingAndGlyphs">{letter}</text>
+            ))}
+          </svg>
+        ))}
+      </h1>
+      <div class="food">
+        <img src={poster.src} width={poster.width} height={poster.height} fetchpriority="high"
+          alt="Pastel dengan isian wortel, kentang, telur, daun bawang, dan seledri" />
+      </div>
+    </div>
+    <canvas aria-hidden="true"></canvas>
+    <p class="tagline">Jajanan pasar Tulungagung, rasa rumah</p>
+    <a class="scroll-cue" href="#menu"><span>Scroll</span><i aria-hidden="true"></i></a>
+    <svg class="wave" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M0 24 Q115 3 290 23 T649 26 T1002 24 T1440 18 V48 H0Z" />
+    </svg>
+  </div>
+</section>
+
+<script>
+  import { enhanceHero } from '../../scripts/hero';
+  const hero = document.querySelector<HTMLElement>('.hero');
+  if (hero) enhanceHero(hero);
+</script>
+
+<style>
+  .hero {
+    --ink: #461c0f;
+    --peach: #ffd4b7;
+    color: var(--ink);
+    background: var(--peach);
+  }
+  .screen {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    min-height: 100svh;
+    overflow: clip;
+    isolation: isolate;
+    background: url('../../assets/images/hero-pattern.svg') center / 100% 100%;
+  }
+  .stage {
+    width: min(100%, 180svh);
+    height: 80svh;
+    position: relative;
+  }
+  .screen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url('../../assets/images/paper.svg');
+    opacity: .13;
+    pointer-events: none;
+  }
+  h1 {
+    position: absolute;
+    inset: 12% 5% 44%;
+    margin: 0;
+    display: grid;
+    grid-template-columns: 43fr 55fr;
+    gap: 2%;
+    font: 800 286px/1 'Fraunces Variable', Georgia, serif;
+    fill: currentColor;
+  }
+  h1 text { font-variation-settings: 'SOFT' 75; }
+  h1 span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  h1 svg { width: 100%; height: 100%; overflow: visible; }
+  .food {
+    position: absolute;
+    inset: 22% 0 0;
+    pointer-events: none;
+  }
+  .food::before {
+    content: '';
+    position: absolute;
+    inset: 84% 29% 0%;
+    background: radial-gradient(ellipse, #88330769, transparent 69%);
+  }
+  canvas, img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  canvas {
+    visibility: hidden;
+    pointer-events: none;
+    /* Allow swept ingredients to leave through the sides, behind the tagline. */
+    mask-image:
+      linear-gradient(black calc(var(--text-top) - 1rem), transparent var(--text-top)),
+      linear-gradient(to right, black calc(50% - var(--text-half) - 1rem),
+        transparent calc(50% - var(--text-half)), transparent calc(50% + var(--text-half)),
+        black calc(50% + var(--text-half) + 1rem));
+  }
+  .hero[data-ready] img { visibility: hidden; }
+  .hero[data-ready] canvas { visibility: visible; }
+  .tagline {
+    position: relative;
+    margin: clamp(16px, 2vh, 32px) auto clamp(48px, 6vh, 96px);
+    max-width: 36rem;
+    text-align: center;
+    font: 400 clamp(0.875rem, 2.2vw, 1.25rem)/1.5 'Fraunces Variable', Georgia, serif;
+    font-variation-settings: 'SOFT' 75;
+    letter-spacing: 0;
+    text-wrap: balance;
+    color: #5e554a;
+  }
+  .scroll-cue {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: min(2svh, 16px);
+    margin-top: calc(clamp(8px, 1vh, 16px) - 48px);
+    margin-bottom: 3svh;
+    color: #5e554a;
+    font: 400 12px/1 'Fraunces Variable', Georgia, serif;
+    font-variation-settings: 'SOFT' 75;
+    letter-spacing: 0;
+    text-decoration: none;
+    text-transform: none;
+  }
+  .scroll-cue:focus-visible {
+    outline: 2px solid #461c0f;
+    outline-offset: 2px;
+  }
+  .scroll-cue i {
+    display: block;
+    width: 2px;
+    height: min(5.5svh, 44px);
+    background: linear-gradient(#461c0f 50%, transparent 0) 0 0 / 100% 200%;
+    animation: drip 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  @keyframes drip {
+    0% { background-position: 0px 100%; }
+    100% { background-position: 0px -100%; }
+  }
+  .wave { position: absolute; bottom: -1px; width: 100%; height: 5svh; fill: currentColor; }
+  @media (max-width: 760px) {
+    .scroll-cue { display: none; }
+  }
+  @media (min-width: 761px) and (max-height: 720px) {
+    .stage { height: min(80svh, 90svh - 72px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-cue i { animation: none; }
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .stage { width: 100%; height: min(79svh, 158vw); }
+    h1 { inset: 6% 6% 48%; grid-template-columns: 1fr; grid-template-rows: 50% 50%; gap: 0; }
+    h1 svg:first-child { width: 83%; justify-self: center; }
+    .food { inset: 38% 0 0; }
+    .food::before { inset: 77% 18% 9%; }
+    .tagline { font-size: clamp(0.875rem, 4.4vw, 1rem); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+    .hero[data-ready] .screen { position: sticky; top: 0; }
+    .hero[data-ready]::after { content: ''; display: block; height: 45svh; }
+  }
+</style>
