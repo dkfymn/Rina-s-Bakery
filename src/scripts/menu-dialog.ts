@@ -15,12 +15,93 @@
  *   - Tutup via Tutup, Semua Menu, backdrop, Escape, atau tombol Back HP dengan pemulihan fokus & scroll.
  */
 
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   buildMenuWhatsAppUrl,
   formatMenuPrice,
   type MenuItem,
 } from '../data/menu';
 import type { DetailSceneController } from './menu-detail-scene';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const BOB_DURATIONS = ['3.4s', '4.0s', '4.6s'] as const;
+
+function getWordSizeCqw(text: string): number {
+  const len = text.trim().length;
+  if (len <= 5) return 24;
+  if (len <= 7) return 20;
+  if (len <= 9) return 16.5;
+  return 14.2;
+}
+
+type FloatingCursorController = {
+  show: (clientX: number, clientY: number) => void;
+  move: (clientX: number, clientY: number) => void;
+  hide: () => void;
+};
+
+function createFloatingCursor(
+  cursorEl: HTMLElement | null,
+  enabled: boolean,
+): FloatingCursorController {
+  if (!enabled || !cursorEl) {
+    return {
+      show: () => {},
+      move: () => {},
+      hide: () => {},
+    };
+  }
+
+  let visible = false;
+  gsap.set(cursorEl, {
+    xPercent: -50,
+    yPercent: -50,
+    x: -120,
+    y: -120,
+    scale: 0.35,
+    opacity: 0,
+  });
+
+  const moveX = gsap.quickTo(cursorEl, 'x', { duration: 0.28, ease: 'power3.out' });
+  const moveY = gsap.quickTo(cursorEl, 'y', { duration: 0.28, ease: 'power3.out' });
+
+  return {
+    show(clientX, clientY) {
+      if (!visible) {
+        gsap.set(cursorEl, { x: clientX, y: clientY });
+      } else {
+        moveX(clientX);
+        moveY(clientY);
+      }
+      visible = true;
+      gsap.to(cursorEl, {
+        opacity: 1,
+        scale: 1,
+        duration: 0.36,
+        ease: 'expo.out',
+        overwrite: 'auto',
+      });
+    },
+    move(clientX, clientY) {
+      if (!visible) return;
+      moveX(clientX);
+      moveY(clientY);
+    },
+    hide() {
+      if (!visible) return;
+      visible = false;
+      gsap.to(cursorEl, {
+        opacity: 0,
+        scale: 0.35,
+        duration: 0.22,
+        ease: 'power2.in',
+        overwrite: 'auto',
+      });
+    },
+  };
+}
 
 type MenuPayloadItem = MenuItem & {
   number?: string;
@@ -436,7 +517,7 @@ function setArchedHeroHeading(
   );
 }
 
-/** Hover kartu hanya dari mouse/pen/Tab, plus badge kursor bulat LIHAT mengikuti pointer desktop. */
+/** Hover kartu hanya dari mouse/pen/Tab, plus badge kursor bulat krem LIHAT via GSAP quickTo. */
 function bindCardHoverAndCursor(
   section: HTMLElement,
   cards: NodeListOf<HTMLElement>,
@@ -445,11 +526,8 @@ function bindCardHoverAndCursor(
 ): { hideCursor: () => void; resetAllCards: () => void } {
   const canHoverFine = window.matchMedia('(pointer: fine)').matches;
   const enableCursorBadge = Boolean(cursorBadge && canHoverFine && !reducedMotion);
+  const floatingCursor = createFloatingCursor(cursorBadge, enableCursorBadge);
 
-  let rafId = 0;
-  let visible = false;
-  let pointerX = -120;
-  let pointerY = -120;
   let lastInteractionKeyboard = false;
 
   window.addEventListener(
@@ -469,27 +547,8 @@ function bindCardHoverAndCursor(
     true,
   );
 
-  const paintCursor = () => {
-    rafId = 0;
-    if (!cursorBadge) {
-      return;
-    }
-    const scale = visible ? 1 : 0.45;
-    cursorBadge.style.transform = `translate3d(${pointerX}px, ${pointerY}px, 0) translate(-50%, -50%) scale(${scale})`;
-  };
-
-  const scheduleCursor = () => {
-    if (!rafId) {
-      rafId = window.requestAnimationFrame(paintCursor);
-    }
-  };
-
   const hideCursor = () => {
-    visible = false;
-    if (cursorBadge) {
-      cursorBadge.dataset.visible = 'false';
-      scheduleCursor();
-    }
+    floatingCursor.hide();
     delete document.documentElement.dataset.rbCursorOverride;
   };
 
@@ -518,33 +577,31 @@ function bindCardHoverAndCursor(
     card.addEventListener('pointerenter', (event) => {
       if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
         activate();
-        if (enableCursorBadge && !isUnavailable && cursorBadge) {
-          cursorBadge.dataset.theme = card.dataset.theme ?? 'gold';
-          pointerX = event.clientX;
-          pointerY = event.clientY;
-          visible = true;
-          cursorBadge.dataset.visible = 'true';
+        if (enableCursorBadge && !isUnavailable) {
           document.documentElement.dataset.rbCursorOverride = 'menu-card';
-          scheduleCursor();
+          floatingCursor.show(event.clientX, event.clientY);
         }
       }
     });
 
     card.addEventListener('pointermove', (event) => {
-      if (!enableCursorBadge || isUnavailable || !visible) {
+      if (!enableCursorBadge || isUnavailable) {
         return;
       }
       if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
-        pointerX = event.clientX;
-        pointerY = event.clientY;
-        scheduleCursor();
+        floatingCursor.move(event.clientX, event.clientY);
       }
     });
 
-    card.addEventListener('pointerleave', () => {
+    card.addEventListener('pointerleave', (event) => {
       deactivate();
       if (enableCursorBadge) {
-        hideCursor();
+        const nextCard = (event.relatedTarget as Element | null)?.closest(
+          '[data-menu-card]:not(.rb-menu-card--unavailable)',
+        );
+        if (!nextCard) {
+          hideCursor();
+        }
       }
     });
 
@@ -564,59 +621,103 @@ function bindCardHoverAndCursor(
   return { hideCursor, resetAllCards };
 }
 
-function bindScrollReveal(
-  section: HTMLElement,
-  reducedMotion: boolean,
-): void {
-  if (reducedMotion || typeof IntersectionObserver === 'undefined') {
-    return;
-  }
-
+function bindCatalogScrollAnimations(section: HTMLElement): void {
   const heading = section.querySelector<HTMLElement>('[data-menu-head]');
-  const items = section.querySelectorAll<HTMLElement>('[data-menu-rise]');
-  const vh = window.innerHeight || 900;
+  const headLines = section.querySelectorAll<HTMLElement>('.rb-menu-head-line');
+  const items = Array.from(section.querySelectorAll<HTMLElement>('[data-menu-rise]'));
 
-  section.dataset.revealInit = 'true';
-
-  if (heading) {
-    const headRect = heading.getBoundingClientRect();
-    if (headRect.top < vh * 0.95) {
-      heading.dataset.shown = 'true';
+  const mm = gsap.matchMedia();
+  mm.add('(prefers-reduced-motion: no-preference)', () => {
+    if (heading && headLines.length > 0) {
+      gsap.fromTo(
+        headLines,
+        { yPercent: 112 },
+        {
+          yPercent: 0,
+          duration: 0.85,
+          stagger: 0.08,
+          ease: 'expo.out',
+          clearProps: 'transform',
+          scrollTrigger: {
+            trigger: heading,
+            start: 'top 90%',
+            once: true,
+          },
+        },
+      );
     }
-  }
 
-  items.forEach((item) => {
-    const rect = item.getBoundingClientRect();
-    if (rect.top >= vh * 0.96) {
-      item.dataset.reveal = 'pending';
-    }
-  });
+    if (items.length > 0) {
+      gsap.set(items, { opacity: 0, y: 72 });
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) {
-          continue;
+      const revealBatch = (batch: Element[]) => {
+        gsap.to(batch, {
+          opacity: 1,
+          y: 0,
+          duration: 0.9,
+          stagger: 0.08,
+          ease: 'expo.out',
+          overwrite: 'auto',
+          clearProps: 'transform,opacity',
+        });
+
+        batch.forEach((el, idx) => {
+          const settle = el.querySelector<HTMLElement>('[data-menu-settle]');
+          if (settle) {
+            gsap.fromTo(
+              settle,
+              { scale: 1.09 },
+              {
+                scale: 1,
+                duration: 1.05,
+                delay: idx * 0.08,
+                ease: 'expo.out',
+                clearProps: 'transform',
+              },
+            );
+          }
+        });
+      };
+
+      ScrollTrigger.batch(items, {
+        start: 'top 92%',
+        once: true,
+        onEnter: revealBatch,
+        onEnterBack: revealBatch,
+      });
+
+      items.forEach((item) => {
+        const drift = item.querySelector<HTMLElement>('[data-menu-drift]');
+        if (!drift) {
+          return;
         }
-        const target = entry.target as HTMLElement;
-        if (target === heading) {
-          target.dataset.shown = 'true';
-        } else {
-          delete target.dataset.reveal;
-        }
-        observer.unobserve(target);
-      }
-    },
-    { threshold: 0.12, rootMargin: '0px 0px -4% 0px' },
-  );
-
-  if (heading && heading.dataset.shown !== 'true') {
-    observer.observe(heading);
-  }
-  items.forEach((item) => {
-    if (item.dataset.reveal === 'pending') {
-      observer.observe(item);
+        gsap.fromTo(
+          drift,
+          { yPercent: -5 },
+          {
+            yPercent: 5,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: item,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.45,
+            },
+          },
+        );
+      });
     }
+
+    const onLoad = () => ScrollTrigger.refresh();
+    if (document.readyState === 'complete') {
+      ScrollTrigger.refresh();
+    } else {
+      window.addEventListener('load', onLoad, { once: true });
+    }
+
+    return () => {
+      window.removeEventListener('load', onLoad);
+    };
   });
 }
 
@@ -754,7 +855,7 @@ export function initMenuCatalog(): void {
     cursorBadge,
     reducedMotionQuery.matches,
   );
-  bindScrollReveal(section, reducedMotionQuery.matches);
+  bindCatalogScrollAnimations(section);
 
   // Pecah judul band 2-4 menjadi span per karakter sekali saat inisialisasi.
   bandHeadings.forEach((heading) => {
@@ -1043,10 +1144,10 @@ export function initMenuCatalog(): void {
   const enableRelatedCursor = Boolean(
     relatedCursorBadge && canHoverFineDialog && !reducedMotionQuery.matches,
   );
-  let relCursorRaf = 0;
-  let relCursorVisible = false;
-  let relCursorX = -120;
-  let relCursorY = -120;
+  const relatedFloatingCursor = createFloatingCursor(
+    relatedCursorBadge,
+    enableRelatedCursor,
+  );
   let lastDialogKeyTab = false;
 
   if (enableRelatedCursor) {
@@ -1068,59 +1169,52 @@ export function initMenuCatalog(): void {
     true,
   );
 
-  const paintRelatedCursor = () => {
-    relCursorRaf = 0;
-    if (!relatedCursorBadge) return;
-    const scale = relCursorVisible ? 1 : 0.45;
-    relatedCursorBadge.style.transform = `translate3d(${relCursorX}px, ${relCursorY}px, 0) translate(-50%, -50%) scale(${scale})`;
-  };
-
-  const scheduleRelatedCursor = () => {
-    if (!relCursorRaf) {
-      relCursorRaf = window.requestAnimationFrame(paintRelatedCursor);
-    }
-  };
-
   const hideRelatedCursor = () => {
-    relCursorVisible = false;
-    if (relatedCursorBadge) {
-      relatedCursorBadge.dataset.visible = 'false';
-      scheduleRelatedCursor();
-    }
+    relatedFloatingCursor.hide();
   };
 
   scrollEl.addEventListener('scroll', hideRelatedCursor, { passive: true });
   window.addEventListener('blur', hideRelatedCursor);
 
-  const createCatalogMarqueeBg = (upperName: string, tagline: string): HTMLSpanElement => {
-    const bg = document.createElement('span');
-    bg.className = 'rb-menu-bg';
-    bg.setAttribute('aria-hidden', 'true');
+  const createCatalogWordsBackdrop = (
+    upperName: string,
+    tagline: string,
+    priceText: string,
+  ): HTMLSpanElement => {
+    const backdrop = document.createElement('span');
+    backdrop.className = 'rb-related-backdrop';
+    backdrop.setAttribute('aria-hidden', 'true');
 
     const words = document.createElement('span');
     words.className = 'rb-menu-words';
+    words.style.setProperty('--rb-word-size', `${getWordSizeCqw(upperName)}cqw`);
 
-    for (let row = 0; row < 5; row += 1) {
-      const rowEl = document.createElement('span');
-      rowEl.className = row % 2 === 1 ? 'rb-menu-words-row rb-menu-words-row--rev' : 'rb-menu-words-row';
+    for (let i = 0; i < 4; i += 1) {
+      const block = document.createElement('span');
+      block.className = 'rb-menu-words-block';
 
-      const track = document.createElement('span');
-      track.className = 'rb-menu-words-track';
-      const wordText = row % 2 === 0 ? upperName : tagline;
+      const k1 = document.createElement('span');
+      k1.className = 'rb-menu-words-kicker';
+      k1.textContent = 'RINA’S BAKERY';
 
-      for (let col = 0; col < 6; col += 1) {
-        const wordItem = document.createElement('span');
-        wordItem.className = 'rb-menu-words-item';
-        wordItem.textContent = wordText;
-        track.append(wordItem);
-      }
+      const title = document.createElement('span');
+      title.className = 'rb-menu-words-title';
+      title.textContent = upperName;
 
-      rowEl.append(track);
-      words.append(rowEl);
+      const k2 = document.createElement('span');
+      k2.className = 'rb-menu-words-kicker';
+      k2.textContent = tagline;
+
+      const sub = document.createElement('span');
+      sub.className = 'rb-menu-words-sub';
+      sub.textContent = priceText.toUpperCase();
+
+      block.append(k1, title, k2, sub);
+      words.append(block);
     }
 
-    bg.append(words);
-    return bg;
+    backdrop.append(words);
+    return backdrop;
   };
 
   const renderRelated = (currentId: string) => {
@@ -1140,22 +1234,31 @@ export function initMenuCatalog(): void {
       btn.className = 'rb-related-card';
       btn.dataset.relatedId = item.id;
       btn.dataset.theme = theme;
+      btn.dataset.on = 'false';
       btn.setAttribute('aria-label', `Lihat detail ${item.name}`);
 
       const frame = document.createElement('span');
       frame.className = `rb-related-frame rb-related-frame--${theme}`;
-      frame.dataset.on = 'false';
       frame.dataset.theme = theme;
 
-      // Salinan 100% animasi kartu katalog: latar krem + 5 baris marquee arah bergantian.
+      // Salinan arsitektur Kesbeke: backdrop warna terklip terpisah + stage cutout mengambang.
       frame.append(
-        createCatalogMarqueeBg(
+        createCatalogWordsBackdrop(
           item.name.toUpperCase(),
           item.tagline ?? 'RINA’S BAKERY',
+          formatMenuPrice(item.priceIdr, null),
         ),
       );
 
       if (item.image) {
+        const stage = document.createElement('span');
+        stage.className = 'rb-related-stage';
+
+        const bob = document.createElement('span');
+        bob.className = 'rb-menu-bob';
+        bob.style.setProperty('--rb-bob-dur', BOB_DURATIONS[idx % BOB_DURATIONS.length]);
+        bob.style.setProperty('--rb-bob-delay', `${(-idx * 0.8).toFixed(1)}s`);
+
         const img = document.createElement('img');
         img.src = item.image;
         img.alt = '';
@@ -1164,8 +1267,10 @@ export function initMenuCatalog(): void {
         img.loading = 'lazy';
         img.decoding = 'async';
         img.className = 'rb-related-img';
-        img.style.setProperty('--rb-bob-delay', `${(-idx * 0.75).toFixed(2)}s`);
-        frame.append(img);
+
+        bob.append(img);
+        stage.append(bob);
+        frame.append(stage);
       }
 
       const meta = document.createElement('span');
@@ -1184,46 +1289,42 @@ export function initMenuCatalog(): void {
 
       btn.addEventListener('pointerenter', (event) => {
         if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
-          frame.dataset.on = 'true';
-          if (enableRelatedCursor && relatedCursorBadge) {
-            relatedCursorBadge.dataset.theme = theme;
-            relCursorX = event.clientX;
-            relCursorY = event.clientY;
-            relCursorVisible = true;
-            relatedCursorBadge.dataset.visible = 'true';
-            scheduleRelatedCursor();
+          btn.dataset.on = 'true';
+          if (enableRelatedCursor) {
+            relatedFloatingCursor.show(event.clientX, event.clientY);
           }
         }
       });
 
       btn.addEventListener('pointermove', (event) => {
-        if (!enableRelatedCursor || !relCursorVisible) return;
+        if (!enableRelatedCursor) return;
         if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
-          relCursorX = event.clientX;
-          relCursorY = event.clientY;
-          scheduleRelatedCursor();
+          relatedFloatingCursor.move(event.clientX, event.clientY);
         }
       });
 
-      btn.addEventListener('pointerleave', () => {
-        frame.dataset.on = 'false';
+      btn.addEventListener('pointerleave', (event) => {
+        btn.dataset.on = 'false';
         if (enableRelatedCursor) {
-          hideRelatedCursor();
+          const nextBtn = (event.relatedTarget as Element | null)?.closest('.rb-related-card');
+          if (!nextBtn) {
+            hideRelatedCursor();
+          }
         }
       });
 
       btn.addEventListener('focusin', () => {
         if (lastDialogKeyTab) {
-          frame.dataset.on = 'true';
+          btn.dataset.on = 'true';
         }
       });
 
       btn.addEventListener('focusout', () => {
-        frame.dataset.on = 'false';
+        btn.dataset.on = 'false';
       });
 
       btn.addEventListener('click', () => {
-        frame.dataset.on = 'false';
+        btn.dataset.on = 'false';
         hideRelatedCursor();
         const nextItem = itemsById.get(item.id);
         if (!nextItem) {

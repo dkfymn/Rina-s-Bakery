@@ -76,6 +76,16 @@ const MARQUEE_TAGLINE: Record<string, string> = {
   apem: 'JAJANAN MANIS',
 };
 
+const BOB_DURATIONS = ['3.4s', '4.0s', '4.6s'] as const;
+
+const getWordSizeCqw = (text: string): number => {
+  const len = text.trim().length;
+  if (len <= 5) return 24;
+  if (len <= 7) return 20;
+  if (len <= 9) return 16.5;
+  return 14.2;
+};
+
 const headingLines = ['Pilihan Menu', store.name.replace("'", '’')];
 const headingLabel = headingLines.join(' ');
 
@@ -188,13 +198,15 @@ const payloadJson = JSON.stringify({
           const upperName = item.name.toUpperCase();
           const tagline = MARQUEE_TAGLINE[item.id] ?? 'RINA’S BAKERY';
           const photo = MENU_PHOTOS[item.id];
+          const bobDuration = BOB_DURATIONS[index % BOB_DURATIONS.length];
+          const bobDelay = `${(-index * 0.8).toFixed(1)}s`;
+          const wordSizeCqw = getWordSizeCqw(upperName);
 
           return (
             <li
               class="rb-menu-item"
               id={`menu-${item.id}`}
               data-menu-rise
-              style={`--rb-stagger: ${(index % 3) * 60}ms;`}
             >
               <article
                 class:list={[
@@ -208,17 +220,16 @@ const payloadJson = JSON.stringify({
                 data-theme={theme}
                 data-number={formattedNumber}
               >
-                {/* Latar hover krem + 5 baris marquee selang-seling nama/golongan, arah bergantian */}
-                <span class="rb-menu-bg" aria-hidden="true">
-                  <span class="rb-menu-words">
-                    {[0, 1, 2, 3, 4].map((row) => (
-                      <span class:list={['rb-menu-words-row', row % 2 === 1 && 'rb-menu-words-row--rev']}>
-                        <span class="rb-menu-words-track">
-                          {[0, 1, 2, 3, 4, 5].map(() => (
-                            <span class="rb-menu-words-item">
-                              {row % 2 === 0 ? upperName : tagline}
-                            </span>
-                          ))}
+                {/* Latar warna terklip terpisah dari foto + dinding tipografi vertikal ala Kesbeke */}
+                <span class="rb-menu-backdrop" aria-hidden="true">
+                  <span class="rb-menu-words" style={`--rb-word-size: ${wordSizeCqw}cqw;`}>
+                    {[0, 1, 2, 3].map(() => (
+                      <span class="rb-menu-words-block">
+                        <span class="rb-menu-words-kicker">RINA’S BAKERY</span>
+                        <span class="rb-menu-words-title">{upperName}</span>
+                        <span class="rb-menu-words-kicker">{tagline}</span>
+                        <span class="rb-menu-words-sub">
+                          {formatMenuPrice(item.priceIdr, null).toUpperCase()}
                         </span>
                       </span>
                     ))}
@@ -233,30 +244,39 @@ const payloadJson = JSON.stringify({
                 </div>
 
                 <div class="rb-menu-stage">
-                  {photo ? (
-                    <Image
-                      src={photo.image}
-                      alt={photo.alt}
-                      widths={[320, 480, 640]}
-                      sizes="(min-width: 860px) 300px, (min-width: 520px) 40vw, 78vw"
-                      width={480}
-                      height={480}
-                      format="webp"
-                      quality={80}
-                      loading="lazy"
-                      decoding="async"
-                      class="rb-menu-img"
-                    />
-                  ) : (
-                    <div
-                      class="rb-menu-placeholder"
-                      role="img"
-                      aria-label={`Foto ${item.name} menyusul`}
-                    >
-                      <span class="rb-menu-placeholder-title">{item.name}</span>
-                      <span class="rb-menu-placeholder-label">Foto menyusul</span>
-                    </div>
-                  )}
+                  <span class="rb-menu-drift" data-menu-drift>
+                    <span class="rb-menu-settle" data-menu-settle>
+                      <span
+                        class="rb-menu-bob"
+                        style={`--rb-bob-dur: ${bobDuration}; --rb-bob-delay: ${bobDelay};`}
+                      >
+                        {photo ? (
+                          <Image
+                            src={photo.image}
+                            alt={photo.alt}
+                            widths={[320, 480, 640]}
+                            sizes="(min-width: 860px) 300px, (min-width: 520px) 40vw, 78vw"
+                            width={480}
+                            height={480}
+                            format="webp"
+                            quality={80}
+                            loading="lazy"
+                            decoding="async"
+                            class="rb-menu-img"
+                          />
+                        ) : (
+                          <div
+                            class="rb-menu-placeholder"
+                            role="img"
+                            aria-label={`Foto ${item.name} menyusul`}
+                          >
+                            <span class="rb-menu-placeholder-title">{item.name}</span>
+                            <span class="rb-menu-placeholder-label">Foto menyusul</span>
+                          </div>
+                        )}
+                      </span>
+                    </span>
+                  </span>
                 </div>
 
                 <div class="rb-menu-card-info">
