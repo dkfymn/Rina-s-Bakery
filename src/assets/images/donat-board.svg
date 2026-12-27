@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 160" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="wood" x2="0" y2="1">
+      <stop stop-color="#492112"/>
+      <stop offset=".5" stop-color="#632b17"/>
+      <stop offset="1" stop-color="#80381e"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="#cc8d59"/>
+      <stop offset=".12" stop-color="#63301e"/>
+      <stop offset=".8" stop-color="#391a0f"/>
+      <stop offset="1" stop-color="#210e06"/>
+    </linearGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".006 .38" numOctaves="3" seed="24"/>
+      <feColorMatrix values="1.3 0 0 0 -.1  .75 0 0 0 -.1  .4 0 0 0 -.1  0 0 0 0 1"/>
+    </filter>
+    <path id="surface" d="M0 126 104 2Q106 0 110 0H690Q694 0 696 2L800 126Z"/>
+    <clipPath id="shape"><use href="#surface"/><rect y="126" width="800" height="34" rx="4"/></clipPath>
+  </defs>
+  <use href="#surface" fill="url(#wood)"/>
+  <path d="M0 126H800V156Q800 160 796 160H4Q0 160 0 156Z" fill="url(#edge)"/>
+  <g clip-path="url(#shape)">
+    <rect width="800" height="160" filter="url(#grain)" opacity=".35"/>
+    <path d="M18 94Q357 92 780 94M45 58Q586 56 774 58M79 25H721" fill="none" stroke="#451b0a" opacity=".45"/>
+  </g>
+</svg>
