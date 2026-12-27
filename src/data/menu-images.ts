@@ -5,22 +5,22 @@
  * (aman diimpor test unit Bun maupun form pemesanan Issue #8).
  *
  * Catatan nama file yang berbeda dari label PRD (sudah diverifikasi visual):
- * - `kroket-goreng.png` menampilkan risol goreng berlapis panir -> `risol` (RB-02)
- * - `lumpia-goreng.png` menampilkan gulungan goreng krispi -> `sosis-solo` (RB-03)
- * - `bolu-pandan.png` menampilkan putu ayu pandan kelapa parut -> `putu-ayu` (RB-05)
+ * - `kroket-goreng.webp` menampilkan risol goreng berlapis panir -> `risol` (RB-02)
+ * - `lumpia-goreng.webp` menampilkan gulungan goreng krispi -> `sosis-solo` (RB-03)
+ * - `bolu-pandan.webp` menampilkan putu ayu pandan kelapa parut -> `putu-ayu` (RB-05)
  */
 
 import type { ImageMetadata } from 'astro';
 
-import pastelImg from '../assets/images/pastel-goreng.png';
-import risolImg from '../assets/images/kroket-goreng.png';
-import sosisSoloImg from '../assets/images/lumpia-goreng.png';
-import donatImg from '../assets/images/donat-cokelat.png';
-import putuAyuImg from '../assets/images/bolu-pandan.png';
-import kueLapisImg from '../assets/images/kue-lapis-pink.png';
-import kueLumpurImg from '../assets/images/pancake-mini-kuning.png';
-import lemperImg from '../assets/images/kue-bungkus-daun-pisang.png';
-import apemImg from '../assets/images/kue-putih-pandan.png';
+import pastelImg from '../assets/images/pastel-goreng.webp';
+import risolImg from '../assets/images/kroket-goreng.webp';
+import sosisSoloImg from '../assets/images/lumpia-goreng.webp';
+import donatImg from '../assets/images/donat-cokelat.webp';
+import putuAyuImg from '../assets/images/bolu-pandan.webp';
+import kueLapisImg from '../assets/images/kue-lapis-pink.webp';
+import kueLumpurImg from '../assets/images/pancake-mini-kuning.webp';
+import lemperImg from '../assets/images/kue-bungkus-daun-pisang.webp';
+import apemImg from '../assets/images/kue-putih-pandan.webp';
 
 export type MenuPhotoAsset = {
   image: ImageMetadata;

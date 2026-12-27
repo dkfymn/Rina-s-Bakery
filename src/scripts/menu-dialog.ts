@@ -111,7 +111,42 @@ function createInfoParagraph(text: string): HTMLParagraphElement {
   return p;
 }
 
-function renderIngredients(container: HTMLElement, item: MenuItem): void {
+function createAllergenIcon(): SVGSVGElement {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'rb-allergen-icon');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+
+  const tri = document.createElementNS(ns, 'path');
+  tri.setAttribute('d', 'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z');
+  const line = document.createElementNS(ns, 'path');
+  line.setAttribute('d', 'M12 9v4');
+  const dot = document.createElementNS(ns, 'path');
+  dot.setAttribute('d', 'M12 17h.01');
+  svg.append(tri, line, dot);
+  return svg;
+}
+
+function renderIngredients(
+  container: HTMLElement,
+  item: MenuItem,
+  countEl: HTMLElement | null = null,
+): void {
+  if (countEl) {
+    if (item.ingredients && item.ingredients.length > 0) {
+      countEl.textContent = `${item.ingredients.length} BAHAN`;
+      countEl.hidden = false;
+    } else {
+      countEl.hidden = true;
+    }
+  }
+
   if (item.ingredients === null) {
     container.replaceChildren(
       createInfoParagraph('Daftar bahan belum dikonfirmasi oleh toko.'),
@@ -131,6 +166,7 @@ function renderIngredients(container: HTMLElement, item: MenuItem): void {
   item.ingredients.forEach((ingredient, idx) => {
     const li = document.createElement('li');
     li.className = 'rb-ingredient-row';
+    li.style.setProperty('--rb-ing-i', String(idx));
 
     const num = document.createElement('span');
     num.className = 'rb-ingredient-num';
@@ -148,7 +184,20 @@ function renderIngredients(container: HTMLElement, item: MenuItem): void {
   container.replaceChildren(list);
 }
 
-function renderAllergens(container: HTMLElement, item: MenuItem): void {
+function renderAllergens(
+  container: HTMLElement,
+  item: MenuItem,
+  countEl: HTMLElement | null = null,
+): void {
+  if (countEl) {
+    if (item.allergens && item.allergens.length > 0) {
+      countEl.textContent = `${item.allergens.length} ALERGEN`;
+      countEl.hidden = false;
+    } else {
+      countEl.hidden = true;
+    }
+  }
+
   if (item.allergens === null) {
     container.replaceChildren(
       createInfoParagraph('Info alergen belum dikonfirmasi oleh toko.'),
@@ -163,15 +212,22 @@ function renderAllergens(container: HTMLElement, item: MenuItem): void {
     return;
   }
 
+  const intro = document.createElement('p');
+  intro.className = 'rb-detail-text';
+  intro.textContent = 'Mengandung / berpotensi alergen:';
+
   const list = document.createElement('ul');
   list.className = 'rb-dialog-tags';
   for (const allergen of item.allergens) {
     const li = document.createElement('li');
     li.className = 'rb-dialog-tag';
-    li.textContent = allergen;
+    const text = document.createElement('span');
+    text.textContent = allergen;
+    li.append(createAllergenIcon(), text);
     list.append(li);
   }
-  container.replaceChildren(list);
+
+  container.replaceChildren(intro, list);
 }
 
 function renderPlaceholder(
@@ -324,6 +380,56 @@ function setAnimatedHeading(
   attachCharHover(
     heading,
     `.${charClass}:not(.${charClass}--space)`,
+    'is-hopping',
+    'rb-menu-title-hop',
+    reducedMotion,
+  );
+}
+
+function setArchedHeroHeading(
+  heading: HTMLElement,
+  text: string,
+  reducedMotion: boolean,
+): void {
+  const cleanText = text.trim();
+  heading.setAttribute('aria-label', cleanText);
+
+  const mask = document.createElement('span');
+  mask.className = 'rb-detail-hero-mask';
+
+  const line = document.createElement('span');
+  line.className = 'rb-detail-hero-line';
+
+  const chars = Array.from(cleanText);
+  const len = chars.length;
+  const maxDrop = Math.min(0.46, Math.max(0.24, len * 0.045));
+  const maxRot = Math.min(20, Math.max(10, len * 2.1));
+
+  chars.forEach((ch, idx) => {
+    const isSpace = ch === ' ';
+    const t = len > 1 ? (idx / (len - 1)) * 2 - 1 : 0;
+    const archY = t * t * maxDrop;
+    const archRot = t * maxRot;
+
+    const arch = document.createElement('span');
+    arch.className = 'rb-detail-hero-arch';
+    arch.style.setProperty('--rb-arch-y', `${archY.toFixed(3)}em`);
+    arch.style.setProperty('--rb-arch-rot', `${archRot.toFixed(2)}deg`);
+
+    const span = document.createElement('span');
+    span.className = isSpace ? 'rb-detail-hero-char rb-detail-hero-char--space' : 'rb-detail-hero-char';
+    span.setAttribute('aria-hidden', 'true');
+    span.textContent = isSpace ? '\u00A0' : ch;
+
+    arch.append(span);
+    line.append(arch);
+  });
+
+  mask.append(line);
+  heading.replaceChildren(mask);
+  attachCharHover(
+    heading,
+    '.rb-detail-hero-char:not(.rb-detail-hero-char--space)',
     'is-hopping',
     'rb-menu-title-hop',
     reducedMotion,
@@ -555,7 +661,7 @@ export function initMenuCatalog(): void {
   const mediaContainer = dialog.querySelector<HTMLElement>('[data-dialog-media]');
   const canvasEl = dialog.querySelector<HTMLCanvasElement>('[data-dialog-canvas]');
   const loaderEl = dialog.querySelector<HTMLElement>('[data-dialog-loader]');
-  const loaderNameEl = dialog.querySelector<HTMLElement>('[data-loader-name]');
+  const loaderPhotoEl = dialog.querySelector<HTMLImageElement>('[data-loader-photo]');
   const loaderTextEl = dialog.querySelector<HTMLElement>('[data-loader-text]');
   const loaderBarEl = dialog.querySelector<HTMLElement>('[data-loader-bar]');
   const skipButton = dialog.querySelector<HTMLButtonElement>('[data-dialog-skip]');
@@ -570,20 +676,29 @@ export function initMenuCatalog(): void {
   const availabilityEl = dialog.querySelector<HTMLElement>('[data-dialog-availability-text]');
   const ingredientsEl = dialog.querySelector<HTMLElement>('[data-dialog-ingredients]');
   const allergensEl = dialog.querySelector<HTMLElement>('[data-dialog-allergens]');
+  const ingredientsCountEl = dialog.querySelector<HTMLElement>('[data-ingredients-count]');
+  const allergensCountEl = dialog.querySelector<HTMLElement>('[data-allergens-count]');
   const stampButtons = dialog.querySelectorAll<HTMLButtonElement>('[data-stamp-btn]');
+  const stampRollEls = dialog.querySelectorAll<HTMLElement>('[data-stamp-roll]');
+  const stampRimEls = dialog.querySelectorAll<HTMLElement>('[data-stamp-rim]');
+  const orderBandEl = dialog.querySelector<HTMLElement>('.rb-detail-order-band');
+  const clipRevealEls = dialog.querySelectorAll<HTMLElement>('[data-clip-reveal]');
   const relatedGridEl = dialog.querySelector<HTMLElement>('[data-related-grid]');
   const waLink = dialog.querySelector<HTMLAnchorElement>('[data-dialog-wa]');
   const waLabel = dialog.querySelector<HTMLElement>('[data-dialog-wa-label]');
   const noteEl = dialog.querySelector<HTMLElement>('[data-dialog-note]');
+  const orderCardTitleEl = dialog.querySelector<HTMLElement>('[data-order-card-title]');
+  const orderCardPriceEl = dialog.querySelector<HTMLElement>('[data-order-card-price]');
+  const orderCardCopyEl = dialog.querySelector<HTMLElement>('[data-order-card-copy]');
+  const waCardLink = dialog.querySelector<HTMLAnchorElement>('[data-dialog-wa-card]');
+  const waCardLabel = dialog.querySelector<HTMLElement>('[data-dialog-wa-card-label]');
+  const waCardNote = dialog.querySelector<HTMLElement>('[data-dialog-wa-card-note]');
   const cursorBadge = section.querySelector<HTMLElement>('[data-menu-cursor]');
   const decoEls = dialog.querySelectorAll<HTMLElement>('[data-deco-parallax]');
-  const productDecoLeftImg = dialog.querySelector<HTMLImageElement>('[data-product-deco-left]');
-  const productDecoRightImg = dialog.querySelector<HTMLImageElement>('[data-product-deco-right]');
+  const productDecoLeftImgs = dialog.querySelectorAll<HTMLImageElement>('[data-product-deco-left]');
+  const productDecoRightImgs = dialog.querySelectorAll<HTMLImageElement>('[data-product-deco-right]');
   const productDecoImgs = dialog.querySelectorAll<HTMLImageElement>('[data-product-deco]');
   const relatedCursorBadge = dialog.querySelector<HTMLElement>('[data-related-cursor]');
-  const footerDecoPrev = dialog.querySelector<HTMLImageElement>('[data-footer-deco="prev"]');
-  const footerDecoCurrent = dialog.querySelector<HTMLImageElement>('[data-footer-deco="current"]');
-  const footerDecoNext = dialog.querySelector<HTMLImageElement>('[data-footer-deco="next"]');
   const bandHeadings = dialog.querySelectorAll<HTMLElement>('[data-band-title]');
   const placeholderTemplate = document.getElementById(
     'rb-dialog-placeholder-tpl',
@@ -673,6 +788,9 @@ export function initMenuCatalog(): void {
     bandHeadings.forEach((heading) => {
       bandObserver?.observe(heading);
     });
+    clipRevealEls.forEach((card) => {
+      bandObserver?.observe(card);
+    });
   }
 
   stampButtons.forEach((btn) => {
@@ -701,12 +819,13 @@ export function initMenuCatalog(): void {
     if (!loaderEl) {
       return;
     }
-    loaderEl.dataset.state = 'done';
+    loaderEl.dataset.state = 'exiting';
     loaderHideTimer = window.setTimeout(() => {
-      if (loaderEl.dataset.state === 'done') {
+      if (loaderEl.dataset.state === 'exiting') {
         loaderEl.hidden = true;
+        delete loaderEl.dataset.state;
       }
-    }, 280);
+    }, 1100);
   };
 
   const reset3DState = (itemName = 'produk') => {
@@ -761,6 +880,27 @@ export function initMenuCatalog(): void {
       if (activeScene && is3DActive) {
         activeScene.setProgress(Math.min(1, scrollEl.scrollTop / Math.max(scrollEl.clientHeight * 1.15, 480)));
       }
+
+      if (orderBandEl && stampRollEls.length > 0) {
+        const sRect = scrollEl.getBoundingClientRect();
+        const oRect = orderBandEl.getBoundingClientRect();
+        const relTop = oRect.top - sRect.top;
+        const viewH = Math.max(sRect.height, 1);
+        const rawP = (viewH * 1.08 - relTop) / (viewH * 0.92);
+        const band3P = Math.min(1, Math.max(0, rawP));
+        stampRollEls.forEach((wrap, idx) => {
+          const offset = 1 - band3P;
+          const rollX = -offset * (30 - idx * 4);
+          const rollRot = -offset * (160 - idx * 20);
+          wrap.style.setProperty('--rb-roll-x', `${rollX.toFixed(2)}vw`);
+          wrap.style.setProperty('--rb-roll-rot', `${rollRot.toFixed(1)}deg`);
+        });
+      }
+
+      stampRimEls.forEach((rim, idx) => {
+        const dir = idx % 2 === 0 ? 1 : -1;
+        rim.style.setProperty('--rb-rim-rot', `${(progress * 320 * dir).toFixed(1)}deg`);
+      });
     }
   };
 
@@ -788,13 +928,18 @@ export function initMenuCatalog(): void {
     }
 
     if (loaderEl) {
-      loaderEl.hidden = false;
       delete loaderEl.dataset.state;
-      if (loaderNameEl) {
-        loaderNameEl.textContent = item.name;
+      loaderEl.hidden = false;
+      if (loaderPhotoEl) {
+        if (item.image) {
+          loaderPhotoEl.src = item.image;
+          loaderPhotoEl.hidden = false;
+        } else {
+          loaderPhotoEl.hidden = true;
+        }
       }
       if (loaderTextEl) {
-        loaderTextEl.textContent = 'Memuat model 3D...';
+        loaderTextEl.textContent = `Menyiapkan ${item.name}...`;
       }
       if (loaderBarEl) {
         loaderBarEl.dataset.indeterminate = 'true';
@@ -829,7 +974,7 @@ export function initMenuCatalog(): void {
             const pct = Math.min(99, Math.round((loaded / total) * 100));
             loaderBarEl.dataset.indeterminate = 'false';
             loaderBarEl.style.setProperty('--rb-load-pct', `${pct}%`);
-            loaderTextEl.textContent = `Memuat model 3D... ${pct}%`;
+            loaderTextEl.textContent = `Menyiapkan ${item.name}... ${pct}%`;
           }
         },
         onReady: () => {
@@ -985,7 +1130,7 @@ export function initMenuCatalog(): void {
 
     hideRelatedCursor();
     const picked = getRelatedItems(payload.items, currentId);
-    const nodes = picked.map((item) => {
+    const nodes = picked.map((item, idx) => {
       const theme = item.theme ?? 'gold';
       const li = document.createElement('li');
       li.className = 'rb-related-item';
@@ -1019,6 +1164,7 @@ export function initMenuCatalog(): void {
         img.loading = 'lazy';
         img.decoding = 'async';
         img.className = 'rb-related-img';
+        img.style.setProperty('--rb-bob-delay', `${(-idx * 0.75).toFixed(2)}s`);
         frame.append(img);
       }
 
@@ -1101,7 +1247,7 @@ export function initMenuCatalog(): void {
     const statusText = item.available ? 'Tersedia' : 'Tidak tersedia';
 
     if (codeEl) {
-      codeEl.textContent = code;
+      codeEl.textContent = `${code} · ${item.name}`;
     }
 
     renderDialogMedia(mediaContainer, item, placeholderTemplate);
@@ -1112,14 +1258,14 @@ export function initMenuCatalog(): void {
     const rightSrc = item.decoRight || item.decoImage || item.image || '';
     const clusterSrc = item.decoImage || item.image || '';
 
-    if (productDecoLeftImg) {
-      productDecoLeftImg.src = leftSrc;
-      productDecoLeftImg.hidden = !leftSrc;
-    }
-    if (productDecoRightImg) {
-      productDecoRightImg.src = rightSrc;
-      productDecoRightImg.hidden = !rightSrc;
-    }
+    productDecoLeftImgs.forEach((img) => {
+      img.src = leftSrc;
+      img.hidden = !leftSrc;
+    });
+    productDecoRightImgs.forEach((img) => {
+      img.src = rightSrc;
+      img.hidden = !rightSrc;
+    });
     productDecoImgs.forEach((img) => {
       if (clusterSrc) {
         img.src = clusterSrc;
@@ -1129,31 +1275,10 @@ export function initMenuCatalog(): void {
       }
     });
 
-    const currentIdx = payload.items.findIndex((entry) => entry.id === item.id);
-    const len = payload.items.length;
-    const prevItem = currentIdx >= 0 ? payload.items[(currentIdx - 1 + len) % len] : null;
-    const nextItem = currentIdx >= 0 ? payload.items[(currentIdx + 1) % len] : null;
-    const setFooterDeco = (el: HTMLImageElement | null, target: MenuPayloadItem | null) => {
-      if (!el) return;
-      const src = target?.decoImage || target?.image || '';
-      if (src) {
-        el.src = src;
-        el.hidden = false;
-      } else {
-        el.hidden = true;
-      }
-    };
-    setFooterDeco(footerDecoPrev, prevItem);
-    setFooterDeco(footerDecoCurrent, item);
-    setFooterDeco(footerDecoNext, nextItem);
-
-    // Pecah judul hero raksasa menjadi span per karakter (aria-label utuh).
-    setAnimatedHeading(
+    // Pecah judul hero melengkung seperti pelangi di atas model 3D (aria-label utuh).
+    setArchedHeroHeading(
       titleEl,
-      [item.name.toUpperCase()],
-      'rb-detail-hero-mask',
-      'rb-detail-hero-line',
-      'rb-detail-hero-char',
+      item.name.toUpperCase(),
       reducedMotionQuery.matches,
     );
     titleEl.dataset.shown = 'false';
@@ -1184,8 +1309,8 @@ export function initMenuCatalog(): void {
         : 'Produk ini sedang tidak tersedia dan tidak dapat dipilih pada pemesanan saat ini.';
     }
 
-    renderIngredients(ingredientsEl, item);
-    renderAllergens(allergensEl, item);
+    renderIngredients(ingredientsEl, item, ingredientsCountEl);
+    renderAllergens(allergensEl, item, allergensCountEl);
     setModelButtonEnabled(false, item.name);
 
     // Reset & perbarui 4 stempel ringkasan jujur sesuai data produk.
@@ -1209,26 +1334,49 @@ export function initMenuCatalog(): void {
 
     renderRelated(item.id);
 
-    const waUrl = buildMenuWhatsAppUrl(item, payload.whatsappE164);
-    waLink.dataset.unavailable = String(!item.available);
-    if (waUrl) {
-      waLink.setAttribute('href', waUrl);
-      waLink.removeAttribute('aria-disabled');
-      waLabel.textContent = 'Pesan via WhatsApp';
-      noteEl.textContent =
-        'Pesan siap kirim akan terbuka di WhatsApp. Anda masih bisa mengubah jumlah sebelum mengirim.';
-    } else if (!item.available) {
-      waLink.removeAttribute('href');
-      waLink.setAttribute('aria-disabled', 'true');
-      waLabel.textContent = 'Sedang Tidak Tersedia';
-      noteEl.textContent =
-        'Produk ini sedang tidak tersedia dan tidak dapat dipesan saat ini.';
-    } else {
-      waLink.removeAttribute('href');
-      waLink.setAttribute('aria-disabled', 'true');
-      waLabel.textContent = 'Pesan via WhatsApp';
-      noteEl.textContent = 'Nomor WhatsApp toko belum dikonfirmasi.';
+    const syncWaCta = (
+      link: HTMLAnchorElement | null,
+      label: HTMLElement | null,
+      note: HTMLElement | null,
+      url: string | null,
+    ) => {
+      if (!link || !label || !note) return;
+      link.dataset.unavailable = String(!item.available);
+      if (url) {
+        link.setAttribute('href', url);
+        link.removeAttribute('aria-disabled');
+        label.textContent = 'Pesan via WhatsApp';
+        note.textContent =
+          'Pesan siap kirim akan terbuka di WhatsApp. Anda masih bisa mengubah jumlah sebelum mengirim.';
+      } else if (!item.available) {
+        link.removeAttribute('href');
+        link.setAttribute('aria-disabled', 'true');
+        label.textContent = 'Sedang Tidak Tersedia';
+        note.textContent =
+          'Produk ini sedang tidak tersedia dan tidak dapat dipesan saat ini.';
+      } else {
+        link.removeAttribute('href');
+        link.setAttribute('aria-disabled', 'true');
+        label.textContent = 'Pesan via WhatsApp';
+        note.textContent = 'Nomor WhatsApp toko belum dikonfirmasi.';
+      }
+    };
+
+    if (orderCardTitleEl) {
+      orderCardTitleEl.textContent = `Mau Pesan ${item.name}?`;
     }
+    if (orderCardPriceEl) {
+      orderCardPriceEl.textContent = priceText;
+    }
+    if (orderCardCopyEl) {
+      orderCardCopyEl.textContent = item.available
+        ? `Pesan untuk area ${payload.codArea}. Konfirmasi jumlah dan jadwal lewat WhatsApp toko.`
+        : `Produk ${item.name} sedang tidak tersedia untuk dipesan saat ini.`;
+    }
+
+    const waUrl = buildMenuWhatsAppUrl(item, payload.whatsappE164);
+    syncWaCta(waLink, waLabel, noteEl, waUrl);
+    syncWaCta(waCardLink, waCardLabel, waCardNote, waUrl);
 
     syncDialogScroll();
   };
@@ -1302,13 +1450,18 @@ export function initMenuCatalog(): void {
         return;
       }
       settled = true;
-      shell.removeEventListener('transitionend', onDone);
+      shell.removeEventListener('transitionend', onTransitionEnd);
       window.clearTimeout(timer);
       finishClose(fromPopstate);
     };
+    const onTransitionEnd = (event: TransitionEvent) => {
+      if (event.target === shell) {
+        onDone();
+      }
+    };
 
     const timer = window.setTimeout(onDone, CLOSE_FALLBACK_MS);
-    shell.addEventListener('transitionend', onDone);
+    shell.addEventListener('transitionend', onTransitionEnd);
   };
 
   const openDialog = (item: MenuPayloadItem, trigger: HTMLButtonElement) => {
@@ -1381,10 +1534,12 @@ export function initMenuCatalog(): void {
     closeDialog(false);
   });
 
-  waLink.addEventListener('click', (event) => {
-    if (waLink.getAttribute('aria-disabled') === 'true' || !waLink.hasAttribute('href')) {
-      event.preventDefault();
-    }
+  [waLink, waCardLink].forEach((link) => {
+    link?.addEventListener('click', (event) => {
+      if (link.getAttribute('aria-disabled') === 'true' || !link.hasAttribute('href')) {
+        event.preventDefault();
+      }
+    });
   });
 
   window.addEventListener('popstate', () => {

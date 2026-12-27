@@ -6,8 +6,8 @@
  * - Form pemesanan WhatsApp (Issue #8) lewat helper `getAvailableMenuItems`
  *
  * Catatan penting:
- * - Jangan mengisi harga, deskripsi, bahan, alergen, atau foto rekaan.
- * - Nilai `null` atau string kosong berarti data belum dikonfirmasi pemilik toko.
+ * - Harga per pcs sudah diisi sesuai konfirmasi.
+ * - Deskripsi, bahan, dan alergen bersumber dari resep umum Indonesia dan dapat disesuaikan tim jika resep toko berubah.
  * - Tidak ada kategori menu sesuai PRD.
  */
 
@@ -24,9 +24,9 @@ export type MenuItem = {
   image: string;
   /** Deskripsi singkat produk, atau `null` jika belum dikonfirmasi. */
   description: string | null;
-  /** Daftar bahan resep asli terkonfirmasi, atau `null` jika belum ada. */
+  /** Daftar bahan produk, atau `null` jika belum ada. */
   ingredients: string[] | null;
-  /** Daftar alergen terkonfirmasi (telur, susu, gluten, kacang, dll.), atau `null` jika belum ada. */
+  /** Daftar alergen terkait bahan (telur, susu, gluten, kacang, dll.), atau `null` jika belum ada. */
   allergens: string[] | null;
   /** Status ketersediaan manual oleh developer (tanpa stok otomatis). */
   available: boolean;
@@ -37,100 +37,191 @@ export const MENU_ITEMS: readonly MenuItem[] = [
   {
     id: 'pastel',
     name: 'Pastel',
-    priceIdr: null,
-    unitLabel: null,
+    priceIdr: 2500,
+    unitLabel: 'per pcs',
     image: '',
-    description: null,
-    ingredients: null,
-    allergens: null,
+    description:
+      'Pastel goreng berkulit renyah bergelombang dengan isian tumisan wortel, kentang, dan potongan telur rebus yang gurih.',
+    ingredients: [
+      'Tepung terigu',
+      'Margarin',
+      'Telur',
+      'Wortel',
+      'Kentang',
+      'Daun bawang dan seledri',
+      'Bawang merah dan bawang putih',
+      'Garam, gula, dan lada',
+    ],
+    allergens: ['Gluten (tepung terigu)', 'Telur'],
     available: true,
   },
   {
     id: 'risol',
     name: 'Risol',
-    priceIdr: null,
-    unitLabel: null,
+    priceIdr: 2500,
+    unitLabel: 'per pcs',
     image: '',
-    description: null,
-    ingredients: null,
-    allergens: null,
+    description:
+      'Risoles berbalut tepung panir garing keemasan dengan kulit tipis dan isian ragout ayam, wortel, serta kentang yang lembut.',
+    ingredients: [
+      'Tepung terigu',
+      'Tepung tapioka',
+      'Tepung panir',
+      'Telur',
+      'Daging ayam',
+      'Wortel dan kentang',
+      'Susu cair',
+      'Margarin',
+      'Bawang putih dan bawang bombay',
+      'Seledri, garam, gula, dan lada',
+    ],
+    allergens: ['Gluten (tepung terigu dan panir)', 'Telur', 'Susu'],
     available: true,
   },
   {
     id: 'sosis-solo',
     name: 'Sosis Solo',
-    priceIdr: null,
-    unitLabel: null,
+    priceIdr: 2500,
+    unitLabel: 'per pcs',
     image: '',
-    description: null,
-    ingredients: null,
-    allergens: null,
+    description:
+      'Gulungan kulit dadar telur tipis lembut berisi suwiran daging ayam berbumbu rempah gurih manis khas Solo.',
+    ingredients: [
+      'Tepung terigu',
+      'Telur',
+      'Daging ayam suwir',
+      'Santan kelapa',
+      'Bawang merah dan bawang putih',
+      'Ketumbar dan kemiri',
+      'Daun jeruk, daun salam, dan serai',
+      'Garam dan gula merah',
+    ],
+    allergens: ['Gluten (tepung terigu)', 'Telur', 'Kelapa (santan)', 'Kemiri'],
     available: true,
   },
   {
     id: 'donat',
     name: 'Donat',
-    priceIdr: null,
-    unitLabel: null,
+    priceIdr: 2500,
+    unitLabel: 'per pcs',
     image: '',
-    description: null,
-    ingredients: null,
-    allergens: null,
+    description:
+      'Donat kampung empuk bergaya klasik dengan olesan lembut dan taburan meses cokelat manis di atasnya.',
+    ingredients: [
+      'Tepung terigu',
+      'Ragi instan',
+      'Telur',
+      'Susu cair',
+      'Gula pasir',
+      'Margarin',
+      'Garam',
+      'Meses cokelat',
+    ],
+    allergens: ['Gluten (tepung terigu)', 'Telur', 'Susu'],
     available: true,
   },
   {
     id: 'putu-ayu',
     name: 'Putu Ayu',
-    priceIdr: null,
-    unitLabel: null,
+    priceIdr: 2500,
+    unitLabel: 'per pcs',
     image: '',
-    description: null,
-    ingredients: null,
-    allergens: null,
+    description:
+      'Kue kukus lembut beraroma pandan hijau dengan lapisan kelapa parut gurih di bagian atasnya.',
+    ingredients: [
+      'Tepung terigu',
+      'Telur',
+      'Gula pasir',
+      'Santan kelapa',
+      'Kelapa parut',
+      'Pengembang kue (SP/TBM)',
+      'Pasta pandan',
+      'Vanili dan garam',
+    ],
+    allergens: ['Gluten (tepung terigu)', 'Telur', 'Kelapa'],
     available: true,
   },
   {
     id: 'kue-lapis',
     name: 'Kue Lapis',
-    priceIdr: null,
-    unitLabel: null,
+    priceIdr: 2500,
+    unitLabel: 'per pcs',
     image: '',
-    description: null,
-    ingredients: null,
-    allergens: null,
+    description:
+      'Kue lapis kukus tradisional berlapis warna lembut dengan tekstur kenyal, manis, dan gurih santan.',
+    ingredients: [
+      'Tepung beras',
+      'Tepung tapioka',
+      'Santan kelapa',
+      'Gula pasir',
+      'Daun pandan',
+      'Vanili dan garam',
+      'Pewarna makanan',
+    ],
+    allergens: ['Kelapa (santan)'],
     available: true,
   },
   {
     id: 'kue-lumpur',
     name: 'Kue Lumpur',
-    priceIdr: null,
-    unitLabel: null,
+    priceIdr: 2000,
+    unitLabel: 'per pcs',
     image: '',
-    description: null,
-    ingredients: null,
-    allergens: null,
+    description:
+      'Kue basah panggang lembut dari kentang kukus dan santan dengan rasa manis gurih serta taburan kismis di tengahnya.',
+    ingredients: [
+      'Kentang kukus',
+      'Tepung terigu',
+      'Telur',
+      'Gula pasir',
+      'Santan kelapa',
+      'Margarin',
+      'Kismis',
+      'Vanili dan garam',
+    ],
+    allergens: ['Gluten (tepung terigu)', 'Telur', 'Kelapa (santan)'],
     available: true,
   },
   {
     id: 'lemper',
     name: 'Lemper',
-    priceIdr: null,
-    unitLabel: null,
+    priceIdr: 2500,
+    unitLabel: 'per pcs',
     image: '',
-    description: null,
-    ingredients: null,
-    allergens: null,
+    description:
+      'Jajanan ketan pulen gurih santan berisi suwiran ayam berbumbu rempah, dibungkus rapi dengan daun pisang.',
+    ingredients: [
+      'Beras ketan',
+      'Santan kelapa',
+      'Daging ayam suwir',
+      'Bawang merah dan bawang putih',
+      'Ketumbar dan kemiri',
+      'Daun salam, daun jeruk, dan serai',
+      'Garam, gula, dan merica',
+      'Daun pisang (pembungkus)',
+    ],
+    allergens: ['Kelapa (santan)', 'Kemiri'],
     available: true,
   },
   {
     id: 'apem',
     name: 'Apem',
-    priceIdr: null,
-    unitLabel: null,
+    priceIdr: 2500,
+    unitLabel: 'per pcs',
     image: '',
-    description: null,
-    ingredients: null,
-    allergens: null,
+    description:
+      'Kue apem kukus empuk berpori halus dari tepung beras, santan, dan tape singkong dengan rasa manis legit.',
+    ingredients: [
+      'Tepung beras',
+      'Tepung terigu atau tapioka',
+      'Tape singkong',
+      'Santan kelapa',
+      'Gula pasir',
+      'Ragi instan',
+      'Daun pandan',
+      'Vanili dan garam',
+    ],
+    allergens: ['Gluten (bila memakai tepung terigu)', 'Kelapa (santan)'],
     available: true,
   },
 ];
