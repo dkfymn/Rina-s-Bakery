@@ -33,8 +33,8 @@
     const enabled = matchMedia(
       '(pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference)',
     );
-    const native = 'input, textarea, select, [contenteditable], iframe, :disabled, [aria-disabled="true"]';
-    const interactive = 'a[href], button, summary, [role="button"], [role="link"]';
+    const native = 'input:not([type="checkbox"], [type="radio"]), textarea, select, [contenteditable], iframe, :disabled, [aria-disabled="true"]';
+    const interactive = 'a[href], button, summary, [role="button"], [role="link"], input[type="checkbox"], input[type="radio"], label:has(input[type="checkbox"], input[type="radio"])';
     let target: Element | null = null;
     let frame = 0;
     let idleTimer = 0;
