@@ -649,11 +649,11 @@ html.rb-dialog-lock {
 /* Badge kursor bulat krem "LIHAT" mengikuti pointer desktop via GSAP quickTo */
 .rb-menu-cursor {
   position: fixed;
-  inset-block-start: 34px;
-  inset-inline-start: 48px;
+  inset-block-start: 0;
+  inset-inline-start: 0;
   z-index: 40;
-  inline-size: 58px;
-  block-size: 24px;
+  inline-size: 96px;
+  block-size: 96px;
   border-radius: 999px;
   display: grid;
   place-items: center;
@@ -661,7 +661,7 @@ html.rb-dialog-lock {
   color: #3a2213;
   border: 1.5px solid rgba(58, 34, 19, 0.14);
   font-family: var(--rb-menu-font-display);
-  font-size: 0.75rem;
+  font-size: 1.05rem;
   font-weight: 800;
   letter-spacing: 0.04em;
   box-shadow: 0 8px 24px rgba(58, 34, 19, 0.22);

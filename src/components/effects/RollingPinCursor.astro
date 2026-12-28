@@ -1,5 +1,5 @@
 <span class="rolling-pin" aria-hidden="true" hidden>
-  <svg width="32" height="32" viewBox="0 0 32 32" focusable="false">
+  <svg overflow="visible" width="32" height="32" viewBox="0 0 32 32" focusable="false">
     <g stroke-linejoin="round" stroke-linecap="round">
       <g class="pin">
         <g transform="translate(1 10) rotate(-45 1 16)">
@@ -7,7 +7,7 @@
           <rect x="1" y="14" width="30" height="4" rx="2" fill="#b53d25" stroke="#3a2213" stroke-width="1.5" />
           <rect x="7" y="10" width="18" height="12" rx="3" fill="#e59a38" stroke="#fffdf7" stroke-width="3" />
           <rect x="7" y="10" width="18" height="12" rx="3" fill="#e59a38" stroke="#3a2213" stroke-width="1.5" />
-          <path d="M10 13h12" stroke="#fff1bf" stroke-width="2" />
+          <path class="glint" d="M10 15h12" stroke="#fff1bf" stroke-width="2" />
           <path d="M10 19h12" stroke="#b75a24" />
         </g>
       </g>
@@ -20,6 +20,8 @@
   if (cursor?.querySelector('svg')) mountCursor(cursor);
 
   function mountCursor(cursor: HTMLElement) {
+    const pin = cursor.querySelector<SVGGElement>('.pin')!;
+    const glint = cursor.querySelector<SVGPathElement>('.glint')!;
     const enabled = matchMedia(
       '(pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference)',
     );
@@ -29,19 +31,42 @@
     let frame = 0;
     let x = 0;
     let y = 0;
+    let lastX = 0;
+    let lastY = 0;
+    let lastTime = 0;
+    let tilt = 0;
+    let roll = 0;
 
     function hide() {
       if (!target) return;
       cancelAnimationFrame(frame);
       frame = 0;
       cursor.hidden = true;
+      tilt = 0;
+      cursor.classList.remove('pressed');
       target.removeAttribute('data-pin-target');
       target = null;
     }
 
-    function paint() {
+    function paint(now: number) {
       frame = 0;
       if (!target?.isConnected) return hide();
+      // Travel across the barrel rocks the pin and shifts its highlight.
+      const travel = cursor.hidden ? 0 : ((x - lastX) + (y - lastY)) * Math.SQRT1_2;
+      const dt = Math.max(1, Math.min(now - lastTime, 32));
+      lastX = x;
+      lastY = y;
+      lastTime = now;
+      const lean = Math.max(-10, Math.min(10, -12 * travel / dt));
+      tilt += (lean - tilt) * (1 - Math.exp(-dt / 55));
+      if (Math.abs(tilt) < 0.05) tilt = 0;
+      pin.style.rotate = `${tilt}deg`;
+      if (travel) {
+        roll += travel / 18;
+        glint.style.transform = `translateY(${2.5 * Math.sin(roll)}px)`;
+      }
+      if (tilt) frame = requestAnimationFrame(paint);
+
       // Keep the left handle at the click point, aligned with the rotation origin.
       cursor.style.transform = `translate3d(${x - 2}px, ${y - 26}px, 0)`;
       if (cursor.hidden) cursor.hidden = false;
@@ -61,6 +86,7 @@
         const layer = el.closest('dialog:modal') ?? document.body;
         if (cursor.parentElement !== layer) layer.append(cursor);
       }
+      cursor.classList.toggle('pressed', Boolean(event.buttons & 1));
       x = event.clientX;
       y = event.clientY;
       if (!frame) frame = requestAnimationFrame(paint);
@@ -68,6 +94,8 @@
 
     document.addEventListener('pointerover', track, true);
     document.addEventListener('pointermove', track, true);
+    document.addEventListener('pointerdown', track, true);
+    document.addEventListener('pointerup', track, true);
     document.addEventListener('pointerout', (event) => {
       if (!event.relatedTarget) hide();
     }, true);
@@ -89,13 +117,25 @@
     line-height: 0;
   }
 
+  :global(body:has(.rb-menu-cursor[data-cursor-active])) .rolling-pin {
+    visibility: hidden;
+  }
+
   .pin {
     transform-origin: 2px 26px;
-    transition: transform 180ms ease-out;
+    transition:
+      transform 280ms cubic-bezier(0.22, 1.55, 0.42, 1),
+      scale 240ms cubic-bezier(0.2, 1.7, 0.4, 1);
   }
 
   .interactive .pin {
     transform: rotate(24deg);
+    scale: 1.06;
+  }
+
+  .pressed .pin {
+    scale: 0.86;
+    transition: scale 75ms ease-out, transform 180ms ease-out;
   }
 
   :global([data-pin-target]) {

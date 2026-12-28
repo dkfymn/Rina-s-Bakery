@@ -34,6 +34,7 @@ export function createFloatingCursor(
   return {
     show(clientX, clientY) {
       if (!visible) {
+        cursorEl.setAttribute('data-cursor-active', '');
         gsap.set(cursorEl, { x: clientX, y: clientY });
       } else {
         moveX(clientX);
@@ -49,13 +50,15 @@ export function createFloatingCursor(
       });
     },
     move(clientX, clientY) {
-      if (!visible) return;
+      // Scrolling can hide the badge without another pointerenter.
+      if (!visible) return this.show(clientX, clientY);
       moveX(clientX);
       moveY(clientY);
     },
     hide() {
       if (!visible) return;
       visible = false;
+      cursorEl.removeAttribute('data-cursor-active');
       gsap.to(cursorEl, {
         opacity: 0,
         scale: 0.35,
