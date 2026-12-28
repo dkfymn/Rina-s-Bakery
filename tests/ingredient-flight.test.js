@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test';
 import { Group, Vector2 } from 'three';
-import { createFlight } from '../src/scripts/ingredient-flight';
+import { createFlight, createFlightField } from '../src/scripts/ingredient-flight';
 import { createParallax, ingredients, motion } from '../src/scripts/ingredient-motion';
+import { createSplit } from '../src/scripts/pastry-split';
 
 function frame(width) {
   return { width, unit: 190, compact: width === 1, distance: 5, top: 1.7, bottom: -1.8, copyTop: -.9, copyWidth: 1.25 };
@@ -197,33 +198,42 @@ test('a gentle sweep returns to the moving orbit gradually without overshooting'
   }
 });
 
-test('contacts steer the ingredients without adding speed during or after contact', () => {
+test('contacts steer without adding speed in orbit or during the split', () => {
   for (const width of [1, 3]) {
     const view = frame(width);
-    const makeFlights = () => ingredients.map((_, i) => createFlight(new Group(), i));
-    const free = makeFlights();
-    const crowd = makeFlights();
+    const makeFlights = () => {
+      const field = createFlightField();
+      return ingredients.map((_, i) => createFlight(new Group(), i, field));
+    };
     const from = new Vector2();
     const baseline = new Vector2();
     let largestTurn = 0;
     let extraDistance = 0;
-    for (let step = 0; step < 1800; step++) {
-      const time = step / 30;
-      const split = Math.min(1, Math.max(0, (time - 30) * 2));
-      for (const flight of crowd) {
-        for (const other of crowd) {
-          if (flight !== other) flight.avoid(other.position, flight.radius + other.radius);
+    // Start each comparison with identical positions. The destination of an
+    // opening now depends on which side each piece occupied at that instant.
+    for (const opening of [false, true]) {
+      const free = makeFlights();
+      const crowd = makeFlights();
+      for (let step = 0; step < 1800; step++) {
+        const time = step / 30;
+        const split = opening ? Math.min(1, Math.max(0, (time - 30) * 2)) : 0;
+        if (!opening || split > 0) {
+          for (const flight of crowd) {
+            for (const other of crowd) {
+              if (flight !== other) flight.avoid(other.position, flight.radius + other.radius);
+            }
+          }
         }
-      }
-      for (let i = 0; i < crowd.length; i++) {
-        from.copy(crowd[i].position);
-        baseline.copy(free[i].position);
-        crowd[i].move(time, view, split);
-        free[i].move(time, view, split);
-        const travel = from.distanceTo(crowd[i].position);
-        const expected = baseline.distanceTo(free[i].position);
-        extraDistance = Math.max(extraDistance, travel - expected);
-        largestTurn = Math.max(largestTurn, crowd[i].position.distanceTo(free[i].position));
+        for (let i = 0; i < crowd.length; i++) {
+          from.copy(crowd[i].position);
+          baseline.copy(free[i].position);
+          crowd[i].move(time, view, split);
+          free[i].move(time, view, split);
+          const travel = from.distanceTo(crowd[i].position);
+          const expected = baseline.distanceTo(free[i].position);
+          extraDistance = Math.max(extraDistance, travel - expected);
+          largestTurn = Math.max(largestTurn, crowd[i].position.distanceTo(free[i].position));
+        }
       }
     }
     expect(largestTurn).toBeGreaterThan(.1);
@@ -300,3 +310,61 @@ test('remeasuring the same viewport preserves a deflected orbit on resume', () =
   f.move(1, { ...view }, 0);
   expect(f.position.distanceTo(before)).toBeLessThan(1e-8);
 });
+
+for (const [width, top] of [[2.56, 1.6], [2.85, 1.61], [1.02, 2.58], [1.15, 2.38]]) {
+  test(`all ten pieces clear the pastry before changing depth (view ${width})`, () => {
+    const view = { ...frame(width), compact: width < 1.5, top, copyTop: -1.06, copyWidth: .82 };
+    const field = createFlightField();
+    const flights = ingredients.map((_, i) => createFlight(new Group(), i, field));
+    const size = Math.min(1.16, width * .64);
+    const opening = createSplit();
+    let time = motion.orbit.startTime;
+    const overCrust = ({ position: { x, y }, radius }) =>
+      x > -1.2 * size - radius && x < 1.1 * size + radius &&
+      y > -.7 * size - radius && y < .64 * size + radius;
+    let frontSeen = false;
+    let missed = 0;
+    let crossings = 0;
+    let overlap = 0;
+    const dt = 1 / 60;
+    function advance(scroll, count, sweep = false) {
+      for (let frame = 0; frame < count; frame++) {
+        const { split } = opening.update(scroll, 900, dt);
+        time += dt;
+        for (const f of flights) {
+          for (const other of flights) {
+            if (f !== other) f.avoid(other.position, f.radius + other.radius);
+          }
+          if (sweep && frame === 9) f.sweep(f.position, new Vector2(-Math.sign(f.position.x) * .22, 0));
+          f.settle(dt);
+        }
+        for (const f of flights) {
+          const wasFront = f.group.position.z > 0;
+          const wasCentral = overCrust(f);
+          f.move(time, view, split);
+          const z = f.group.position.z;
+          const central = overCrust(f);
+          if (!split && central && z > 0) frontSeen = true;
+          if (split && central && wasCentral && wasFront !== (z > 0)) crossings++;
+          if (split === 1 && (central || z + f.group.scale.x > -.8 * size)) missed++;
+          if (split === 1 && !sweep) {
+            for (const other of flights) {
+              if (other === f) break;
+              overlap = Math.max(overlap, f.radius + other.radius - f.position.distanceTo(other.position));
+            }
+          }
+        }
+      }
+    }
+    advance(0, 120);
+    advance(100, 65);
+    advance(0, 12);
+    advance(100, 40);
+    advance(0, 180);
+    advance(100, 60, true);
+    expect(frontSeen).toBe(true);
+    expect(crossings).toBe(0);
+    expect(missed).toBe(0);
+    expect(overlap).toBeLessThan(.001);
+  });
+}

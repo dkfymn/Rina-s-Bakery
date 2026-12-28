@@ -1,7 +1,7 @@
 import { DirectionalLight, Group, HemisphereLight, Vector2 } from 'three';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { createFlight, type FlightView } from './ingredient-flight';
+import { createFlight, createFlightField, type FlightView } from './ingredient-flight';
 import { createParallax, ingredients, motion } from './ingredient-motion';
 import { createCrumbs } from './pastry-crumbs';
 import { createSplit } from './pastry-split';
@@ -37,7 +37,8 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
   const orbit = new Group();
   scene.add(orbit);
 
-  const flights = ingredients.map(({ name }, index) => createFlight(part(name, orbit), index));
+  const flightField = createFlightField();
+  const flights = ingredients.map(({ name }, index) => createFlight(part(name, orbit), index, flightField));
   const parallax = createParallax();
   const pointer = new Vector2(10, 10);
   const movement = new Vector2();
@@ -126,9 +127,12 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
     const dt = duration / steps;
     const { exit } = progress;
     const section = hero.getBoundingClientRect();
-    const { split, burstAge } = opening.update(-section.top, window.innerHeight, duration);
+    let split = 0;
+    let burstAge = Infinity;
+    const viewportHeight = window.innerHeight;
     for (let i = 0; i < steps; i++) {
       time += dt;
+      ({ split, burstAge } = opening.update(-section.top, viewportHeight, dt));
       float(dt, split, section);
     }
     // Fit the open silhouette from the outset so the crust keeps its size.

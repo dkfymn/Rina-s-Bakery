@@ -13,7 +13,156 @@ export type FlightView = {
   compact: boolean;
 };
 
-export function createFlight(group: Group, index: number) {
+// Projected bounds of hero.glb across the split, including the small idle tilt.
+// Keep the full width clear even before the two halves reach their final pose.
+const crust = { left: -1.26, right: 1.15, top: .69, bottom: -.77, front: .42, back: -.8 };
+const slideEnd = .76;
+const gap = .055;
+const driftRange = .02;
+
+type Slot = {
+  index: number;
+  position: Vector2;
+  side: number;
+  x: number;
+  y: number;
+  radius: number;
+  normal: Vector2;
+  limit: number;
+};
+
+function radiusFor(index: number, view: FlightView) {
+  return ingredients[index].radius * motion.ingredientScale * Math.min(1, view.width * .56);
+}
+
+// Reserve space once per opening, largest pieces first. The normals point
+// away from the pastry so that even a fast inward sweep slides along it.
+function placeSlots(slots: Slot[], view: FlightView, size: number) {
+  const sway = driftRange * size;
+  for (const slot of slots) {
+    const side = slot.side;
+    const r = radiusFor(slot.index, view);
+    slot.radius = r;
+    const edge = view.width - r * (1 + view.width / view.distance) - sway;
+    const margin = r * (1 + Math.max(-view.bottom, view.top) / view.distance) + sway;
+    const ceiling = view.top - margin;
+    const floor = view.bottom + margin;
+    const goalX = Math.min(edge * .85, 1.35 * size + r);
+    const goalY = MathUtils.clamp(slot.position.y, -.9 * size, .9 * size);
+    let best = Infinity;
+    // Try the nearest side first. Only use the opposite side if this one
+    // cannot accommodate the piece without crowding a larger neighbour.
+    for (const sign of [side, -side]) {
+      const outer = (sign < 0 ? -crust.left : crust.right) * size + r + gap;
+      const upper = crust.top * size + r + gap;
+      const lower = crust.bottom * size - r - gap;
+      // Sloped shoulders measured on the same model. These allow a diagonal
+      // escape when a tablet leaves too little room above and on the sides.
+      const shoulder = (sign < 0 ? 1.41 : 1.22) * size + Math.SQRT2 * (r + gap);
+      const base = (sign < 0 ? 1.46 : 1.74) * size + Math.SQRT2 * (r + gap);
+
+      // The grid is bounded independently of pixel density.
+      for (let col = 0; col <= 20; col++) {
+        const x = edge * (1 - .8 * col / 20);
+        for (let row = 0; row <= 36; row++) {
+          const y = MathUtils.lerp(ceiling, floor, row / 36);
+          if (x < view.copyWidth + r + sway && y < view.copyTop + margin) continue;
+          const flank = x >= outer + sway;
+          const above = y >= upper + sway;
+          const below = y <= lower - sway;
+          const corner = !flank && !above && !below;
+          const diagonal = y > 0 ? shoulder : base;
+          if (corner && x + Math.abs(y) < diagonal + 2 * sway) continue;
+          let cost = (x - goalX) ** 2 + (y - goalY) ** 2;
+          if (sign !== side) cost += 10;
+          if (!flank) cost += corner ? 4 : .18;
+          if (cost >= best) continue;
+          for (const other of slots) {
+            if (other === slot) break;
+            const overlap = r + other.radius + 3 * sway - Math.hypot(sign * x - other.x, y - other.y);
+            if (overlap > 0) cost += 5000 * overlap ** 2;
+          }
+          if (cost >= best) continue;
+          best = cost;
+          slot.x = sign * x;
+          slot.y = y;
+          if (flank) {
+            slot.normal.set(sign, 0);
+            slot.limit = outer;
+          } else if (corner) {
+            slot.normal.set(sign, Math.sign(y)).normalize();
+            slot.limit = diagonal / Math.SQRT2;
+          } else {
+            slot.normal.set(0, above ? 1 : -1);
+            slot.limit = above ? upper : -lower;
+          }
+        }
+      }
+      if (best < 10) break;
+    }
+  }
+}
+
+export function createFlightField() {
+  const slots: Slot[] = [];
+  let layout: FlightView | undefined;
+  let lastTime = -Infinity;
+  let slide = 0;
+
+  function register(index: number, position: Vector2) {
+    const slot = { index, position, side: 0, x: 0, y: 0, radius: 0, normal: new Vector2(), limit: 0 };
+    slots.push(slot);
+    slots.sort((a, b) => ingredients[b.index].radius - ingredients[a.index].radius);
+    return slot;
+  }
+
+  function update(view: FlightView, split: number, time: number) {
+    // Open in sync with the crust. Ease back more slowly if the idle orbit
+    // has drifted to the other side during a long pause on the filling.
+    const t = Math.min(1, split / slideEnd);
+    const target = t + t * t * (1 - t); // zero velocity on arrival
+    if (target >= slide) slide = target;
+    else slide = MathUtils.lerp(target, slide, Math.exp(-5 * Math.max(0, time - lastTime)));
+    lastTime = time;
+    if (split === 0 && slide < .001) {
+      layout = undefined;
+      slide = 0;
+    }
+    if (!slide || layout === view) return slide;
+    if (layout && layout.width === view.width && layout.top === view.top && layout.bottom === view.bottom
+      && layout.copyTop === view.copyTop && layout.copyWidth === view.copyWidth && layout.distance === view.distance) {
+      layout = view;
+      return slide;
+    }
+    if (!layout) {
+      for (const slot of slots) {
+        slot.side = Math.sign(slot.position.x) || (slot.index % 2 ? 1 : -1);
+      }
+    }
+    placeSlots(slots, view, Math.min(1.16, view.width * .64));
+    layout = view;
+    return slide;
+  }
+  // A stationary cursor can keep applying pressure. Share the free gap
+  // between neighbours, without limiting an actual swipe out of the hero.
+  function hover(slot: Slot, push: Vector2, sway: number) {
+    let fraction = 1;
+    for (const other of slots) {
+      const dx = other.x - slot.x;
+      const dy = other.y - slot.y;
+      const approach = dx * push.x + dy * push.y;
+      if (approach <= 0) continue;
+      const length = Math.hypot(dx, dy);
+      const space = Math.max(0, length - slot.radius - other.radius - 3 * sway);
+      fraction = Math.min(fraction, .5 * space * length / approach);
+    }
+    return fraction;
+  }
+
+  return { register, update, hover };
+}
+
+export function createFlight(group: Group, index: number, field = createFlightField()) {
   const ingredient = ingredients[index];
   const [centerX, centerY, depth] = ingredient.placement;
   const { orbit: path, idle, cursor, depth: range, wander } = motion;
@@ -34,6 +183,7 @@ export function createFlight(group: Group, index: number) {
   const swayY = vary(idle.y, 3);
   const tilt = MathUtils.degToRad(vary(idle.degrees, 4));
   const position = new Vector2();
+  const slot = field.register(index, position);
   const velocity = new Vector2();
   const offset = new Vector2();
   const delta = new Vector2();
@@ -51,6 +201,8 @@ export function createFlight(group: Group, index: number) {
   let spinOffset = 0;
   let spinVelocity = 0;
   let far = false;
+  let front = false;
+  let covering = false;
 
   function avoid(point: Vector2, distance: number) {
     delta.subVectors(position, point);
@@ -93,7 +245,7 @@ export function createFlight(group: Group, index: number) {
     const rise = noise(clock * .89, seed + 2);
     const tumble = noise(clock * 1.16, seed + 3);
     const angle = start + t * speed + .2 * Math.sin(t * .61 + phase) + wander.heading * turn;
-    const reveal = MathUtils.smoothstep(split, 0, .7);
+    const slide = field.update(view, split, time);
     const layer = MathUtils.clamp(.9 + .36 * Math.sin(angle) + .32 * (depth - .9), range.min, range.max);
     const proximity = (layer - range.min) / (range.max - range.min);
     const gain = MathUtils.lerp(motion.parallax.farGain, motion.parallax.nearGain, proximity);
@@ -102,21 +254,15 @@ export function createFlight(group: Group, index: number) {
       const lag = (5 + 10 * proximity) / inertia;
       shift.lerp(parallax, previousView ? 1 - Math.exp(-lag * (time - previousTime)) : 1);
     }
-    const z = MathUtils.lerp(
-      Math.sin(angle) * (1.18 + .22 * Math.sin(t * .41 + phase)) + (depth - .9) * .25,
-      -1.85 + .88 * (layer - .9), reveal,
-    );
+    const orbitZ = Math.sin(angle) * (1.18 + .22 * Math.sin(t * .41 + phase)) + (depth - .9) * .25;
     if (far !== (layer < range.far)) {
       far = layer < range.far;
       group.traverse(node => node.layers.set(far ? 1 : 0));
     }
 
-    // Cancel perspective for both the projected position and size. Rotation stays 3D.
-    const perspective = 1 - z / view.distance;
-    radius = ingredient.radius * motion.ingredientScale * Math.min(1, view.width * .56);
-    group.scale.setScalar(radius * perspective);
+    radius = radiusFor(index, view);
     const edge = view.width - radius * (1 + view.width / view.distance);
-    const x = edge * Math.cos(angle) * (.8 + .1 * reveal + swell * wander.width) + offset.x
+    const x = edge * Math.cos(angle) * (.8 + swell * wander.width) + offset.x
       + (centerX - 50) * .02 * view.width + (dx * amplitude + shift.x * gain) / view.unit;
     const orbitX = MathUtils.clamp(x, -edge, edge);
 
@@ -126,12 +272,15 @@ export function createFlight(group: Group, index: number) {
     const lift = Math.max(0, Math.sin(t * .34 + phase)) ** 4;
     const height = .42 * Math.sin(t * .63 + phase) + .15 * Math.cos(t * 1.13 + start)
       + .54 * lift + wander.height * rise;
-    const y = height * (1 + .28 * reveal) * (view.compact ? motion.mobile.orbitHeight : 1)
-      - side * (.48 + .22 * reveal) + offset.y
+    const y = height * (view.compact ? motion.mobile.orbitHeight : 1)
+      - side * .48 + offset.y
       + (50 - centerY) * .02 + (dy * amplitude + shift.y * gain) / view.unit;
     const margin = radius * (1 + Math.max(-view.bottom, view.top) / view.distance);
     const previousX = orbit.x;
     const previousY = orbit.y;
+    // The visible pieces now have separate destinations. Steering their
+    // hidden idle orbits from those positions would accelerate the slide.
+    if (slide > 0) separation.set(0, 0);
     follow(orbitX, MathUtils.clamp(y, low + margin, view.top - margin), time, view);
     orbit.x = MathUtils.clamp(orbit.x, -edge, edge);
     orbit.y = MathUtils.clamp(orbit.y, view.bottom + margin, view.top - margin);
@@ -147,11 +296,44 @@ export function createFlight(group: Group, index: number) {
         orbit.y = copyTop;
       }
     }
-    position.addVectors(orbit, drift);
-    // The faster decay trails the initial push less. Their difference bends
-    // the return sideways without changing its destination or causing a snap.
-    position.x -= (drift.y - wake.y) * bend;
-    position.y += (drift.x - wake.x) * bend;
+    // Keep the idle orbit running underneath the split for a continuous return.
+    const pushX = drift.x - (drift.y - wake.y) * bend;
+    const pushY = drift.y + (drift.x - wake.x) * bend;
+    position.set(orbit.x + pushX, orbit.y + pushY);
+    const size = Math.min(1.16, view.width * .64);
+    if (slide > 0) {
+      const sway = driftRange * size;
+      const pressure = field.hover(slot, offset, sway);
+      const laneX = MathUtils.clamp(slot.x + sway * Math.sin(time * .91 + phase) + offset.x * pressure, -edge, edge);
+      const laneY = MathUtils.clamp(slot.y + sway * Math.cos(time * .76 + phase) + offset.y * pressure,
+        view.bottom + margin, view.top - margin);
+      // Cancel just the inward component of a push. A sweep can still
+      // carry the piece tangentially along this face or out of the frame.
+      delta.set(laneX + pushX, laneY + pushY);
+      delta.addScaledVector(slot.normal, Math.max(0, slot.limit - slot.normal.dot(delta)));
+      position.lerp(delta, slide);
+    }
+
+    // Leave the projected silhouette before crossing its depth. Reverse the
+    // depth change first on closing. Perspective compensation keeps size fixed.
+    const laneZ = -1.85 + .88 * (layer - .9);
+    const depthBlend = MathUtils.smoothstep(split, slideEnd, 1);
+    let z = MathUtils.lerp(orbitZ, laneZ, depthBlend);
+    const inside = slide > 0 && slide < 1 && position.x > crust.left * size - radius - gap
+      && position.x < crust.right * size + radius + gap
+      && position.y > crust.bottom * size - radius - gap
+      && position.y < crust.top * size + radius + gap;
+    if (inside) {
+      // Lock the face while the projected ingredient overlaps the crust,
+      // including if a cursor sweep moves it there during a reversal.
+      if (!covering) front = z > 0;
+      const frontZ = (crust.front * size + radius) / (1 + radius / view.distance);
+      const backZ = (crust.back * size - radius) / (1 - radius / view.distance);
+      z = front ? Math.max(z, frontZ) : Math.min(z, backZ);
+    }
+    covering = inside;
+    const perspective = 1 - z / view.distance;
+    group.scale.setScalar(radius * perspective);
     group.position.set(position.x * perspective, position.y * perspective, z);
     group.rotation.set(
       t * spin + phase + wander.tumble * tumble,

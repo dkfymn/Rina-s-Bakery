@@ -42,6 +42,7 @@ const words = store.name.replace("'", '’').toUpperCase().split(' ').map((word,
       <path d="M0 24 Q115 3 290 23 T649 26 T1002 24 T1440 18 V48 H0Z" />
     </svg>
   </div>
+  <div class="rb-menu-cursor" data-scroll-cursor aria-hidden="true">MENU</div>
 </section>
 
 <script>
@@ -52,10 +53,10 @@ const words = store.name.replace("'", '’').toUpperCase().split(' ').map((word,
 
 <style>
   .hero {
-    --ink: #461c0f;
-    --peach: #ffd4b7;
+    --ink: #4a2e1b;
+    --cream: #fffdf7;
     color: var(--ink);
-    background: var(--peach);
+    background: var(--cream);
   }
   .screen {
     position: relative;
@@ -65,7 +66,7 @@ const words = store.name.replace("'", '’').toUpperCase().split(' ').map((word,
     min-height: 100svh;
     overflow: clip;
     isolation: isolate;
-    background: url('../../assets/images/hero-pattern.svg') center / 100% 100%;
+    background: var(--cream) url('../../assets/images/hero-pattern.svg') center / 100% 100%;
   }
   .stage {
     width: min(100%, 180svh);
@@ -132,7 +133,7 @@ const words = store.name.replace("'", '’').toUpperCase().split(' ').map((word,
     font-variation-settings: 'SOFT' 75;
     letter-spacing: 0;
     text-wrap: balance;
-    color: #5e554a;
+    color: var(--ink);
   }
   .scroll-cue {
     position: relative;
@@ -141,22 +142,27 @@ const words = store.name.replace("'", '’').toUpperCase().split(' ').map((word,
     gap: min(2svh, 16px);
     margin-top: calc(clamp(8px, 1vh, 16px) - 48px);
     margin-bottom: 3svh;
-    color: #5e554a;
+    color: var(--ink);
     font: 400 12px/1 'Fraunces Variable', Georgia, serif;
     font-variation-settings: 'SOFT' 75;
     letter-spacing: 0;
     text-decoration: none;
     text-transform: none;
   }
+  [data-scroll-cursor] {
+    --rb-menu-font-display: 'Fraunces Variable', Fraunces, Georgia, 'Times New Roman', serif;
+    box-sizing: border-box;
+  }
+  .scroll-cue[data-cursor-active] { cursor: none; opacity: 0; }
   .scroll-cue:focus-visible {
-    outline: 2px solid #461c0f;
+    outline: 2px solid var(--ink);
     outline-offset: 2px;
   }
   .scroll-cue i {
     display: block;
     width: 2px;
     height: min(5.5svh, 44px);
-    background: linear-gradient(#461c0f 50%, transparent 0) 0 0 / 100% 200%;
+    background: linear-gradient(var(--ink) 50%, transparent 0) 0 0 / 100% 200%;
     animation: drip 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   }
   @keyframes drip {
