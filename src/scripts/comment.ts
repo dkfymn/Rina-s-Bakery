@@ -64,6 +64,7 @@ export function enhanceComment(section: HTMLElement) {
   const sign = section.querySelector<HTMLElement>('.comment__sign');
   const wipe = section.querySelector<HTMLElement>('[data-sign-wipe]');
   const wipeInner = wipe?.querySelector<HTMLElement>('.wipe__in');
+  let requestSignUpdate: (() => void) | undefined;
   if (sign && wipe && wipeInner) {
     let frame = 0;
 
@@ -109,13 +110,40 @@ export function enhanceComment(section: HTMLElement) {
       )}deg) scale(${scale.toFixed(3)})`;
     };
 
-    const requestSignUpdate = () => {
+    const requestUpdate = () => {
       if (frame) return;
       frame = window.requestAnimationFrame(updateSign);
     };
+    requestSignUpdate = requestUpdate;
 
-    window.addEventListener('scroll', requestSignUpdate, { passive: true });
-    window.addEventListener('resize', requestSignUpdate);
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate);
     updateSign();
+  }
+
+  let refreshTimer = 0;
+  const scheduleRefresh = () => {
+    window.clearTimeout(refreshTimer);
+    refreshTimer = window.setTimeout(() => {
+      ScrollTrigger.refresh();
+      requestSignUpdate?.();
+    }, 100);
+  };
+
+  scheduleRefresh();
+  if (document.readyState === 'complete') {
+    scheduleRefresh();
+  } else {
+    window.addEventListener('load', scheduleRefresh, { once: true });
+  }
+  document.fonts?.ready.then(scheduleRefresh).catch(() => {});
+
+  const hero = document.querySelector<HTMLElement>('.hero');
+  if (hero) {
+    const observer = new MutationObserver(scheduleRefresh);
+    observer.observe(hero, {
+      attributes: true,
+      attributeFilter: ['data-ready'],
+    });
   }
 }
