@@ -5,6 +5,12 @@ import { Image } from "astro:assets";
 import { history } from "../../data/history";
 import { HISTORY_PHOTOS } from "../../data/history-images";
 
+import decoPastel from "../../assets/images/deco-pastel.webp";
+import decoDonat from "../../assets/images/deco-donat.webp";
+import decoKueLapis from "../../assets/images/deco-kue-lapis.webp";
+import decoKueLumpur from "../../assets/images/deco-kue-lumpur.webp";
+import decoApem from "../../assets/images/deco-apem.webp";
+
 const items = history.map((item) => ({
     ...item,
     label: typeof item.year === "number" ? String(item.year) : item.year,
@@ -61,6 +67,22 @@ const introLines = ["Perjalanan", "Rina’s", "Bakery"];
                             ))}
                         </h2>
                     </div>
+                    <div
+                        class="history__piece history__deco"
+                        aria-hidden="true"
+                        style="--l: 86; --t: 60; --w: 26; --turn: 7deg"
+                    >
+                        <Image
+                            src={decoPastel}
+                            alt=""
+                            width={240}
+                            height={240}
+                            format="webp"
+                            quality={75}
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    </div>
                 </article>
 
                 <article
@@ -103,6 +125,22 @@ const introLines = ["Perjalanan", "Rina’s", "Bakery"];
                     >
                         {first.description}
                     </p>
+                    <div
+                        class="history__piece history__deco"
+                        aria-hidden="true"
+                        style="--l: 108; --t: 81; --w: 17; --turn: -10deg"
+                    >
+                        <Image
+                            src={decoDonat}
+                            alt=""
+                            width={180}
+                            height={180}
+                            format="webp"
+                            quality={75}
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    </div>
                 </article>
 
                 <article
@@ -145,6 +183,22 @@ const introLines = ["Perjalanan", "Rina’s", "Bakery"];
                     >
                         {second.description}
                     </p>
+                    <div
+                        class="history__piece history__deco"
+                        aria-hidden="true"
+                        style="--l: 134; --t: 77; --w: 20; --turn: 8deg"
+                    >
+                        <Image
+                            src={decoKueLapis}
+                            alt=""
+                            width={200}
+                            height={200}
+                            format="webp"
+                            quality={75}
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    </div>
                 </article>
 
                 <article
@@ -187,6 +241,22 @@ const introLines = ["Perjalanan", "Rina’s", "Bakery"];
                     >
                         {third.description}
                     </p>
+                    <div
+                        class="history__piece history__deco"
+                        aria-hidden="true"
+                        style="--l: 116; --t: 80; --w: 18; --turn: -7deg"
+                    >
+                        <Image
+                            src={decoKueLumpur}
+                            alt=""
+                            width={190}
+                            height={190}
+                            format="webp"
+                            quality={75}
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    </div>
                 </article>
 
                 <article
@@ -229,6 +299,22 @@ const introLines = ["Perjalanan", "Rina’s", "Bakery"];
                     >
                         {last.description}
                     </p>
+                    <div
+                        class="history__piece history__deco"
+                        aria-hidden="true"
+                        style="--l: 150; --t: 70; --w: 20; --turn: 9deg"
+                    >
+                        <Image
+                            src={decoApem}
+                            alt=""
+                            width={200}
+                            height={200}
+                            format="webp"
+                            quality={75}
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    </div>
                 </article>
             </div>
         </div>
@@ -376,7 +462,42 @@ const introLines = ["Perjalanan", "Rina’s", "Bakery"];
         position: absolute;
         top: calc(var(--u) * var(--t));
         left: calc(var(--u) * var(--l));
+        z-index: 1;
         margin: 0;
+    }
+
+    .history__piece.history__deco {
+        z-index: 0;
+        width: calc(var(--u) * var(--w));
+        opacity: 0.9;
+        transform: rotate(var(--turn, 0deg));
+        filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.18));
+        pointer-events: none;
+        --reveal-delay: 240ms;
+    }
+
+    .history__piece.history__deco img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    .history.is-animated .history__piece.history__deco {
+        transition:
+            opacity 900ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+            transform 900ms cubic-bezier(0.16, 1, 0.3, 1)
+                var(--reveal-delay, 0ms);
+    }
+
+    .history.is-animated .history__piece.history__deco:not(.is-visible) {
+        opacity: 0;
+        transform: translateY(40px) rotate(calc(var(--turn, 0deg) + 12deg))
+            scale(0.86);
+    }
+
+    .history.is-animated .history__piece.history__deco.is-visible {
+        opacity: 0.9;
+        transform: translateY(0) rotate(var(--turn, 0deg)) scale(1);
     }
 
     .history__page .history__piece:nth-child(1) {
