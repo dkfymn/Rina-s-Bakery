@@ -10,7 +10,6 @@ import { MENU_MODELS } from "../data/menu-models";
 import { store } from "../data/store";
 
 import logoRina from "../assets/images/logo-rina.webp";
-import donutHeader from "../assets/images/donut-header.webp";
 
 import decoPastelImg from "../assets/images/deco-pastel.webp";
 import decoRisolImg from "../assets/images/deco-risol.webp";
@@ -496,26 +495,29 @@ const payloadJson = JSON.stringify({
                     decoding="async"
                 />
             </a>
-            <div class="rb-dialog-order">
-                <button
-                    type="button"
-                    class="rb-dialog-donut"
-                    data-dialog-close
-                    aria-label="Tutup detail produk"
+            <button
+                type="button"
+                class="rb-dialog-exit"
+                data-dialog-close
+                aria-label="Keluar dari detail produk"
+            >
+                <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
                 >
-                    <img
-                        src={donutHeader.src}
-                        width={donutHeader.width}
-                        height={donutHeader.height}
-                        alt=""
-                        aria-hidden="true"
-                        decoding="async"
-                    />
-                </button>
-                <span class="rb-dialog-tip" aria-hidden="true">
-                    Tutup
-                </span>
-            </div>
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                </svg>
+                <span>Keluar</span>
+            </button>
             <span class="rb-dialog-progress" aria-hidden="true">
                 <span
                     class="rb-dialog-progress-fill"

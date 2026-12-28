@@ -975,7 +975,7 @@ html.rb-dialog-lock {
   transition-duration: 220ms;
 }
 
-/* Header dialog mengikuti header halaman biasa: logo kiri, donut kanan, tetap di atas overlay loader */
+/* Header dialog transparan mengambang di atas konten: logo kiri, tombol Keluar kanan */
 @media (min-width: 768px) {
   .rb-dialog {
     --rb-dialog-bar-h: 104px;
@@ -983,12 +983,12 @@ html.rb-dialog-lock {
 }
 
 .rb-dialog-bar {
-  position: relative;
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
   z-index: 30;
-  flex: 0 0 auto;
   block-size: var(--rb-dialog-bar-h, 84px);
-  background-color: var(--hero-bg);
-  color: var(--hero-ink);
+  background: transparent;
   pointer-events: none;
 }
 
@@ -1015,84 +1015,60 @@ html.rb-dialog-lock {
   outline-offset: 3px;
 }
 
-.rb-dialog-order {
+.rb-dialog-exit {
+  appearance: none;
   position: absolute;
   inset-block-start: 16px;
   inset-inline-end: clamp(18px, 2.2vw, 28px);
-  inline-size: 52px;
-  block-size: 52px;
-  pointer-events: none;
-}
-
-.rb-dialog-donut {
-  appearance: none;
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-  pointer-events: auto;
-  filter: drop-shadow(0 8px 10px rgba(58, 34, 19, 0.32));
-  transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
-  -webkit-tap-highlight-color: transparent;
-}
-
-.rb-dialog-donut img {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: contain;
-}
-
-.rb-dialog-tip {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-end: calc(100% + 12px);
-  padding: 9px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 48px;
+  padding: 10px 16px;
+  border: 1.5px solid rgba(58, 34, 19, 0.55);
   border-radius: 999px;
-  background: #3a2213;
-  color: #fffdf7;
+  background: #fffdf7;
+  color: #3a2213;
   font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 0.78rem;
   font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   white-space: nowrap;
-  opacity: 0;
-  transform: translate(6px, -50%);
-  pointer-events: none;
-  transition: opacity 200ms ease, transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 8px 16px rgba(58, 34, 19, 0.25);
+  transition:
+    background-color 250ms ease,
+    color 250ms ease,
+    transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 300ms ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.rb-dialog-order:hover .rb-dialog-tip,
-.rb-dialog-order:focus-within .rb-dialog-tip {
-  opacity: 1;
-  transform: translate(0, -50%);
+.rb-dialog-exit svg {
+  display: block;
+  flex: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .rb-dialog-donut:hover {
-    transform: scale(1.08) rotate(14deg);
+  .rb-dialog-exit:hover {
+    background: #3a2213;
+    color: #fffdf7;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 18px rgba(58, 34, 19, 0.32);
   }
 }
 
-.rb-dialog-donut:focus-visible {
-  transform: scale(1.08) rotate(14deg);
+.rb-dialog-exit:focus-visible {
   outline: 3px solid var(--hero-ink);
   outline-offset: 3px;
 }
 
-.rb-dialog-donut:active {
-  transform: scale(0.94);
-}
-
-@media (hover: none), (pointer: coarse) {
-  .rb-dialog-tip {
-    display: none;
-  }
+.rb-dialog-exit:active {
+  transform: scale(0.96);
 }
 
 @media (min-width: 768px) {
@@ -1100,10 +1076,11 @@ html.rb-dialog-lock {
     inset-block-start: 10px;
   }
 
-  .rb-dialog-order {
+  .rb-dialog-exit {
     inset-block-start: 22px;
-    inline-size: 60px;
-    block-size: 60px;
+    min-block-size: 50px;
+    padding: 11px 18px;
+    font-size: 0.82rem;
   }
 }
 
@@ -1414,12 +1391,13 @@ html.rb-dialog-lock {
 .rb-detail-hero {
   position: relative;
   overflow: clip;
-  min-block-size: calc(100dvh - var(--rb-dialog-bar-h, 84px));
+  min-block-size: 100dvh;
   display: flex;
   flex-direction: column;
   background-color: var(--hero-bg);
   color: var(--hero-ink);
-  padding: clamp(18px, 3vw, 34px) clamp(16px, 4vw, 48px) clamp(18px, 3vw, 28px);
+  padding: calc(var(--rb-dialog-bar-h, 84px) + clamp(18px, 3vw, 34px))
+    clamp(16px, 4vw, 48px) clamp(18px, 3vw, 28px);
 }
 
 .rb-detail-hero-inner {
@@ -3053,8 +3031,7 @@ html.rb-dialog-lock {
   .rb-loader-photo,
   .rb-loader-corner,
   .rb-dialog-loader-bar,
-  .rb-dialog-donut,
-  .rb-dialog-tip,
+  .rb-dialog-exit,
   .rb-dialog-skip,
   .rb-dialog-wa,
   .rb-order-ticket-btn,
