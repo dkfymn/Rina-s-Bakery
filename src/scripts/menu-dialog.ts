@@ -745,7 +745,6 @@ export function initMenuCatalog(): void {
 
   const shell = dialog.querySelector<HTMLElement>('.rb-dialog-shell');
   const scrollEl = dialog.querySelector<HTMLElement>('[data-dialog-scroll]');
-  const closeButton = dialog.querySelector<HTMLButtonElement>('[data-dialog-close]');
   const logoLink = dialog.querySelector<HTMLAnchorElement>('[data-dialog-logo]');
   const allMenuButton = dialog.querySelector<HTMLButtonElement>('[data-dialog-all-menu]');
   const progressFillEl = dialog.querySelector<HTMLElement>('[data-dialog-progress]');
@@ -805,7 +804,6 @@ export function initMenuCatalog(): void {
   if (
     !shell ||
     !scrollEl ||
-    !closeButton ||
     !mediaContainer ||
     !statusBadge ||
     !titleEl ||
@@ -1056,7 +1054,7 @@ export function initMenuCatalog(): void {
         showFallbackNote(
           'Tampilan foto statis aktif untuk menjaga kelancaran perangkat.',
         );
-        closeButton.focus({ preventScroll: true });
+        scrollEl.focus({ preventScroll: true });
         return;
       }
 
@@ -1087,7 +1085,7 @@ export function initMenuCatalog(): void {
           controller.setProgress(
             Math.min(1, scrollEl.scrollTop / Math.max(scrollEl.clientHeight * 1.15, 480)),
           );
-          closeButton.focus({ preventScroll: true });
+          scrollEl.focus({ preventScroll: true });
         },
         onError: () => {
           if (token !== loadToken) {
@@ -1103,7 +1101,7 @@ export function initMenuCatalog(): void {
           showFallbackNote(
             'Model 3D tidak dapat dimuat. Menampilkan foto produk sebagai gantinya.',
           );
-          closeButton.focus({ preventScroll: true });
+          scrollEl.focus({ preventScroll: true });
         },
       });
 
@@ -1120,7 +1118,7 @@ export function initMenuCatalog(): void {
       showFallbackNote(
         'Model 3D tidak dapat dimuat. Menampilkan foto produk sebagai gantinya.',
       );
-      closeButton.focus({ preventScroll: true });
+      scrollEl.focus({ preventScroll: true });
     }
   };
 
@@ -1133,7 +1131,7 @@ export function initMenuCatalog(): void {
   skipButton?.addEventListener('click', () => {
     const itemName = titleEl.textContent ?? 'produk';
     reset3DState(itemName);
-    closeButton.focus({ preventScroll: true });
+    scrollEl.focus({ preventScroll: true });
   });
 
   const canHoverFineDialog = window.matchMedia('(pointer: fine)').matches;
@@ -1617,7 +1615,7 @@ export function initMenuCatalog(): void {
     window.history.pushState({ ...currentState, rbMenuDialogId: item.id }, '');
     hasHistoryEntry = true;
 
-    closeButton.focus({ preventScroll: true });
+    scrollEl.focus({ preventScroll: true });
     void mountProduct3D(item);
   };
 
@@ -1636,7 +1634,6 @@ export function initMenuCatalog(): void {
     });
   });
 
-  closeButton.addEventListener('click', () => closeDialog(false));
   logoLink?.addEventListener('click', (event) => {
     event.preventDefault();
     closeDialog(false);

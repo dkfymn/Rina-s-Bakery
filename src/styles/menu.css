@@ -1215,6 +1215,10 @@ html.rb-dialog-lock {
   display: none;
 }
 
+.rb-dialog-scroll:focus {
+  outline: none;
+}
+
 /* Cutout 2D dekoratif dari aset foto lokal (pointer-events none, aria-hidden) */
 .rb-detail-deco {
   position: absolute;

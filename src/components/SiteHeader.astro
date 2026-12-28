@@ -40,31 +40,30 @@ const sections = [
         />
     </a>
 
-    <div class="site-header__order">
-        <button
-            type="button"
-            class="site-header__donut"
-            aria-expanded={isDialog ? undefined : "false"}
-            aria-controls={isDialog ? undefined : menuId}
-            aria-label={
-                isDialog ? "Keluar dari detail produk" : "Buka menu navigasi"
-            }
-            data-header-toggle={isDialog ? undefined : ""}
-            data-dialog-close={isDialog ? "" : undefined}
-        >
-            <img
-                src={donut.src}
-                width={donut.width}
-                height={donut.height}
-                alt=""
-                aria-hidden="true"
-                decoding="async"
-            />
-        </button>
-        <span class="site-header__tip" aria-hidden="true">
-            {isDialog ? "Keluar" : "Menu"}
-        </span>
-    </div>
+    {!isDialog && (
+        <div class="site-header__order">
+            <button
+                type="button"
+                class="site-header__donut"
+                aria-expanded="false"
+                aria-controls={menuId}
+                aria-label="Buka menu navigasi"
+                data-header-toggle
+            >
+                <img
+                    src={donut.src}
+                    width={donut.width}
+                    height={donut.height}
+                    alt=""
+                    aria-hidden="true"
+                    decoding="async"
+                />
+            </button>
+            <span class="site-header__tip" aria-hidden="true">
+                Menu
+            </span>
+        </div>
+    )}
 
     {!isDialog && (
         <nav
