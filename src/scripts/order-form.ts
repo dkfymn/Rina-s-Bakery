@@ -1,9 +1,10 @@
 import { getAvailableMenuItems } from '../data/menu';
 import { store } from '../data/store';
 import { whatsappUrl } from '../lib/contact-links';
-import { checkSchedule, orderMessage, orderUrl, todayInJakarta, validQuantity } from '../lib/order-message';
+import { checkSchedule, orderMessageFrom, orderUrl, todayInJakarta, validQuantity } from '../lib/order-message';
 
 const draftKey = 'rina-bakery:order:v1';
+const SELECT_PRODUCT_EVENT = 'rina-bakery:order-select-product';
 
 export function initOrderForm(form: HTMLFormElement) {
   const input = (name: string) => form.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
@@ -15,7 +16,6 @@ export function initOrderForm(form: HTMLFormElement) {
   const notes = form.querySelector<HTMLTextAreaElement>('[name="notes"]')!;
   const preview = form.querySelector<HTMLTextAreaElement>('[name="preview"]')!;
   const hint = form.querySelector<HTMLElement>('#preview-hint')!;
-  const initialHint = hint.textContent;
   const hours = form.querySelector<HTMLElement>('#hours-hint')!;
   const errorSummary = form.querySelector<HTMLElement>('[data-errors]')!;
   const methods = [...form.querySelectorAll<HTMLInputElement>('[name="method"]')];
@@ -106,28 +106,45 @@ export function initOrderForm(form: HTMLFormElement) {
     validate(address, 'address-error', cod && !address.value.trim() ? 'Isi alamat lengkap untuk COD.' : '');
 
     const ready = !firstInvalid && selected.length > 0;
-    const message = ready ? orderMessage({
+    const message = orderMessageFrom({
       name: customer.value,
-      products: selected.map(p => ({ name: p.name, quantity: Number(p.qty.value) })),
-      day: slot.day,
-      time: time.value,
-      method: cod ? 'cod' : 'pickup',
+      products: selected
+        .filter(({ qty }) => validQuantity(qty.value))
+        .map(({ name, qty }) => ({ name, quantity: Number(qty.value) })),
+      day:
+        !slot.dateError && Number.isFinite(slot.day.getTime()) ? slot.day : null,
+      time: !slot.timeError ? time.value : null,
+      method: method === 'cod' ? 'cod' : method === 'pickup' ? 'pickup' : null,
       address: address.value,
       notes: notes.value,
-    }) : '';
+    });
 
     // Keep manual edits on submit and reload, but never reuse a preview for different order details.
-    if (generated !== message || !ready) preview.value = message;
+    if (generated !== message) preview.value = message;
     generated = message;
-    preview.readOnly = !ready;
-    const instructions = ready
-      ? 'Kamu bisa mengedit pesan di sini. Jika rincian pesanan berubah, pesan akan disusun ulang.'
-      : initialHint;
+    const instructions =
+      'Kamu bisa mengedit pesan di sini. Jika rincian pesanan berubah, pesan akan disusun ulang.';
     if (hint.textContent !== instructions) hint.textContent = instructions;
     validate(preview, 'preview-error', ready && !preview.value.trim() ? 'Isi pesan untuk toko.' : '');
     if (!firstInvalid) errorSummary.textContent = '';
     return firstInvalid;
   }
+
+  document.addEventListener(SELECT_PRODUCT_EVENT, (event) => {
+    const detail = (event as CustomEvent<{ productId?: unknown; focus?: unknown }>).detail;
+    const productId = detail?.productId;
+    if (typeof productId !== 'string') return;
+    const product = products.find(({ check }) => check.value === productId);
+    if (!product) return;
+
+    if (!product.check.checked) {
+      product.check.checked = true;
+      product.qty.value = '1';
+    }
+    update();
+    save();
+    if (detail.focus === true) product.check.focus({ preventScroll: true });
+  });
 
   restore();
   update();

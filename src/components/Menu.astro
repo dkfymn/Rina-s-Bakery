@@ -300,7 +300,7 @@ const payloadJson = JSON.stringify({
                 </p>
                 <p class="rb-menu-lead-note">
                     Klik kartu untuk melihat detail harga, deskripsi, bahan, dan
-                    alergen sebelum memesan via WhatsApp.
+                    alergen sebelum memesan.
                 </p>
             </div>
         </header>
@@ -894,8 +894,8 @@ const payloadJson = JSON.stringify({
                                     class="rb-detail-avail"
                                     data-dialog-availability-text
                                 >
-                                    Jumlah dan jadwal pengambilan dikonfirmasi
-                                    lewat WhatsApp toko.
+                                    Pilih produk ini di formulir pemesanan untuk
+                                    mengisi jumlah dan jadwal.
                                 </p>
                             </aside>
                         </div>
@@ -995,18 +995,17 @@ const payloadJson = JSON.stringify({
                                     class="rb-order-card-copy"
                                     data-order-card-copy
                                 >
-                                    Pesan untuk area {store.codArea}. Konfirmasi
-                                    jumlah dan jadwal lewat WhatsApp toko.
+                                    Pesan untuk area {store.codArea}. Lanjutkan ke
+                                    formulir untuk mengisi jumlah dan jadwal.
                                 </p>
                             </div>
                             <div class="rb-order-focal-action">
-                                <a
+                                <button
+                                    type="button"
                                     class="rb-order-ticket-btn rb-bite-btn"
                                     data-dialog-wa-card
-                                    role="link"
                                     aria-disabled="true"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
+                                    disabled
                                 >
                                     <span
                                         class="rb-bite-fill"
@@ -1032,7 +1031,7 @@ const payloadJson = JSON.stringify({
                                     <span data-dialog-wa-card-label>
                                         Pesan via WhatsApp
                                     </span>
-                                </a>
+                                </button>
                                 <p
                                     class="rb-order-card-note"
                                     data-dialog-wa-card-note
@@ -1109,18 +1108,17 @@ const payloadJson = JSON.stringify({
                         ></h4>
                         <div class="rb-detail-order-aside">
                             <p class="rb-detail-order-lead">
-                                Tinjau ringkasan produk di bawah sebelum
-                                menghubungi WhatsApp toko untuk konfirmasi
-                                jumlah dan jadwal.
+                                Tinjau ringkasan produk di bawah, lalu lanjutkan
+                                ke formulir pemesanan untuk mengisi jumlah dan
+                                jadwal.
                             </p>
                             <div class="rb-detail-order-cta">
-                                <a
+                                <button
+                                    type="button"
                                     class="rb-dialog-wa rb-bite-btn"
                                     data-dialog-wa
-                                    role="link"
                                     aria-disabled="true"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
+                                    disabled
                                 >
                                     <span
                                         class="rb-bite-fill"
@@ -1146,7 +1144,7 @@ const payloadJson = JSON.stringify({
                                     <span data-dialog-wa-label>
                                         Pesan via WhatsApp
                                     </span>
-                                </a>
+                                </button>
                                 <p class="rb-dialog-note" data-dialog-note></p>
                             </div>
                         </div>

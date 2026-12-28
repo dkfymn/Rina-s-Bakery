@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import {
-  checkSchedule, orderMessage, orderUrl, todayInJakarta, validQuantity,
+  checkSchedule, orderMessage, orderMessageFrom, orderUrl, todayInJakarta, validQuantity,
 } from '../src/lib/order-message';
 
 // Test fixtures only. Friday has no published schedule.
@@ -80,4 +80,80 @@ test('encodes the edited preview as a single WhatsApp parameter, only for valid 
   expect(orderUrl(null, message)).toBeNull();
   expect(orderUrl('123', message)).toBeNull();
   expect(orderUrl('628123456789', ' ')).toBeNull();
+});
+
+const emptyDraft = {
+  name: '',
+  products: [],
+  day: null,
+  time: null,
+  method: null,
+  address: '',
+  notes: '',
+};
+
+test('live preview shows selected product with quantity before form is complete', () => {
+  expect(orderMessageFrom({
+    ...emptyDraft,
+    products: [{ name: 'Pastel', quantity: 1 }],
+  })).toBe([
+    'Halo Rina’s Bakery, saya mau pesan:',
+    'Pesanan: Pastel 1',
+  ].join('\n'));
+
+  expect(orderMessageFrom({
+    ...emptyDraft,
+    products: [{ name: 'Pastel', quantity: 5 }, { name: 'Donat', quantity: 3 }],
+  })).toBe([
+    'Halo Rina’s Bakery, saya mau pesan:',
+    'Pesanan: Pastel 5, Donat 3',
+  ].join('\n'));
+});
+
+test('live preview updates filled fields only and ignores invalid values', () => {
+  const partial = orderMessageFrom({
+    ...emptyDraft,
+    name: ' Sari ',
+    products: [
+      { name: 'Pastel', quantity: 5 },
+      { name: 'Donat', quantity: Number.NaN },
+      { name: 'Risol', quantity: 0 },
+    ],
+    day: new Date('2027-01-09T00:00:00+07:00'),
+    time: '09:00',
+    method: 'cod',
+    address: ' Alamat uji ',
+    notes: ' Sertakan cabai ',
+  });
+  expect(partial).toBe([
+    'Halo Rina’s Bakery, saya mau pesan:',
+    'Nama: Sari',
+    'Pesanan: Pastel 5',
+    'Dibutuhkan: Sabtu, 9 Januari 2027, pukul 09.00 WIB',
+    'Cara terima: COD',
+    'Alamat: Alamat uji',
+    'Catatan: Sertakan cabai',
+  ].join('\n'));
+
+  const dateOnly = orderMessageFrom({
+    ...emptyDraft,
+    day: new Date('2027-01-09T00:00:00+07:00'),
+  });
+  expect(dateOnly).toContain('Dibutuhkan: Sabtu, 9 Januari 2027');
+
+  const timeOnly = orderMessageFrom({ ...emptyDraft, time: '14:30' });
+  expect(timeOnly).toContain('Dibutuhkan: pukul 14.30 WIB');
+
+  const invalid = orderMessageFrom({
+    ...emptyDraft,
+    day: new Date('invalid'),
+    time: '25:99',
+    method: 'pickup',
+    address: 'Alamat lama',
+  });
+  expect(invalid).toBe([
+    'Halo Rina’s Bakery, saya mau pesan:',
+    'Cara terima: Ambil sendiri',
+  ].join('\n'));
+  expect(invalid).not.toMatch(/NaN|Invalid Date|undefined|Alamat/);
 });

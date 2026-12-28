@@ -50,7 +50,7 @@ export function validQuantity(value: string) {
   return /^\d+$/.test(value) && Number.isSafeInteger(Number(value)) && Number(value) >= 1;
 }
 
-type Order = {
+export type Order = {
   name: string;
   products: { name: string; quantity: number }[];
   day: Date;
@@ -60,17 +60,70 @@ type Order = {
   notes: string;
 };
 
+/**
+ * Order dengan bagian yang belum diisi ditandai null/absent.
+ * `orderMessageFrom` hanya menampilkan informasi yang sudah ada,
+ * sehingga pratinjau langsung bisa diperbarui tanpa menunggu form valid.
+ */
+export type OrderDraft = {
+  name: string;
+  products: { name: string; quantity: number }[];
+  day: Date | null;
+  time: string | null;
+  method: 'pickup' | 'cod' | null;
+  address: string;
+  notes: string;
+};
+
+export const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export function orderMessageFrom(order: OrderDraft): string {
+  const lines = ['Halo Rina’s Bakery, saya mau pesan:'];
+  if (order.name.trim()) {
+    lines.push(`Nama: ${order.name.trim()}`);
+  }
+  const products = order.products.filter(
+    ({ name, quantity }) =>
+      name.trim().length > 0 &&
+      Number.isSafeInteger(quantity) &&
+      quantity >= 1,
+  );
+  if (products.length > 0) {
+    const items = products.map(({ name, quantity }) => `${name.trim()} ${quantity}`).join(', ');
+    lines.push(`Pesanan: ${items}`);
+  }
+  const day =
+    order.day && Number.isFinite(order.day.getTime()) ? order.day : null;
+  const time = order.time && TIME_PATTERN.test(order.time) ? order.time : null;
+  if (day || time) {
+    const parts = [
+      ...(day ? [displayDate.format(day)] : []),
+      ...(time ? [`pukul ${time.replace(':', '.')} WIB`] : []),
+    ];
+    lines.push(`Dibutuhkan: ${parts.join(', ')}`);
+  }
+  if (order.method) {
+    lines.push(`Cara terima: ${order.method === 'cod' ? 'COD' : 'Ambil sendiri'}`);
+  }
+  if (order.method === 'cod' && order.address.trim()) {
+    lines.push(`Alamat: ${order.address.trim()}`);
+  }
+  if (order.notes.trim()) {
+    lines.push(`Catatan: ${order.notes.trim()}`);
+  }
+  return lines.join('\n');
+}
+
 export function orderMessage(order: Order) {
-  const items = order.products.map(({ name, quantity }) => `${name} ${quantity}`).join(', ');
-  return [
-    'Halo Rina’s Bakery, saya mau pesan:',
-    `Nama: ${order.name.trim()}`,
-    `Pesanan: ${items}`,
-    `Dibutuhkan: ${displayDate.format(order.day)}, pukul ${order.time.replace(':', '.')} WIB`,
-    `Cara terima: ${order.method === 'cod' ? 'COD' : 'Ambil sendiri'}`,
-    ...(order.method === 'cod' ? [`Alamat: ${order.address.trim()}`] : []),
-    ...(order.notes.trim() ? [`Catatan: ${order.notes.trim()}`] : []),
-  ].join('\n');
+  return orderMessageFrom({
+    name: order.name,
+    products: order.products,
+    day: order.day,
+    time: order.time,
+    method: order.method,
+    address: order.method === 'cod' ? order.address : '',
+    notes: order.notes,
+  });
 }
 
 export function orderUrl(number: string | null, message: string) {

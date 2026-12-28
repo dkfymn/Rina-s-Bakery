@@ -17,11 +17,7 @@
 
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import {
-  buildMenuWhatsAppUrl,
-  formatMenuPrice,
-  type MenuItem,
-} from '../data/menu';
+import { formatMenuPrice, type MenuItem } from '../data/menu';
 import { createFloatingCursor } from './floating-cursor';
 import type { DetailSceneController } from './menu-detail-scene';
 
@@ -60,6 +56,7 @@ const CLOSE_FALLBACK_MS = 280;
 const HOP_DURATION_MS = 800;
 const RESET_DELAY_MS = 500;
 const RELATED_COUNT = 4;
+const SELECT_PRODUCT_EVENT = 'rina-bakery:order-select-product';
 
 function parseMenuPayload(element: Element | null): MenuPayload | null {
   if (!element?.textContent) {
@@ -782,13 +779,13 @@ export function initMenuCatalog(): void {
   const orderBandEl = dialog.querySelector<HTMLElement>('.rb-detail-order-band');
   const clipRevealEls = dialog.querySelectorAll<HTMLElement>('[data-clip-reveal]');
   const relatedGridEl = dialog.querySelector<HTMLElement>('[data-related-grid]');
-  const waLink = dialog.querySelector<HTMLAnchorElement>('[data-dialog-wa]');
+  const waLink = dialog.querySelector<HTMLButtonElement>('[data-dialog-wa]');
   const waLabel = dialog.querySelector<HTMLElement>('[data-dialog-wa-label]');
   const noteEl = dialog.querySelector<HTMLElement>('[data-dialog-note]');
   const orderCardTitleEl = dialog.querySelector<HTMLElement>('[data-order-card-title]');
   const orderCardPriceEl = dialog.querySelector<HTMLElement>('[data-order-card-price]');
   const orderCardCopyEl = dialog.querySelector<HTMLElement>('[data-order-card-copy]');
-  const waCardLink = dialog.querySelector<HTMLAnchorElement>('[data-dialog-wa-card]');
+  const waCardLink = dialog.querySelector<HTMLButtonElement>('[data-dialog-wa-card]');
   const waCardLabel = dialog.querySelector<HTMLElement>('[data-dialog-wa-card-label]');
   const waCardNote = dialog.querySelector<HTMLElement>('[data-dialog-wa-card-note]');
   const cursorBadge = section.querySelector<HTMLElement>('[data-menu-cursor]');
@@ -831,6 +828,7 @@ export function initMenuCatalog(): void {
   let savedScrollY = 0;
   let hasHistoryEntry = false;
   let ignoringNextPopstate = false;
+  let pendingOrderProductId: string | null = null;
   let isClosing = false;
   let scrollRafId = 0;
   let loaderHideTimer = 0;
@@ -1410,7 +1408,7 @@ export function initMenuCatalog(): void {
 
     if (availabilityEl) {
       availabilityEl.textContent = item.available
-        ? 'Jumlah dan jadwal pengambilan dikonfirmasi lewat WhatsApp toko.'
+        ? 'Pilih produk ini di formulir pemesanan untuk mengisi jumlah dan jadwal.'
         : 'Produk ini sedang tidak tersedia dan tidak dapat dipilih pada pemesanan saat ini.';
     }
 
@@ -1447,30 +1445,24 @@ export function initMenuCatalog(): void {
     renderRelated(item.id);
 
     const syncWaCta = (
-      link: HTMLAnchorElement | null,
+      button: HTMLButtonElement | null,
       label: HTMLElement | null,
       note: HTMLElement | null,
-      url: string | null,
     ) => {
-      if (!link || !label || !note) return;
-      link.dataset.unavailable = String(!item.available);
-      if (url) {
-        link.setAttribute('href', url);
-        link.removeAttribute('aria-disabled');
+      if (!button || !label || !note) return;
+      button.dataset.unavailable = String(!item.available);
+      if (item.available) {
+        button.disabled = false;
+        button.removeAttribute('aria-disabled');
         label.textContent = 'Pesan via WhatsApp';
         note.textContent =
-          'Pesan siap kirim akan terbuka di WhatsApp. Anda masih bisa mengubah jumlah sebelum mengirim.';
-      } else if (!item.available) {
-        link.removeAttribute('href');
-        link.setAttribute('aria-disabled', 'true');
+          'Buka formulir pemesanan di halaman ini. Produk ini otomatis dipilih.';
+      } else {
+        button.disabled = true;
+        button.setAttribute('aria-disabled', 'true');
         label.textContent = 'Sedang Tidak Tersedia';
         note.textContent =
           'Produk ini sedang tidak tersedia dan tidak dapat dipesan saat ini.';
-      } else {
-        link.removeAttribute('href');
-        link.setAttribute('aria-disabled', 'true');
-        label.textContent = 'Pesan via WhatsApp';
-        note.textContent = 'Nomor WhatsApp toko belum dikonfirmasi.';
       }
     };
 
@@ -1482,17 +1474,12 @@ export function initMenuCatalog(): void {
     }
     if (orderCardCopyEl) {
       orderCardCopyEl.textContent = item.available
-        ? `Pesan untuk area ${payload.codArea}. Konfirmasi jumlah dan jadwal lewat WhatsApp toko.`
+        ? `Pesan untuk area ${payload.codArea}. Lanjutkan ke formulir untuk mengisi jumlah dan jadwal.`
         : `Produk ${item.name} sedang tidak tersedia untuk dipesan saat ini.`;
     }
 
-    const waUrl = buildMenuWhatsAppUrl(item, payload.whatsappE164);
-    syncWaCta(waLink, waLabel, noteEl, waUrl);
-    syncWaCta(waCardLink, waCardLabel, waCardNote, waUrl);
-
-    if (!waUrl && item.available && availabilityEl) {
-      availabilityEl.textContent = 'Nomor WhatsApp toko belum dikonfirmasi.';
-    }
+    syncWaCta(waLink, waLabel, noteEl);
+    syncWaCta(waCardLink, waCardLabel, waCardNote);
 
     syncDialogScroll();
   };
@@ -1511,7 +1498,29 @@ export function initMenuCatalog(): void {
     void mountProduct3D(nextItem);
   };
 
-  const finishClose = (fromPopstate: boolean) => {
+  const isOrderHistoryEntry = (): boolean => {
+    const state = window.history.state;
+    return (
+      window.location.hash === '#pesan' &&
+      Boolean(state) &&
+      typeof state === 'object' &&
+      (state as Record<string, unknown>).rbOrderForm === true
+    );
+  };
+
+  const revealOrderProduct = (productId: string) => {
+    document.dispatchEvent(
+      new CustomEvent(SELECT_PRODUCT_EVENT, {
+        detail: { productId, focus: true },
+      }),
+    );
+    document.getElementById('pesan')?.scrollIntoView({
+      behavior: reducedMotionQuery.matches ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  };
+
+  const finishClose = (fromPopstate: boolean, orderProductId: string | null = null) => {
     reset3DState();
     hideRelatedCursor();
     scrollEl.scrollTop = 0;
@@ -1522,6 +1531,40 @@ export function initMenuCatalog(): void {
 
     hideCursor();
     resetAllCards();
+
+    if (orderProductId) {
+      activeTrigger = null;
+      const hadHistoryEntry = hasHistoryEntry;
+      hasHistoryEntry = false;
+      const currentState =
+        window.history.state && typeof window.history.state === 'object'
+          ? { ...(window.history.state as Record<string, unknown>) }
+          : {};
+      const returnToOrderEntry =
+        hadHistoryEntry &&
+        !fromPopstate &&
+        currentState.rbMenuDialogFromOrder === true;
+      delete currentState.rbMenuDialogId;
+      delete currentState.rbMenuDialogFromOrder;
+      currentState.rbOrderForm = true;
+
+      if (returnToOrderEntry) {
+        ignoringNextPopstate = true;
+        pendingOrderProductId = orderProductId;
+        window.history.back();
+        return;
+      }
+
+      const nextUrl = new URL(window.location.href);
+      nextUrl.hash = 'pesan';
+      if (hadHistoryEntry && !fromPopstate) {
+        window.history.replaceState(currentState, '', nextUrl);
+      } else {
+        window.history.pushState(currentState, '', nextUrl);
+      }
+      revealOrderProduct(orderProductId);
+      return;
+    }
 
     if (Math.abs(window.scrollY - savedScrollY) > 1) {
       window.scrollTo({ top: savedScrollY, behavior: 'instant' });
@@ -1543,7 +1586,7 @@ export function initMenuCatalog(): void {
     }
   };
 
-  const closeDialog = (fromPopstate = false) => {
+  const closeDialog = (fromPopstate = false, orderProductId: string | null = null) => {
     if (!dialog.open || isClosing) {
       return;
     }
@@ -1555,7 +1598,7 @@ export function initMenuCatalog(): void {
     }
 
     if (reducedMotionQuery.matches) {
-      finishClose(fromPopstate);
+      finishClose(fromPopstate, orderProductId);
       return;
     }
 
@@ -1568,7 +1611,7 @@ export function initMenuCatalog(): void {
       settled = true;
       shell.removeEventListener('transitionend', onTransitionEnd);
       window.clearTimeout(timer);
-      finishClose(fromPopstate);
+      finishClose(fromPopstate, orderProductId);
     };
     const onTransitionEnd = (event: TransitionEvent) => {
       if (event.target === shell) {
@@ -1614,7 +1657,14 @@ export function initMenuCatalog(): void {
       window.history.state && typeof window.history.state === 'object'
         ? (window.history.state as Record<string, unknown>)
         : {};
-    window.history.pushState({ ...currentState, rbMenuDialogId: item.id }, '');
+    window.history.pushState(
+      {
+        ...currentState,
+        rbMenuDialogId: item.id,
+        rbMenuDialogFromOrder: isOrderHistoryEntry(),
+      },
+      '',
+    );
     hasHistoryEntry = true;
 
     closeButton.focus({ preventScroll: true });
@@ -1654,10 +1704,15 @@ export function initMenuCatalog(): void {
     closeDialog(false);
   });
 
-  [waLink, waCardLink].forEach((link) => {
-    link?.addEventListener('click', (event) => {
-      if (link.getAttribute('aria-disabled') === 'true' || !link.hasAttribute('href')) {
-        event.preventDefault();
+  [waLink, waCardLink].forEach((button) => {
+    button?.addEventListener('click', (event) => {
+      event.preventDefault();
+      if (button.disabled || button.getAttribute('aria-disabled') === 'true') {
+        return;
+      }
+      const item = itemsById.get(activeItemId);
+      if (item?.available) {
+        closeDialog(false, item.id);
       }
     });
   });
@@ -1665,6 +1720,11 @@ export function initMenuCatalog(): void {
   window.addEventListener('popstate', () => {
     if (ignoringNextPopstate) {
       ignoringNextPopstate = false;
+      if (pendingOrderProductId) {
+        const productId = pendingOrderProductId;
+        pendingOrderProductId = null;
+        revealOrderProduct(productId);
+      }
       return;
     }
 

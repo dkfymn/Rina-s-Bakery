@@ -97,8 +97,8 @@ const chat = whatsappUrl(store.whatsappE164);
     <div class="ticket">
       <Image src={logo} width={160} alt="Rina’s Bakery" loading="lazy" />
       <label for="order-preview">Pratinjau pesan</label>
-      <p id="preview-hint" role="status">Lengkapi pesanan untuk melihat dan mengedit pesan.</p>
-      <textarea id="order-preview" name="preview" rows="8" readonly required
+      <p id="preview-hint" role="status"></p>
+      <textarea id="order-preview" name="preview" rows="8" required
         aria-describedby="preview-hint preview-error"></textarea>
       <p class="error" id="preview-error"></p>
       <p class="error" role="alert" data-errors></p>
