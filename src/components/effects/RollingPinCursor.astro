@@ -1,0 +1,204 @@
+<span class="rolling-pin" aria-hidden="true" hidden>
+  <svg overflow="visible" width="32" height="32" viewBox="0 0 32 32" focusable="false">
+    <g class="sway" stroke-linejoin="round" stroke-linecap="round">
+      <g class="pin">
+        <g transform="translate(1 10) rotate(-45 1 16)">
+          <rect x="1" y="14" width="30" height="4" rx="2" fill="#b53d25" stroke="#fffdf7" stroke-width="3" />
+          <rect x="1" y="14" width="30" height="4" rx="2" fill="#b53d25" stroke="#3a2213" stroke-width="1.5" />
+          <rect x="7" y="10" width="18" height="12" rx="3" fill="#e59a38" stroke="#fffdf7" stroke-width="3" />
+          <rect x="7" y="10" width="18" height="12" rx="3" fill="#e59a38" stroke="#3a2213" stroke-width="1.5" />
+          <g class="barrel" transform="translate(10 16)" fill="none" stroke-width="1.4">
+            <path class="grain" style="--phase: 0deg" d="M0 0Q3 -1 6 0T12 0" stroke="#bd6024" />
+            <path class="grain" style="--phase: 90deg" d="M0 0H7M10 0H12" stroke="#ffce68" />
+            <path class="grain" style="--phase: 180deg" d="M0 0H3Q5 -1.6 7 0H12" stroke="#a95322" />
+            <path class="grain" style="--phase: 270deg" d="M0 0Q6 1.2 12 0" stroke="#ffcf79" />
+          </g>
+          <path d="M10 13h12" stroke="#fff1bf" stroke-width="1.6" />
+          <path d="M10 20h12" stroke="#b75a24" />
+          <path class="spark" d="M21 4Q21.5 9 26 9.5Q21.5 10 21 15Q20.5 10 16 9.5Q20.5 9 21 4Z"
+            fill="#fffdf7" stroke="#b75a24" stroke-width="0.9" />
+        </g>
+      </g>
+    </g>
+  </svg>
+</span>
+
+<script>
+  const cursor = document.querySelector<HTMLElement>('.rolling-pin');
+  if (cursor?.querySelector('svg')) mountCursor(cursor);
+
+  function mountCursor(cursor: HTMLElement) {
+    const pin = cursor.querySelector<SVGGElement>('.pin')!;
+    const barrel = cursor.querySelector<SVGGElement>('.barrel')!;
+    const enabled = matchMedia(
+      '(pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference)',
+    );
+    const native = 'input, textarea, select, [contenteditable], iframe, :disabled, [aria-disabled="true"]';
+    const interactive = 'a[href], button, summary, [role="button"], [role="link"]';
+    let target: Element | null = null;
+    let frame = 0;
+    let idleTimer = 0;
+    let x = 0;
+    let y = 0;
+    let lastX = 0;
+    let lastY = 0;
+    let lastTime = 0;
+    let tilt = 0;
+    let roll = 0;
+
+    function hide() {
+      if (!target) return;
+      cancelAnimationFrame(frame);
+      clearTimeout(idleTimer);
+      frame = 0;
+      cursor.hidden = true;
+      tilt = 0;
+      cursor.classList.remove('pressed', 'idle');
+      target.removeAttribute('data-pin-target');
+      target = null;
+    }
+
+    function paint(now: number) {
+      frame = 0;
+      if (!target?.isConnected) return hide();
+      // Only movement perpendicular to the resting axis turns the barrel.
+      const travel = cursor.hidden ? 0 : ((x - lastX) + (y - lastY)) * Math.SQRT1_2;
+      const dt = Math.max(1, Math.min(now - lastTime, 32));
+      lastX = x;
+      lastY = y;
+      lastTime = now;
+      const lean = Math.max(-10, Math.min(10, -12 * travel / dt));
+      tilt += (lean - tilt) * (1 - Math.exp(-dt / 55));
+      if (Math.abs(tilt) < 0.05) tilt = 0;
+      pin.style.rotate = `${tilt}deg`;
+      if (travel) {
+        roll = (roll + travel / 18) % (2 * Math.PI);
+        barrel.style.setProperty('--travel', `${roll}rad`);
+      }
+      if (tilt) frame = requestAnimationFrame(paint);
+
+      // Keep the left handle at the click point, aligned with the rotation origin.
+      cursor.style.transform = `translate3d(${x - 2}px, ${y - 26}px, 0)`;
+      if (cursor.hidden) cursor.hidden = false;
+      target.toggleAttribute('data-pin-target', true);
+    }
+
+    function track(event: PointerEvent) {
+      const el = event.target;
+      if (!enabled.matches || event.pointerType !== 'mouse' || !(el instanceof Element)) return hide();
+      if (el !== target) {
+        if (el.closest(native)) return hide();
+        target?.removeAttribute('data-pin-target');
+        target = el;
+        cursor.classList.toggle('interactive', Boolean(el.closest(interactive)));
+
+        // A modal dialog sits above every z-index outside it.
+        const layer = el.closest('dialog:modal') ?? document.body;
+        if (cursor.parentElement !== layer) layer.append(cursor);
+      }
+      cursor.classList.toggle('pressed', Boolean(event.buttons & 1));
+      clearTimeout(idleTimer);
+      cursor.classList.remove('idle');
+      if (!event.buttons) {
+        idleTimer = window.setTimeout(() => cursor.classList.add('idle'), 500);
+      }
+      x = event.clientX;
+      y = event.clientY;
+      if (!frame) frame = requestAnimationFrame(paint);
+    }
+
+    document.addEventListener('pointerover', track, true);
+    document.addEventListener('pointermove', track, true);
+    document.addEventListener('pointerdown', track, true);
+    document.addEventListener('pointerup', track, true);
+    document.addEventListener('pointerout', (event) => {
+      if (!event.relatedTarget) hide();
+    }, true);
+    document.addEventListener('pointercancel', hide, true);
+    window.addEventListener('blur', hide);
+    enabled.addEventListener('change', () => {
+      if (!enabled.matches) hide();
+    });
+  }
+</script>
+
+<style>
+  .rolling-pin {
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: 100;
+    pointer-events: none;
+    user-select: none;
+    line-height: 0;
+  }
+
+  :global(body:has(.rb-menu-cursor[data-cursor-active])) .rolling-pin {
+    visibility: hidden;
+  }
+
+  .sway, .pin {
+    transform-origin: 2px 26px;
+  }
+
+  @property --rb-pin-roll {
+    syntax: '<angle>';
+    inherits: true;
+    initial-value: 0deg;
+  }
+
+  /* Project the wood grain onto the front half of the cylinder. */
+  .grain {
+    /* Keep Chromium from dropping the SVG when the grain moves across its edge. */
+    will-change: transform;
+    --angle: calc(var(--phase) + var(--travel, 0rad) + var(--rb-pin-roll));
+    transform: translateY(calc(4.8px * sin(var(--angle)))) scaleY(max(0, cos(var(--angle))));
+    opacity: clamp(0, calc(3 * cos(var(--angle))), 1);
+  }
+
+  .spark {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Pause in place when the mouse moves so the handle never snaps back. */
+    .sway { animation: rock 3.6s ease-in-out infinite paused; }
+    .idle .sway { animation-play-state: running; }
+    .idle .spark { animation: sparkle 3.6s ease-in-out infinite; }
+    :global(body:has(.rb-menu-cursor[data-cursor-active])) .rolling-pin :is(.sway, .spark) {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes rock {
+    0%, 100% { --rb-pin-roll: 0deg; transform: rotate(0deg); }
+    24% { --rb-pin-roll: -150deg; transform: rotate(-14deg); }
+    65% { --rb-pin-roll: 180deg; transform: rotate(13deg); }
+  }
+
+  @keyframes sparkle {
+    0%, 12%, 36%, 100% { opacity: 0; transform: scale(0); }
+    24% { opacity: 1; transform: scale(1); }
+  }
+
+  .pin {
+    transition:
+      transform 280ms cubic-bezier(0.22, 1.55, 0.42, 1),
+      scale 240ms cubic-bezier(0.2, 1.7, 0.4, 1);
+  }
+
+  .interactive .pin {
+    transform: rotate(24deg);
+    scale: 1.06;
+  }
+
+  .pressed .pin {
+    scale: 0.86;
+    transition: scale 75ms ease-out, transform 180ms ease-out;
+  }
+
+  :global([data-pin-target]) {
+    cursor: none !important;
+  }
+</style>

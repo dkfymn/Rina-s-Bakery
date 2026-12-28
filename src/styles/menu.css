@@ -671,16 +671,6 @@ html.rb-dialog-lock {
   will-change: transform, opacity;
 }
 
-@media (pointer: fine) {
-  .rb-menu[data-cursor-ready='true']
-    .rb-menu-card:not(.rb-menu-card--unavailable),
-  .rb-menu[data-cursor-ready='true']
-    .rb-menu-card:not(.rb-menu-card--unavailable)
-    .rb-menu-trigger {
-    cursor: none;
-  }
-}
-
 .rb-menu-placeholder {
   position: relative;
   inline-size: 100%;
@@ -2437,12 +2427,6 @@ html.rb-dialog-lock {
 
 .rb-related-cursor {
   z-index: 60;
-}
-
-@media (pointer: fine) {
-  .rb-dialog[data-related-cursor-ready='true'] .rb-related-card {
-    cursor: none;
-  }
 }
 
 .rb-related-meta {
