@@ -1,8 +1,8 @@
 ---
 import "@fontsource-variable/fraunces";
+import "@fontsource-variable/fraunces/wght-italic.css";
 import "@fontsource-variable/plus-jakarta-sans";
 import { Image } from "astro:assets";
-import logoRina from "../../assets/images/logo-rina.webp";
 import decoPastel from "../../assets/images/deco-pastel.webp";
 import decoKueLapis from "../../assets/images/deco-kue-lapis.webp";
 
@@ -110,16 +110,7 @@ const poemPlain = poemLines
         <p class="comment__sign">
             <span class="wipe" data-sign-wipe>
                 <span class="wipe__in">
-                    <Image
-                        src={logoRina}
-                        alt="Rina’s Bakery"
-                        width={360}
-                        height={200}
-                        format="webp"
-                        quality={80}
-                        loading="lazy"
-                        decoding="async"
-                    />
+                    <span class="comment__sign-text">Mampir lagi, ya!</span>
                 </span>
             </span>
         </p>
@@ -279,14 +270,25 @@ const poemPlain = poemLines
     }
 
     .comment__sign {
-        width: min(70%, 360px);
+        width: fit-content;
+        max-width: 100%;
         margin: 24px -10px -12px auto;
         transform: rotate(-6deg);
     }
 
-    .comment__sign img {
-        width: 100%;
-        height: auto;
+    .comment__sign-text {
+        display: block;
+        width: auto;
+        color: var(--terracotta);
+        font-family:
+            "Fraunces Variable", Fraunces, Georgia, "Times New Roman", serif;
+        font-size: clamp(21px, 4.4vw, 38px);
+        font-style: italic;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.02em;
+        text-align: right;
+        white-space: nowrap;
     }
 
     .comment__photo {
