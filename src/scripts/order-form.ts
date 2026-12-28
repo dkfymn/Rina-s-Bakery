@@ -1,0 +1,148 @@
+import { getAvailableMenuItems } from '../data/menu';
+import { store } from '../data/store';
+import { whatsappUrl } from '../lib/contact-links';
+import { checkSchedule, orderMessage, orderUrl, todayInJakarta, validQuantity } from '../lib/order-message';
+
+const draftKey = 'rina-bakery:order:v1';
+
+export function initOrderForm(form: HTMLFormElement) {
+  const input = (name: string) => form.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+  const customer = input('customer');
+  const date = input('date');
+  const time = input('time');
+  const addressGroup = form.querySelector<HTMLElement>('[data-address]')!;
+  const address = form.querySelector<HTMLTextAreaElement>('[name="address"]')!;
+  const notes = form.querySelector<HTMLTextAreaElement>('[name="notes"]')!;
+  const preview = form.querySelector<HTMLTextAreaElement>('[name="preview"]')!;
+  const hint = form.querySelector<HTMLElement>('#preview-hint')!;
+  const initialHint = hint.textContent;
+  const hours = form.querySelector<HTMLElement>('#hours-hint')!;
+  const errorSummary = form.querySelector<HTMLElement>('[data-errors]')!;
+  const methods = [...form.querySelectorAll<HTMLInputElement>('[name="method"]')];
+  const products = getAvailableMenuItems().map(({ id, name }) => ({
+    name,
+    check: form.querySelector<HTMLInputElement>(`[name="product"][value="${id}"]`)!,
+    group: form.querySelector<HTMLElement>(`[data-quantity="${id}"]`)!,
+    qty: input(`qty-${id}`),
+  }));
+  const controls = [customer, date, time, address, notes, ...products.map(({ qty }) => qty)];
+  let submitted = false;
+  let generated = '';
+
+  function save() {
+    try {
+      sessionStorage.setItem(draftKey, JSON.stringify({
+        values: Object.fromEntries(controls.map(field => [field.name, field.value])),
+        selected: products.filter(p => p.check.checked).map(p => p.check.value),
+        method: methods.find(field => field.checked)?.value,
+        generated,
+        preview: preview.value,
+      }));
+    } catch {
+      // Private browsing or a full storage quota must not prevent an order.
+    }
+  }
+
+  function restore() {
+    try {
+      const draft = JSON.parse(sessionStorage.getItem(draftKey) ?? 'null');
+      if (!draft?.values || !Array.isArray(draft.selected)) return;
+      for (const field of controls) {
+        const value = draft.values[field.name];
+        if (typeof value === 'string') field.value = value;
+      }
+      for (const { check } of products) check.checked = draft.selected.includes(check.value);
+      for (const field of methods) field.checked = field.value === draft.method;
+      if (typeof draft.generated === 'string' && typeof draft.preview === 'string') {
+        generated = draft.generated;
+        preview.value = draft.preview;
+      }
+    } catch {
+      // Ignore unreadable drafts.
+    }
+  }
+
+  function update() {
+    let firstInvalid: HTMLElement | undefined;
+    function validate(field: HTMLInputElement | HTMLTextAreaElement, errorId: string, error: string) {
+      field.setCustomValidity(error);
+      if (error) firstInvalid ??= field;
+      const visible = submitted ? error : '';
+      if (visible) field.setAttribute('aria-invalid', 'true');
+      else field.removeAttribute('aria-invalid');
+      const message = form.querySelector<HTMLElement>(`#${errorId}`)!;
+      if (message.textContent !== visible) message.textContent = visible;
+    }
+
+    validate(customer, 'name-error', customer.value.trim() ? '' : 'Isi nama pemesan.');
+    const selected = products.filter(p => p.check.checked);
+    if (products.length) {
+      validate(products[0].check, 'products-error', selected.length ? '' : 'Pilih minimal satu jajanan.');
+    }
+    for (const { check, qty, group } of products) {
+      group.hidden = !check.checked;
+      qty.disabled = !check.checked;
+      validate(qty, `${qty.id}-error`, check.checked && !validQuantity(qty.value)
+        ? 'Isi jumlah dengan bilangan bulat minimal 1.' : '');
+    }
+
+    const slot = checkSchedule(store, date.value, time.value);
+    date.min = todayInJakarta();
+    if (hours.textContent !== slot.hint) hours.textContent = slot.hint;
+    validate(date, 'date-error', slot.dateError);
+    validate(time, 'time-error', slot.timeError);
+
+    const method = methods.find(field => field.checked)?.value;
+    validate(methods[0], 'method-error', method ? '' : 'Pilih cara terima pesanan.');
+    const cod = method === 'cod';
+    address.required = cod;
+    addressGroup.hidden = !cod;
+    address.disabled = !cod;
+    validate(address, 'address-error', cod && !address.value.trim() ? 'Isi alamat lengkap untuk COD.' : '');
+
+    const ready = !firstInvalid && selected.length > 0;
+    const message = ready ? orderMessage({
+      name: customer.value,
+      products: selected.map(p => ({ name: p.name, quantity: Number(p.qty.value) })),
+      day: slot.day,
+      time: time.value,
+      method: cod ? 'cod' : 'pickup',
+      address: address.value,
+      notes: notes.value,
+    }) : '';
+
+    // Keep manual edits on submit and reload, but never reuse a preview for different order details.
+    if (generated !== message || !ready) preview.value = message;
+    generated = message;
+    preview.readOnly = !ready;
+    const instructions = ready
+      ? 'Kamu bisa mengedit pesan di sini. Jika rincian pesanan berubah, pesan akan disusun ulang.'
+      : initialHint;
+    if (hint.textContent !== instructions) hint.textContent = instructions;
+    validate(preview, 'preview-error', ready && !preview.value.trim() ? 'Isi pesan untuk toko.' : '');
+    if (!firstInvalid) errorSummary.textContent = '';
+    return firstInvalid;
+  }
+
+  restore();
+  update();
+  form.addEventListener('input', () => {
+    update();
+    save();
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    submitted = true;
+    const invalid = update();
+    save();
+    if (invalid || !form.checkValidity()) {
+      errorSummary.textContent = 'Periksa kembali isian yang ditandai.';
+      invalid?.focus();
+      return;
+    }
+    const url = orderUrl(store.whatsappE164, preview.value);
+    if (url) window.open(url, '_blank', 'noopener,noreferrer');
+  });
+  form.noValidate = true;
+  form.querySelector('button')!.disabled = !products.length || !whatsappUrl(store.whatsappE164);
+}

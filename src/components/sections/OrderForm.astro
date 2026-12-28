@@ -1,0 +1,337 @@
+---
+import { Image } from 'astro:assets';
+import { getAvailableMenuItems } from '../../data/menu';
+import { MENU_PHOTOS } from '../../data/menu-images';
+import { store } from '../../data/store';
+import { whatsappUrl } from '../../lib/contact-links';
+import logo from '../../assets/images/logo-rina.webp';
+import SectionDivider from './SectionDivider.astro';
+
+const items = getAvailableMenuItems();
+const chat = whatsappUrl(store.whatsappE164);
+---
+
+<section id="pesan" aria-labelledby="order-title">
+  <SectionDivider edge="top" color="#4a2e1b" />
+  <h2 id="order-title">Pesan <em>jajanan</em></h2>
+  <p class="intro">Pilih jajanan favoritmu, lalu cek pesannya sebelum lanjut ke WhatsApp.</p>
+
+  <!-- Prevent native GET/POST of customer details if the client script fails. -->
+  <form id="order-form" method="dialog" aria-labelledby="order-title">
+    <div class="details">
+      <div>
+        <label for="order-name">Nama pemesan</label>
+        <input id="order-name" name="customer" required autocomplete="name" aria-describedby="name-error" />
+        <p class="error" id="name-error"></p>
+      </div>
+
+      <fieldset aria-describedby="products-error">
+        <legend>Pilih jajanan <span>Boleh lebih dari satu</span></legend>
+        <div class="choices">
+          {items.map(({ id, name }) => (
+            <label class="choice">
+              <input type="checkbox" name="product" value={id} aria-describedby="products-error" />
+              {MENU_PHOTOS[id] && <Image src={MENU_PHOTOS[id].image} width={88} alt="" loading="lazy" />}
+              {name}
+            </label>
+          ))}
+        </div>
+        <p id="products-error" class="error"></p>
+        {!items.length && <p>Belum ada jajanan yang tersedia.</p>}
+        <div class="quantities">
+          {items.map(({ id, name }) => (
+            <div hidden data-quantity={id}>
+              <label for={`qty-${id}`}>Jumlah {name}</label>
+              <input id={`qty-${id}`} name={`qty-${id}`} type="number" inputmode="numeric"
+                min="1" step="1" value="1" required disabled aria-describedby={`qty-${id}-error`} />
+              <p class="error" id={`qty-${id}-error`}></p>
+            </div>
+          ))}
+        </div>
+      </fieldset>
+
+      <div>
+        <div class="pair">
+          <div>
+            <label for="order-date">Tanggal dibutuhkan</label>
+            <input id="order-date" name="date" type="date" required aria-describedby="date-error hours-hint" />
+            <p class="error" id="date-error"></p>
+          </div>
+          <div>
+            <label for="order-time">Jam (WIB)</label>
+            <input id="order-time" name="time" type="time" required aria-describedby="time-error hours-hint" />
+            <p class="error" id="time-error"></p>
+          </div>
+        </div>
+        <p id="hours-hint" role="status"></p>
+      </div>
+
+      <fieldset aria-describedby="method-error">
+        <legend>Cara terima</legend>
+        <div class="pair">
+          <label class="choice">
+            <input type="radio" name="method" value="pickup" required aria-describedby="method-error" />
+            Ambil sendiri
+          </label>
+          <label class="choice">
+            <input type="radio" name="method" value="cod" required aria-describedby="method-error" />
+            COD area {store.codArea}
+          </label>
+        </div>
+        <p class="error" id="method-error"></p>
+      </fieldset>
+
+      <div hidden data-address>
+        <label for="order-address">Alamat lengkap di {store.codArea}</label>
+        <textarea id="order-address" name="address" rows="2" autocomplete="street-address"
+          disabled aria-describedby="address-error"></textarea>
+        <p class="error" id="address-error"></p>
+      </div>
+
+      <div>
+        <label for="order-notes">Catatan <span>Opsional</span></label>
+        <textarea id="order-notes" name="notes" rows="2" placeholder="Misalnya, tolong sertakan cabai"></textarea>
+      </div>
+    </div>
+
+    <div class="ticket">
+      <Image src={logo} width={160} alt="Rina’s Bakery" loading="lazy" />
+      <label for="order-preview">Pratinjau pesan</label>
+      <p id="preview-hint" role="status">Lengkapi pesanan untuk melihat dan mengedit pesan.</p>
+      <textarea id="order-preview" name="preview" rows="8" readonly required
+        aria-describedby="preview-hint preview-error"></textarea>
+      <p class="error" id="preview-error"></p>
+      <p class="error" role="alert" data-errors></p>
+      <button type="submit" disabled>
+        Kirim via WhatsApp
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 19 19 5M5 5h14v14" />
+        </svg>
+      </button>
+      {!chat && <p>Nomor WhatsApp toko belum dikonfirmasi.</p>}
+      <p>Pesanan baru masuk setelah toko mengonfirmasi lewat chat.</p>
+      <noscript>
+        {chat && <a href={chat} rel="noreferrer">Hubungi toko langsung lewat WhatsApp</a>}
+      </noscript>
+    </div>
+  </form>
+</section>
+
+<script>
+  import { initOrderForm } from '../../scripts/order-form';
+  const form = document.querySelector<HTMLFormElement>('#order-form');
+  if (form) initOrderForm(form);
+</script>
+
+<style>
+  section {
+    --ink: #3a2213;
+    --accent: #ae3823;
+    --paper: #fffdf7;
+    --display: 'Fraunces Variable', Georgia, serif;
+    container: order / inline-size;
+    position: relative;
+    padding: clamp(105px, 10vw, 148px) max(16px, 5vw) clamp(64px, 8vw, 112px);
+    background: #f6efe0;
+    color: var(--ink);
+    font: 500 1rem/1.5 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  h2, p, fieldset, legend { margin: 0; padding: 0; }
+  h2 {
+    text-align: center;
+    font: 750 clamp(2.3rem, 6.4vw, 5.75rem)/1 var(--display);
+    letter-spacing: -0.05em;
+  }
+  em { color: var(--accent); }
+  .intro {
+    margin: 16px auto clamp(32px, 4vw, 56px);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  form {
+    display: grid;
+    max-width: 1130px;
+    margin: auto;
+    align-items: start;
+    grid-template-columns: minmax(0, 1.45fr) minmax(330px, 1fr);
+    gap: clamp(36px, 6vw, 90px);
+  }
+  .details { display: grid; gap: 22px; }
+  fieldset { border: 0; min-width: 0; }
+  label, legend {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 750;
+  }
+  label span, legend span, #hours-hint {
+    color: #694c36;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  label span, legend span { display: inline-block; margin-left: 6px; }
+  #hours-hint:not(:empty), .error:not(:empty) { margin-top: 6px; }
+  .error { color: #a32316; font-weight: 700; font-size: 0.875rem; }
+
+  input, textarea, button {
+    font: inherit;
+    color: inherit;
+    scroll-margin-block: 110px;
+  }
+  input:not([type="checkbox"], [type="radio"]), textarea, .choice {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    border: 1px solid #9b846c;
+    border-radius: 14px;
+    background: var(--paper);
+    padding: 10px 14px;
+    transition: background 180ms, border-color 180ms;
+  }
+  textarea { display: block; resize: vertical; }
+  textarea::placeholder { color: #795f4c; }
+  .choices, .pair, .quantities {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .choice {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    gap: 9px;
+    font-size: 0.91rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .choices .choice { padding: 6px 10px; gap: 6px; }
+  .choice img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    transition: transform 180ms;
+  }
+  .choice input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .choices input { order: 1; margin-left: auto; }
+  .choice:has(:checked) {
+    background: #ffe3bb;
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .quantities > div:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr 84px;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .quantities label { margin: 0; font-size: 0.875rem; }
+  .quantities p { grid-column: 1 / -1; }
+  .details [aria-invalid="true"] { border-color: var(--accent); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .choice:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .ticket {
+    --padding: clamp(20px, 2.7vw, 40px);
+    position: relative;
+    padding: var(--padding);
+    text-align: center;
+    background: var(--paper);
+    box-shadow: 0 12px 32px #4a2e1b14;
+    font-size: 0.9rem;
+  }
+  .ticket::before, .ticket::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    height: 12px;
+    background: radial-gradient(circle at 50% 100%, var(--paper) 10px, transparent 11px) 50% 0 / 22px 12px;
+  }
+  .ticket::before { top: -11px; }
+  .ticket::after { bottom: -11px; transform: rotate(180deg); }
+  .ticket img { width: 108px; height: auto; }
+  .ticket label {
+    margin: 18px 0 8px;
+    padding-top: 20px;
+    border-top: 2px dashed #ddc9ad;
+    font: 720 clamp(1.6rem, 2.5vw, 2rem)/1.1 var(--display);
+    letter-spacing: -0.03em;
+  }
+  .ticket textarea {
+    margin-top: 20px;
+    background: #fcf8ef;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .ticket textarea:read-write {
+    field-sizing: content;
+    min-height: 14rem;
+    max-height: 55vh;
+  }
+  .ticket textarea:read-only {
+    border-color: transparent;
+    background: repeating-linear-gradient(transparent 0 29px, #ede1cc 29px 30px);
+    resize: none;
+  }
+  .ticket button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    margin: 22px 0 12px;
+    border: 0;
+    border-radius: 999px;
+    padding: 16px 12px;
+    cursor: pointer;
+    color: var(--paper);
+    background: var(--accent);
+    font-weight: 750;
+    font-size: 1rem;
+    transition: background 200ms, transform 200ms;
+  }
+  button svg { flex: none; }
+  .ticket button:disabled { background: #735b48; cursor: not-allowed; }
+  .ticket button:enabled:is(:hover, :focus-visible, :active) { background: var(--ink); }
+  .ticket button:enabled:active { transform: scale(0.98); }
+  .choice:active { border-color: var(--accent); }
+  @media (hover: hover) {
+    .choice:hover { border-color: var(--ink); }
+    .choice:hover img { transform: rotate(-6deg) scale(1.08); }
+  }
+  @media (min-height: 791px) {
+    @container order (width > 51rem) {
+      .ticket { position: sticky; top: 94px; }
+    }
+  }
+  @container order (max-width: 63rem) {
+    .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container order (max-width: 51rem) {
+    form { max-width: 640px; grid-template-columns: minmax(0, 1fr); }
+  }
+  @container order (max-width: 31rem) {
+    .quantities, .pair { grid-template-columns: minmax(0, 1fr); }
+    .choices .choice { font-size: 0.825rem; padding: 6px; }
+    .choice img { width: 32px; height: 32px; }
+    .intro { font-size: 0.9375rem; }
+  }
+  @container order (max-width: 21rem) {
+    .choice img { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ticket button, .choice, .choice img, input:not([type="checkbox"], [type="radio"]), textarea { transition: none; }
+    .choice:hover img, .ticket button:enabled:active { transform: none; }
+  }
+</style>
