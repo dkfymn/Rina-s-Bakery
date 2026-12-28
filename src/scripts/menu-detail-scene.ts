@@ -21,8 +21,8 @@ import {
   type Object3D,
   type Texture,
 } from 'three';
-import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import type { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import type { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 export type DetailLoadProgress = {
   loaded: number;
@@ -56,8 +56,12 @@ const ZOOM_SCROLL_DELTA = 0.11;
 let sharedLoader: GLTFLoader | null = null;
 let sharedDracoLoader: DRACOLoader | null = null;
 
-function getGltfLoader(): GLTFLoader {
+async function getGltfLoader(): Promise<GLTFLoader> {
   if (!sharedLoader) {
+    const [{ DRACOLoader }, { GLTFLoader }] = await Promise.all([
+      import('three/addons/loaders/DRACOLoader.js'),
+      import('three/addons/loaders/GLTFLoader.js'),
+    ]);
     sharedDracoLoader = new DRACOLoader();
     sharedDracoLoader.setDecoderPath('/draco/');
     sharedLoader = new GLTFLoader();
@@ -315,58 +319,60 @@ export function createDetailScene(
     failOnce('model-load-timeout');
   }, LOAD_TIMEOUT_MS);
 
-  const loader = getGltfLoader();
-  loader.load(
-    modelUrl,
-    (gltf) => {
-      if (disposed || failed) {
-        disposeObjectTree(gltf.scene);
-        return;
-      }
+  void getGltfLoader().then(loader => {
+    if (disposed || failed) return;
+    loader.load(
+      modelUrl,
+      (gltf) => {
+        if (disposed || failed) {
+          disposeObjectTree(gltf.scene);
+          return;
+        }
 
-      window.clearTimeout(timeoutId);
-      const root = gltf.scene;
-      modelRoot = root;
+        window.clearTimeout(timeoutId);
+        const root = gltf.scene;
+        modelRoot = root;
 
-      const box = new Box3().setFromObject(root);
-      const size = new Vector3();
-      const center = new Vector3();
-      box.getSize(size);
-      box.getCenter(center);
+        const box = new Box3().setFromObject(root);
+        const size = new Vector3();
+        const center = new Vector3();
+        box.getSize(size);
+        box.getCenter(center);
 
-      const maxDim = Math.max(size.x, size.y, size.z, 0.001);
-      const scale = 1 / maxDim;
-      root.scale.setScalar(scale);
-      root.position.set(
-        -center.x * scale,
-        -center.y * scale,
-        -center.z * scale,
-      );
-      modelSize = size.clone().multiplyScalar(scale);
+        const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+        const scale = 1 / maxDim;
+        root.scale.setScalar(scale);
+        root.position.set(
+          -center.x * scale,
+          -center.y * scale,
+          -center.z * scale,
+        );
+        modelSize = size.clone().multiplyScalar(scale);
 
-      pivot.add(root);
-      ready = true;
-      currentProgress = targetProgress;
-      resize();
-      pivot.rotation.set(0, computeScrollYaw(currentProgress), 0);
-      applyCameraPose(currentProgress);
-      renderer.render(scene, camera);
-      onReady();
-    },
-    (event) => {
-      if (disposed || failed || ready) {
-        return;
-      }
-      onProgress({
-        loaded: event.loaded ?? 0,
-        total: event.total ?? 0,
-        computable: Boolean(event.lengthComputable && event.total > 0),
-      });
-    },
-    () => {
-      failOnce('model-load-failed');
-    },
-  );
+        pivot.add(root);
+        ready = true;
+        currentProgress = targetProgress;
+        resize();
+        pivot.rotation.set(0, computeScrollYaw(currentProgress), 0);
+        applyCameraPose(currentProgress);
+        renderer.render(scene, camera);
+        onReady();
+      },
+      (event) => {
+        if (disposed || failed || ready) {
+          return;
+        }
+        onProgress({
+          loaded: event.loaded ?? 0,
+          total: event.total ?? 0,
+          computable: Boolean(event.lengthComputable && event.total > 0),
+        });
+      },
+      () => {
+        failOnce('model-load-failed');
+      },
+    );
+  }).catch(() => failOnce('model-load-failed'));
 
   const dispose = () => {
     if (disposed) {
