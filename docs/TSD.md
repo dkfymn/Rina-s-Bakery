@@ -208,7 +208,7 @@ Urutan kronologis; item akhir berlabel `Sekarang`. Tahun, foto, dan cerita tidak
 - Hover/focus tombol: sedikit perubahan elevasi/warna; foto/kartu: tilt maksimal kecil (sekitar 3–5 derajat) dan shadow. Pada layar sentuh gunakan state active/tap, bukan hover yang menetap.
 - GSAP/ScrollTrigger hanya untuk proses, hero, dan FLIP/open-close dialog; inisialisasi setelah client load dan teardown listener saat komponen dibuang.
 - Respect `prefers-reduced-motion`: hilangkan parallax/tilt, durasi transisi, dan scrubbing; tetap tampilkan semua state/konten.
-- Kursor desktop: elemen SVG penggulung adonan kecil dengan ujung/pointer tip yang jelas; ikuti pointer memakai `requestAnimationFrame`, rotasi/scale kecil pada link/button. Gunakan hanya `pointer: fine`, sembunyikan di touch. Saat pointer berada pada `input`, `textarea`, `select`, atau `contenteditable`, kembalikan cursor native teks. Jangan menutup label/teks; gunakan cursor native jika JS gagal.
+- Kursor desktop: elemen SVG penggulung adonan kecil dengan hotspot di pusat penggulung agar klik tepat sasaran dan tetap jelas; ikuti pointer memakai `requestAnimationFrame`, rotasi/scale kecil pada link/button. Gunakan hanya `pointer: fine`, sembunyikan di touch. Saat pointer berada pada `input`, `textarea`, `select`, atau `contenteditable`, kembalikan cursor native teks. Jangan menutup label/teks; gunakan cursor native jika JS gagal.
 - Aksi yang bisa ditekan tetap memiliki focus-visible yang terlihat; kursor dekoratif `aria-hidden` dan `pointer-events: none`.
 
 ## 7. Performa, responsif, aksesibilitas, SEO
