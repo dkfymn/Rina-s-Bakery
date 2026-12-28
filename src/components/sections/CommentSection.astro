@@ -90,9 +90,6 @@ const poemPlain = poemLines
             <h2 id="comment-title" class="comment__word">
                 Rina’s
             </h2>
-            <p class="comment__phon">
-                <span>[RI-NA’S]</span> nomina • <em>khas Tulungagung</em>
-            </p>
         </header>
 
         <p
@@ -101,11 +98,6 @@ const poemPlain = poemLines
             aria-label={poemPlain}
             set:html={poemHtml}
         />
-
-        <p class="comment__syn">
-            <strong>Sinonim:</strong>
-            <mark>jajan pasar</mark>, rasa rumahan, kenangan manis
-        </p>
 
         <p class="comment__sign">
             <span class="wipe" data-sign-wipe>
@@ -221,25 +213,6 @@ const poemPlain = poemLines
         color: var(--cocoa-800);
     }
 
-    .comment__phon {
-        margin: 0;
-        font-family:
-            "Plus Jakarta Sans Variable",
-            "Plus Jakarta Sans",
-            system-ui,
-            -apple-system,
-            sans-serif;
-        font-size: clamp(12px, 0.5vw + 9px, 15px);
-        font-weight: 700;
-        line-height: 1.2;
-        text-transform: uppercase;
-    }
-
-    .comment__phon em {
-        font-style: italic;
-        color: var(--terracotta);
-    }
-
     .comment__text {
         margin: 26px 0 0;
         color: var(--cocoa-800);
@@ -248,21 +221,10 @@ const poemPlain = poemLines
         line-height: 1.25;
     }
 
-    .comment__text mark,
-    .comment__syn mark {
+    .comment__text mark {
         padding: 0;
         background: transparent;
         color: var(--terracotta);
-    }
-
-    .comment__syn {
-        margin: 22px 0 0;
-        font-size: clamp(16px, 0.6vw + 12px, 20px);
-        font-weight: 500;
-    }
-
-    .comment__syn strong {
-        font-weight: 700;
     }
 
     .comment__sign {
