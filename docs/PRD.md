@@ -107,7 +107,7 @@ Acceptance criteria:
 - AC4.2: Kartu memberi efek 3D (miring atau terangkat) saat disorot atau disentuh.
 - AC4.3: Menekan kartu membukanya menjadi layar penuh dengan animasi yang mulus dan tanpa kedipan.
 - AC4.4: Tampilan layar penuh berisi foto, nama, harga, deskripsi singkat, daftar bahan, dan info alergen (misalnya telur, susu, gluten, kacang).
-- AC4.5: Ada satu tombol besar **Pesan via WhatsApp** yang membuka chat dengan teks siap kirim sesuai produk yang dibuka: “Halo, saya mau pesan [nama produk]. Jumlahnya: ”
+- AC4.5: Tombol besar **Pesan via WhatsApp** di detail produk menutup dialog dan mengarahkan pengunjung ke form pemesanan `#pesan` di halaman yang sama, tanpa langsung membuka WhatsApp atau tab baru. Produk yang sedang dibuka otomatis tercentang dengan jumlah awal 1; jika produk itu sudah tercentang, jumlah sebelumnya dipertahankan. Produk lain dan seluruh isian form sebelumnya tidak berubah. Perilaku ini juga berlaku setelah pengunjung berpindah produk lewat rekomendasi di dalam dialog.
 - AC4.6: Detail bisa ditutup lewat tombol tutup atau tombol kembali di HP, lalu pengunjung kembali ke posisi menu sebelumnya.
 - AC4.7: Produk yang sedang tidak tersedia diberi label yang jelas, tombol pesannya nonaktif, dan tidak bisa dipilih di form.
 - AC4.8: Gaya tampilan mengikuti referensi: foto produk menonjol, nama berukuran besar, dan keterangan singkat yang ceria.
@@ -167,7 +167,7 @@ Referensi: [bar-topas.ch](https://bar-topas.ch/)
 
 - AC7.1: Isian wajib yang kosong diberi pesan yang jelas, dan WhatsApp belum dibuka.
 - AC7.2: Setelah form lengkap, tombol **Kirim via WhatsApp** membuka chat toko dengan pesan yang sudah tersusun rapi.
-- AC7.3: Pengunjung masih bisa membaca dan mengubah pesan sebelum mengirimnya.
+- AC7.3: Pratinjau pesan langsung diperbarui secara real-time saat pengunjung memilih produk atau mengubah isian—termasuk jumlah, nama, tanggal, jam, cara terima, alamat, dan catatan—meski form belum lengkap. Pratinjau hanya menampilkan informasi yang sudah diisi tanpa nilai rekaan. Pengunjung masih bisa membaca dan mengubah pesan sebelum mengirimnya, dan validasi tetap wajib sebelum membuka WhatsApp.
 - AC7.4: Ada keterangan bahwa pesanan baru dianggap masuk setelah dikonfirmasi toko lewat chat.
 - AC7.5: Kalau pengunjung kembali ke website, isian form masih ada.
 

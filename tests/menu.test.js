@@ -1,11 +1,8 @@
 import { expect, test } from 'bun:test';
 import {
   MENU_ITEMS,
-  buildMenuWhatsAppUrl,
-  buildProductOrderText,
   formatMenuPrice,
   getAvailableMenuItems,
-  isValidWhatsAppE164,
 } from '../src/data/menu';
 
 test('MENU_ITEMS contains 9 unique products without category field', () => {
@@ -43,29 +40,12 @@ test('getAvailableMenuItems only keeps available items', () => {
   ]);
 });
 
-test('buildProductOrderText matches PRD AC4.5 format', () => {
-  expect(buildProductOrderText('Pastel')).toBe(
-    'Halo, saya mau pesan Pastel. Jumlahnya: ',
-  );
-});
-
-test('isValidWhatsAppE164 and buildMenuWhatsAppUrl validate number and availability', () => {
-  expect(isValidWhatsAppE164(null)).toBe(false);
-  expect(isValidWhatsAppE164('')).toBe(false);
-  expect(isValidWhatsAppE164('+628123456789')).toBe(false);
-  expect(isValidWhatsAppE164('08123456789')).toBe(false);
-  expect(isValidWhatsAppE164('123')).toBe(false);
-  expect(isValidWhatsAppE164('6281331770225')).toBe(true);
-
-  expect(
-    buildMenuWhatsAppUrl({ name: 'Pastel', available: false }, '6281331770225'),
-  ).toBeNull();
-  expect(
-    buildMenuWhatsAppUrl({ name: 'Pastel', available: true }, '08123456789'),
-  ).toBeNull();
-  expect(
-    buildMenuWhatsAppUrl({ name: 'Pastel', available: true }, '6281331770225'),
-  ).toBe(
-    'https://wa.me/6281331770225?text=Halo%2C%20saya%20mau%20pesan%20Pastel.%20Jumlahnya%3A%20',
-  );
+test('unavailable items stay excluded from order form choices', () => {
+  const sample = MENU_ITEMS.map((item, index) => ({
+    ...item,
+    available: index === 3 ? false : item.available,
+  }));
+  const available = getAvailableMenuItems(sample);
+  expect(available).toHaveLength(8);
+  expect(available.some((item) => item.id === MENU_ITEMS[3].id)).toBe(false);
 });
