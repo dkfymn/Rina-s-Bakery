@@ -26,7 +26,9 @@ import SectionDivider from "../components/sections/SectionDivider.astro";
         </div>
         <div class="history-boundary">
             <HistorySection />
-            <SectionDivider color="#4a2e1b" />
+            <div class="history-wave">
+                <SectionDivider color="#4a2e1b" />
+            </div>
         </div>
         <ContactSection />
     </main>
@@ -38,6 +40,12 @@ import SectionDivider from "../components/sections/SectionDivider.astro";
     .menu-boundary,
     .history-boundary {
         position: relative;
+    }
+
+    .history-wave {
+        position: relative;
+        height: clamp(52px, 5vw, 72px);
+        background: #e59a38;
     }
 
     :global(.hero .wave),

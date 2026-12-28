@@ -1,5 +1,8 @@
 const SCROLL_END_TOLERANCE = 1;
 const ACTIVE_PAGE_RATIO = 0.45;
+const HOLD_RATIO = 0.16;
+const HOLD_MIN = 72;
+const HOLD_MAX = 160;
 
 export function enhanceHistory(root: HTMLElement) {
   const stage = root.querySelector<HTMLElement>('[data-history-stage]');
@@ -28,6 +31,7 @@ export function enhanceHistory(root: HTMLElement) {
   let frame = 0;
   let layoutFrame = 0;
   let currentTravel = 0;
+  let currentHold = 0;
   let currentX = 0;
   let stageWidth = 0;
 
@@ -81,16 +85,20 @@ export function enhanceHistory(root: HTMLElement) {
 
   const measurePinned = () => {
     stageWidth = stage.clientWidth;
+    const stageHeight = stage.clientHeight;
     currentTravel = Math.max(0, track.scrollWidth - stageWidth);
+    currentHold = clamp(stageHeight * HOLD_RATIO, HOLD_MIN, HOLD_MAX);
     root.style.setProperty('--history-travel', `${currentTravel}px`);
+    root.style.setProperty('--history-hold', `${currentHold}px`);
   };
 
   const updatePinnedProgress = () => {
     const rect = root.getBoundingClientRect();
+    const scrolled = -rect.top;
     const progress =
       currentTravel <= SCROLL_END_TOLERANCE
         ? 0
-        : clamp(-rect.top / currentTravel, 0, 1);
+        : clamp((scrolled - currentHold) / currentTravel, 0, 1);
 
     currentX = progress * currentTravel;
     track.style.transform = `translate3d(${-currentX}px, 0, 0)`;
@@ -107,7 +115,7 @@ export function enhanceHistory(root: HTMLElement) {
     const sectionTop = root.getBoundingClientRect().top + window.scrollY;
 
     window.scrollTo({
-      top: sectionTop + targetX,
+      top: sectionTop + currentHold + targetX,
       behavior: prefersReducedMotion() ? 'auto' : 'smooth',
     });
   };
@@ -204,7 +212,9 @@ export function enhanceHistory(root: HTMLElement) {
       updatePinnedProgress();
     } else {
       root.style.removeProperty('--history-travel');
+      root.style.removeProperty('--history-hold');
       currentTravel = 0;
+      currentHold = 0;
       stageWidth = 0;
       activeIndex = 0;
       updateFallbackScroll();

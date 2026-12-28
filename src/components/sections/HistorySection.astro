@@ -317,7 +317,10 @@ const introLines = ["Perjalanan", "Rina’s", "Bakery"];
     }
 
     .history.is-pinned {
-        height: calc(100svh + var(--history-travel, 0px));
+        height: calc(
+            100svh + var(--history-travel, 0px) + var(--history-hold, 0px) +
+                var(--history-hold, 0px)
+        );
     }
 
     .history__stage {
