@@ -36,7 +36,7 @@ export function enhanceHeader(header: HTMLElement) {
 
   const links = [...menu.querySelectorAll<HTMLAnchorElement>('a[href]')];
 
-  function setOpen(open: boolean, restoreFocus = false) {
+  const setOpen = (open: boolean, restoreFocus = false) => {
     toggle.setAttribute('aria-expanded', String(open));
     menu.toggleAttribute('hidden', !open);
     if (open) {
@@ -44,7 +44,7 @@ export function enhanceHeader(header: HTMLElement) {
     } else if (restoreFocus) {
       toggle.focus({ preventScroll: true });
     }
-  }
+  };
 
   toggle.addEventListener('click', () => {
     setOpen(toggle.getAttribute('aria-expanded') !== 'true');

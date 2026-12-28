@@ -1,4 +1,7 @@
+import { createFloatingCursor } from './floating-cursor';
+
 export function enhanceHero(hero: HTMLElement) {
+  const stopCursor = mountScrollCursor(hero);
   const stopScene = mountScene(hero);
   const removal = new MutationObserver(() => {
     if (!hero.isConnected) cleanup();
@@ -10,10 +13,47 @@ export function enhanceHero(hero: HTMLElement) {
   function cleanup() {
     removal.disconnect();
     window.removeEventListener('pagehide', onPageHide);
+    stopCursor();
     stopScene?.();
   }
   window.addEventListener('pagehide', onPageHide);
   return cleanup;
+}
+
+function mountScrollCursor(hero: HTMLElement) {
+  const cue = hero.querySelector<HTMLElement>('.scroll-cue')!;
+  const badge = hero.querySelector<HTMLElement>('[data-scroll-cursor]')!;
+  const enabled = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  const cursor = createFloatingCursor(badge, true);
+  const controller = new AbortController();
+  const { signal } = controller;
+
+  function hide() {
+    cue.removeAttribute('data-cursor-active');
+    cursor.hide();
+  }
+  function track(event: PointerEvent) {
+    if (!enabled.matches || event.pointerType === 'touch') return hide();
+    if (cue.hasAttribute('data-cursor-active')) {
+      cursor.move(event.clientX, event.clientY);
+    } else {
+      cue.setAttribute('data-cursor-active', '');
+      cursor.show(event.clientX, event.clientY);
+    }
+  }
+
+  cue.addEventListener('pointerenter', track, { signal });
+  cue.addEventListener('pointermove', track, { signal });
+  cue.addEventListener('pointerleave', hide, { signal });
+  cue.addEventListener('pointercancel', hide, { signal });
+  cue.addEventListener('click', hide, { signal });
+  enabled.addEventListener('change', hide, { signal });
+  window.addEventListener('scroll', hide, { passive: true, signal });
+  window.addEventListener('blur', hide, { signal });
+  return () => {
+    controller.abort();
+    hide();
+  };
 }
 
 function mountScene(hero: HTMLElement) {
