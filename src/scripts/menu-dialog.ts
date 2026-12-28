@@ -746,7 +746,6 @@ export function initMenuCatalog(): void {
   const shell = dialog.querySelector<HTMLElement>('.rb-dialog-shell');
   const scrollEl = dialog.querySelector<HTMLElement>('[data-dialog-scroll]');
   const closeButton = dialog.querySelector<HTMLButtonElement>('[data-dialog-close]');
-  const logoLink = dialog.querySelector<HTMLAnchorElement>('[data-dialog-logo]');
   const allMenuButton = dialog.querySelector<HTMLButtonElement>('[data-dialog-all-menu]');
   const progressFillEl = dialog.querySelector<HTMLElement>('[data-dialog-progress]');
   const spinButton = dialog.querySelector<HTMLButtonElement>('[data-dialog-spin]');
@@ -1637,10 +1636,6 @@ export function initMenuCatalog(): void {
   });
 
   closeButton.addEventListener('click', () => closeDialog(false));
-  logoLink?.addEventListener('click', (event) => {
-    event.preventDefault();
-    closeDialog(false);
-  });
   allMenuButton?.addEventListener('click', () => closeDialog(false));
 
   dialog.addEventListener('click', (event) => {
