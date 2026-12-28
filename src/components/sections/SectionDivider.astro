@@ -1,0 +1,49 @@
+---
+interface Props {
+    color: string;
+    edge?: "top" | "bottom";
+}
+
+const { color, edge = "bottom" } = Astro.props;
+---
+
+<div
+    class:list={["section-divider", `section-divider--${edge}`]}
+    style={`--section-divider-color: ${color};`}
+    aria-hidden="true"
+>
+    <svg viewBox="0 0 1440 80" preserveAspectRatio="none" focusable="false">
+        <path d="M0 0H1440V40C1320 70 1200 80 1080 44C960 8 840 4 720 40C600 76 480 80 360 44C240 8 120 4 0 40Z" />
+    </svg>
+</div>
+
+<style>
+    .section-divider {
+        position: absolute;
+        inset-inline: 0;
+        z-index: 2;
+        height: clamp(52px, 5vw, 72px);
+        color: var(--section-divider-color);
+        line-height: 0;
+        pointer-events: none;
+    }
+
+    .section-divider--top {
+        inset-block-start: -1px;
+    }
+
+    .section-divider--bottom {
+        inset-block-end: -1px;
+    }
+
+    .section-divider svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        fill: currentColor;
+    }
+
+    .section-divider--bottom svg {
+        transform: scaleY(-1);
+    }
+</style>

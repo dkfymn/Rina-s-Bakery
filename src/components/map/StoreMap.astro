@@ -143,8 +143,8 @@ const locationKnown = store.map.lat !== null && store.map.lng !== null;
             class="store-map__donut"
             src={donutMapUrl}
             alt=""
-            width="2048"
-            height="2048"
+            width="1024"
+            height="1024"
             loading="lazy"
             decoding="async"
         />
@@ -430,18 +430,13 @@ const locationKnown = store.map.lat !== null && store.map.lng !== null;
 
     .store-map__donut-badge {
         position: absolute;
-        right: -64px;
-        bottom: -64px;
+        right: -60px;
+        bottom: -60px;
         z-index: 4;
         display: grid;
         place-items: center;
-        width: 144px;
-        height: 144px;
-        padding: 12px;
-        box-sizing: border-box;
-        border-radius: 50%;
-        background: #f5e6c8;
-        box-shadow: 0 8px 18px rgba(74, 46, 27, 0.22);
+        width: 200px;
+        height: 200px;
         pointer-events: none;
         user-select: none;
     }
@@ -633,6 +628,12 @@ const locationKnown = store.map.lat !== null && store.map.lng !== null;
         }
     }
 
+    @media (min-width: 1024px) and (max-width: 1399px) {
+        .store-map__donut-badge {
+            right: -24px;
+        }
+    }
+
     @media (max-width: 1023px) {
         .store-map {
             padding: 4px;
@@ -699,11 +700,10 @@ const locationKnown = store.map.lat !== null && store.map.lng !== null;
         }
 
         .store-map__donut-badge {
-            right: 4px;
-            bottom: -48px;
-            width: 96px;
-            height: 96px;
-            padding: 8px;
+            right: -15px;
+            bottom: -41px;
+            width: 138px;
+            height: 138px;
         }
     }
 
@@ -797,6 +797,153 @@ const locationKnown = store.map.lat !== null && store.map.lng !== null;
         .store-map--motion .store-map__ripple {
             opacity: 0;
             animation: none;
+        }
+    }
+
+    @supports (width: 1cqw) {
+        .store-map {
+            container-type: inline-size;
+            container-name: store-map;
+            padding: clamp(4px, 1.33vw, 8px);
+            border-radius: clamp(16px, 4.3vw, 28px);
+        }
+
+        .store-map__viewport {
+            border-radius: clamp(12px, 3.33cqw, 20px);
+        }
+
+        .store-map__place-dot {
+            left: -0.67cqw;
+            top: -0.67cqw;
+            width: clamp(6px, 1.33cqw, 8px);
+            height: clamp(6px, 1.33cqw, 8px);
+            border-width: clamp(1px, 0.33cqw, 2px);
+        }
+
+        .store-map__place-name {
+            left: 1.83cqw;
+            max-width: 23cqw;
+            padding: clamp(2px, 0.5cqw, 3px) clamp(4px, 1.17cqw, 7px);
+            border-radius: clamp(4px, 1.17cqw, 7px);
+            font-size: clamp(8px, 1.67cqw, 10px);
+        }
+
+        .store-map__place--left .store-map__place-name {
+            right: 1.83cqw;
+        }
+
+        .store-map__place--above .store-map__place-name {
+            bottom: 1.83cqw;
+        }
+
+        .store-map__pin {
+            left: -3.67cqw;
+            width: clamp(24px, 7.33cqw, 44px);
+            height: clamp(32px, 9.33cqw, 56px);
+            padding-top: clamp(6px, 1.5cqw, 9px);
+            font-size: clamp(14px, 3.33cqw, 20px);
+        }
+
+        .store-map__bubble {
+            right: 3.33cqw;
+            bottom: 6.67cqw;
+            padding: clamp(5px, 1.33cqw, 8px) clamp(8px, 2.33cqw, 14px);
+            border-radius: clamp(10px, 2.67cqw, 16px) clamp(10px, 2.67cqw, 16px)
+                4px clamp(10px, 2.67cqw, 16px);
+            font-size: clamp(14px, 3.33cqw, 20px);
+        }
+
+        .store-map__bubble small {
+            font-size: clamp(8px, 1.67cqw, 10px);
+        }
+
+        .store-map__ripple {
+            left: -4cqw;
+            top: -1.33cqw;
+            width: 8cqw;
+            height: 2.67cqw;
+            border-width: clamp(1px, 0.33cqw, 2px);
+        }
+
+        .store-map__fallback-card {
+            max-width: clamp(160px, 41.67cqw, 250px);
+            padding: clamp(12px, 2.67cqw, 16px) clamp(14px, 3.33cqw, 20px);
+            border-radius: clamp(12px, 2.67cqw, 16px);
+        }
+
+        .store-map__fallback-pin {
+            width: clamp(32px, 6.67cqw, 40px);
+            height: clamp(32px, 6.67cqw, 40px);
+            font-size: clamp(18px, 3.33cqw, 20px);
+        }
+
+        .store-map__fallback-title {
+            font-size: clamp(16px, 3.33cqw, 20px);
+        }
+
+        .store-map__fallback-text {
+            font-size: clamp(10px, 2cqw, 12px);
+        }
+
+        .store-map__donut-badge {
+            right: clamp(-60px, -10cqw, -15px);
+            bottom: clamp(-60px, -10cqw, -15px);
+            width: clamp(100px, 33.33cqw, 200px);
+            height: clamp(100px, 33.33cqw, 200px);
+        }
+
+        .store-map__credit {
+            left: 1.67cqw;
+            right: auto;
+            bottom: 1.67cqw;
+            gap: 0.67cqw;
+            padding: 0.5cqw 1.67cqw;
+            border-radius: 1cqw;
+            font-size: clamp(8px, 1.67cqw, 10px);
+        }
+
+        .store-map__place--masjid {
+            display: block;
+        }
+
+        @container store-map (max-width: 420px) {
+            .store-map__place--masjid {
+                display: none;
+            }
+
+            .store-map__place-name {
+                max-width: clamp(76px, 25.64cqw, 100px);
+            }
+
+            .store-map__place--above .store-map__place-name {
+                bottom: 6.15cqw;
+            }
+
+            .store-map__place--kantor .store-map__place-name {
+                left: 50%;
+                right: auto;
+                top: auto;
+                bottom: 6.67cqw;
+                transform: translateX(-50%);
+                text-align: center;
+            }
+
+            .store-map__bubble {
+                --bubble-rotate: 2deg;
+                left: 5.64cqw;
+                right: auto;
+                bottom: 9.23cqw;
+                border-radius: clamp(10px, 2.67cqw, 12px)
+                    clamp(10px, 2.67cqw, 12px) clamp(10px, 2.67cqw, 12px) 3px;
+                transform-origin: 0% 100%;
+            }
+
+            .store-map__credit {
+                left: 1.54cqw;
+                right: auto;
+                font-size: clamp(8px, 2.3cqw, 9px);
+                line-height: 1.3;
+            }
         }
     }
 </style>

@@ -1,16 +1,41 @@
 ---
-import Menu from '../components/Menu.astro';
-import ContactSection from '../components/sections/ContactSection.astro';
-import HeroSection from '../components/sections/HeroSection.astro';
-import ProcessSection from '../components/sections/ProcessSection.astro';
-import Layout from '../layouts/Layout.astro';
+import Menu from "../components/Menu.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import ContactSection from "../components/sections/ContactSection.astro";
+import HeroSection from "../components/sections/HeroSection.astro";
+import ProcessSection from "../components/sections/ProcessSection.astro";
+import Layout from "../layouts/Layout.astro";
+import SectionDivider from "../components/sections/SectionDivider.astro";
 ---
 
 <Layout>
-	<main id="top">
-		<HeroSection />
-		<ProcessSection />
-		<Menu />
-		<ContactSection />
-	</main>
+    <SiteHeader />
+    <main id="top">
+        <div class="hero-boundary">
+            <HeroSection />
+            <SectionDivider color="#b53d25" />
+        </div>
+        <div class="process-boundary">
+            <ProcessSection />
+            <SectionDivider color="#f6efe0" />
+        </div>
+        <div class="menu-boundary">
+            <Menu />
+            <SectionDivider color="#4a2e1b" />
+        </div>
+        <ContactSection />
+    </main>
 </Layout>
+
+<style>
+    .hero-boundary,
+    .process-boundary,
+    .menu-boundary {
+        position: relative;
+    }
+
+    :global(.hero .wave),
+    :global(.process .edge) {
+        display: none;
+    }
+</style>
