@@ -89,10 +89,10 @@ const frames: Record<string, PhotoFrame[]> = {
     "2021": [
         {
             left: 64,
-            top: 8,
+            top: 14,
             width: 34,
-            turn: "6deg",
-            hoverTurn: "-4deg",
+            turn: "-4deg",
+            hoverTurn: "4deg",
             variant: "gold",
             imageWidth: 520,
         },
@@ -168,7 +168,7 @@ const frames: Record<string, PhotoFrame[]> = {
                 </article>
 
                 <article
-                    class="history__page"
+                    class={`history__page history__page--${first.id}`}
                     data-history-page
                     style="--w: 132"
                 >
@@ -227,7 +227,7 @@ const frames: Record<string, PhotoFrame[]> = {
                 </article>
 
                 <article
-                    class="history__page"
+                    class={`history__page history__page--${second.id}`}
                     data-history-page
                     style="--w: 176"
                 >
@@ -286,7 +286,7 @@ const frames: Record<string, PhotoFrame[]> = {
                 </article>
 
                 <article
-                    class="history__page"
+                    class={`history__page history__page--${third.id}`}
                     data-history-page
                     style="--w: 152"
                 >
@@ -345,7 +345,7 @@ const frames: Record<string, PhotoFrame[]> = {
                 </article>
 
                 <article
-                    class="history__page"
+                    class={`history__page history__page--${last.id}`}
                     data-history-page
                     style="--w: 192"
                 >
@@ -555,6 +555,11 @@ const frames: Record<string, PhotoFrame[]> = {
     .history__title,
     .history__body {
         z-index: 3;
+    }
+
+    .history__page--2011 .history__year,
+    .history__page--2021 .history__year {
+        z-index: 0;
     }
 
     .history__photo {
