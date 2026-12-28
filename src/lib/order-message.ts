@@ -16,6 +16,8 @@ export function checkSchedule(source: ScheduleSource, date: string, time: string
   let dateError = '';
   let timeError = '';
   let hint = '';
+  let minTime = '';
+  let maxTime = '';
   if (!Number.isFinite(day.getTime()) || todayInJakarta(day) !== date) {
     dateError = 'Pilih tanggal yang valid.';
   } else if (date < todayInJakarta(now)) {
@@ -27,9 +29,11 @@ export function checkSchedule(source: ScheduleSource, date: string, time: string
     } else if (schedule.state === 'unknown') {
       hint = 'Jam buka belum diketahui. Konfirmasi jadwal lewat WhatsApp.';
     } else {
-      hint = `Jam buka ${schedule.open}–${schedule.close} WIB`;
-      if (time < schedule.open || time > schedule.close) {
-        timeError = `Pilih jam antara ${schedule.open} dan ${schedule.close} WIB.`;
+      minTime = schedule.open;
+      maxTime = schedule.close;
+      hint = `Jam buka ${minTime}–${maxTime} WIB`;
+      if (time < minTime || time > maxTime) {
+        timeError = `Pilih jam antara ${minTime} dan ${maxTime} WIB.`;
       }
     }
   }
@@ -39,7 +43,7 @@ export function checkSchedule(source: ScheduleSource, date: string, time: string
   } else if (!dateError && new Date(`${date}T${time}:00+07:00`) < now) {
     timeError = 'Pilih waktu yang belum lewat.';
   }
-  return { dateError, timeError, hint, day };
+  return { dateError, timeError, hint, day, minTime, maxTime };
 }
 
 export function validQuantity(value: string) {

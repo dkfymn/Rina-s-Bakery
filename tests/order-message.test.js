@@ -21,6 +21,14 @@ test('uses Jakarta calendar and hours including both endpoints', () => {
   }
 });
 
+test('time picker follows the chosen day and clears limits without confirmed hours', () => {
+  const source = { ...schedule, openingHours: { ...schedule.openingHours, wed: { open: '09:30', close: '14:15' } } };
+  expect(checkSchedule(source, day, '', now)).toMatchObject({ minTime: '09:30', maxTime: '14:15' });
+  for (const date of ['', '2027-01-05', '2027-01-07', '2027-01-08']) {
+    expect(checkSchedule(source, date, '', now)).toMatchObject({ minTime: '', maxTime: '' });
+  }
+});
+
 test('blocks invalid dates, past slots and closed days but warns for unknown hours', () => {
   for (const date of ['', '2027-02-30', '2027-01-05', '2027-01-07']) {
     expect(checkSchedule(schedule, date, '09:00', now).dateError).toBeTruthy();

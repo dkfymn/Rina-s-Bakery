@@ -67,7 +67,10 @@ export function initOrderForm(form: HTMLFormElement) {
     function validate(field: HTMLInputElement | HTMLTextAreaElement, errorId: string, error: string) {
       field.setCustomValidity(error);
       if (error) firstInvalid ??= field;
-      const visible = submitted ? error : '';
+      // Explain invalid selections before submit without flagging untouched required fields.
+      const enteredSchedule = (field === date || field === time) && field.value !== '';
+      const enteredQuantity = field.type === 'number' && (field.value !== '' || field.validity.badInput);
+      const visible = submitted || enteredSchedule || enteredQuantity ? error : '';
       if (visible) field.setAttribute('aria-invalid', 'true');
       else field.removeAttribute('aria-invalid');
       const message = form.querySelector<HTMLElement>(`#${errorId}`)!;
@@ -88,6 +91,8 @@ export function initOrderForm(form: HTMLFormElement) {
 
     const slot = checkSchedule(store, date.value, time.value);
     date.min = todayInJakarta();
+    time.min = slot.minTime;
+    time.max = slot.maxTime;
     if (hours.textContent !== slot.hint) hours.textContent = slot.hint;
     validate(date, 'date-error', slot.dateError);
     validate(time, 'time-error', slot.timeError);

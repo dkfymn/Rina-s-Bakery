@@ -44,7 +44,7 @@ const chat = whatsappUrl(store.whatsappE164);
               <label for={`qty-${id}`}>Jumlah {name}</label>
               <input id={`qty-${id}`} name={`qty-${id}`} type="number" inputmode="numeric"
                 min="1" step="1" value="1" required disabled aria-describedby={`qty-${id}-error`} />
-              <p class="error" id={`qty-${id}-error`}></p>
+              <p class="error" id={`qty-${id}-error`} aria-live="polite"></p>
             </div>
           ))}
         </div>
@@ -55,12 +55,12 @@ const chat = whatsappUrl(store.whatsappE164);
           <div>
             <label for="order-date">Tanggal dibutuhkan</label>
             <input id="order-date" name="date" type="date" required aria-describedby="date-error hours-hint" />
-            <p class="error" id="date-error"></p>
+            <p class="error" id="date-error" aria-live="polite"></p>
           </div>
           <div>
             <label for="order-time">Jam (WIB)</label>
             <input id="order-time" name="time" type="time" required aria-describedby="time-error hours-hint" />
-            <p class="error" id="time-error"></p>
+            <p class="error" id="time-error" aria-live="polite"></p>
           </div>
         </div>
         <p id="hours-hint" role="status"></p>
