@@ -5,6 +5,14 @@ import logo from "../assets/images/logo-rina.webp";
 import donut from "../assets/images/donut-header.webp";
 import { store } from "../data/store";
 
+interface Props {
+    context?: "page" | "dialog";
+}
+
+const { context = "page" } = Astro.props;
+const isDialog = context === "dialog";
+const menuId = isDialog ? "dialog-site-header-menu" : "site-header-menu";
+
 const sections = [
     { href: "#top", label: "Beranda" },
     { href: "#proses", label: "Proses" },
@@ -13,11 +21,15 @@ const sections = [
 ];
 ---
 
-<header class="site-header" data-site-header>
+<header
+    class:list={["site-header", isDialog && "site-header--dialog"]}
+    data-site-header
+>
     <a
         class="site-header__logo"
         href="#top"
         aria-label={`${store.name}, kembali ke atas`}
+        data-dialog-logo={isDialog ? "" : undefined}
     >
         <img
             src={logo.src}
@@ -32,10 +44,13 @@ const sections = [
         <button
             type="button"
             class="site-header__donut"
-            aria-expanded="false"
-            aria-controls="site-header-menu"
-            aria-label="Buka menu navigasi"
-            data-header-toggle
+            aria-expanded={isDialog ? undefined : "false"}
+            aria-controls={isDialog ? undefined : menuId}
+            aria-label={
+                isDialog ? "Keluar dari detail produk" : "Buka menu navigasi"
+            }
+            data-header-toggle={isDialog ? undefined : ""}
+            data-dialog-close={isDialog ? "" : undefined}
         >
             <img
                 src={donut.src}
@@ -47,36 +62,39 @@ const sections = [
             />
         </button>
         <span class="site-header__tip" aria-hidden="true">
-            Menu
+            {isDialog ? "Keluar" : "Menu"}
         </span>
     </div>
 
-    <nav
-        class="site-header__menu"
-        id="site-header-menu"
-        aria-label="Navigasi bagian halaman"
-        data-header-menu
-        hidden
-    >
-        <p class="site-header__menu-label" aria-hidden="true">
-            Loncat ke
-        </p>
-        <ul class="site-header__menu-list">
-            {sections.map((section) => (
-                <li>
-                    <a class="site-header__menu-link" href={section.href}>
-                        {section.label}
-                    </a>
-                </li>
-            ))}
-        </ul>
-    </nav>
+    {!isDialog && (
+        <nav
+            class="site-header__menu"
+            id={menuId}
+            aria-label="Navigasi bagian halaman"
+            data-header-menu
+            hidden
+        >
+            <p class="site-header__menu-label" aria-hidden="true">
+                Loncat ke
+            </p>
+            <ul class="site-header__menu-list">
+                {sections.map((section) => (
+                    <li>
+                        <a class="site-header__menu-link" href={section.href}>
+                            {section.label}
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        </nav>
+    )}
 </header>
 
 <script>
     import { enhanceHeader } from "../scripts/header";
-    const header = document.querySelector<HTMLElement>("[data-site-header]");
-    if (header) enhanceHeader(header);
+    document
+        .querySelectorAll<HTMLElement>("[data-site-header]")
+        .forEach((header) => enhanceHeader(header));
 </script>
 
 <style>
