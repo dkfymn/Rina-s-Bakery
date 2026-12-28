@@ -60,14 +60,6 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
     data-opening-hours={JSON.stringify(store.openingHours)}
     data-closed-days={JSON.stringify(store.closedDays)}
 >
-    <div class="contact__wave contact__wave--top" aria-hidden="true">
-        <svg viewBox="0 0 1440 64" preserveAspectRatio="none" focusable="false">
-            <path
-                fill="currentColor"
-                d="M0 0H1440V20C1320 52 1200 64 1080 46C960 28 840 4 720 10C600 16 480 54 360 58C240 62 120 48 0 30Z"
-            ></path>
-        </svg>
-    </div>
     <p class="contact__watermark" aria-hidden="true">
         Tulungagung-Tulungagung-Tulungagung
     </p>
@@ -459,14 +451,6 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
             <StoreMap />
         </div>
     </div>
-    <div class="contact__wave contact__wave--bottom" aria-hidden="true">
-        <svg viewBox="0 0 1440 64" preserveAspectRatio="none" focusable="false">
-            <path
-                fill="currentColor"
-                d="M0 0H1440V20C1320 52 1200 64 1080 46C960 28 840 4 720 10C600 16 480 54 360 58C240 62 120 48 0 30Z"
-            ></path>
-        </svg>
-    </div>
 </section>
 
 <script>
@@ -615,54 +599,29 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
         --cream-200: #f6efe0;
         --cream-300: #f5e6c8;
         --terracotta: #b53d25;
-        --wave-height: clamp(40px, 5vw, 64px);
+
         --font-display:
             "Fraunces Variable", Fraunces, Georgia, "Times New Roman", serif;
         --font-body:
             "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui,
             -apple-system, sans-serif;
+        box-sizing: border-box;
         position: relative;
+        display: grid;
+        align-items: center;
+        min-block-size: 100vh;
+        min-block-size: 100svh;
         overflow: hidden;
         overflow: clip;
-        padding: 72px clamp(16px, 2.5vw, 32px) 84px;
+        padding: clamp(64px, 8vh, 76px) clamp(16px, 2.5vw, 32px);
         background: var(--cocoa-800);
         color: var(--cream-100);
         font-family: var(--font-body);
     }
 
-    .contact__wave {
-        position: absolute;
-        left: 0;
-        right: 0;
-        z-index: 0;
-        height: var(--wave-height);
-        color: var(--gold-400);
-        line-height: 0;
-        pointer-events: none;
-    }
-
-    .contact__wave svg {
-        display: block;
-        width: 100%;
-        height: 100%;
-    }
-
-    .contact__wave--top {
-        top: 0;
-    }
-
-    .contact__wave--bottom {
-        bottom: 0;
-        color: var(--cream-200);
-    }
-
-    .contact__wave--bottom svg {
-        transform: scaleY(-1);
-    }
-
     .contact__watermark {
         position: absolute;
-        top: clamp(180px, 20vw, 300px);
+        top: clamp(140px, 16vw, 240px);
         left: -3%;
         z-index: 0;
         --watermark-tilt: 8deg;
@@ -686,18 +645,19 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
         position: relative;
         z-index: 1;
         display: grid;
-        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.35fr);
-        align-items: start;
-        gap: clamp(72px, 8vw, 128px);
-        max-width: 1440px;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+        align-items: center;
+        gap: clamp(32px, 4vw, 64px);
+        width: 100%;
+        max-width: 1280px;
         margin-inline: auto;
     }
 
     .contact__info {
         display: flex;
         flex-direction: column;
-        gap: 20px;
-        max-width: 560px;
+        gap: clamp(10px, 1.2vh, 14px);
+        max-width: 600px;
     }
 
     .contact__eyebrow {
@@ -712,7 +672,7 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
     .contact__title {
         margin: 0;
         font-family: var(--font-display);
-        font-size: clamp(2.25rem, 4.2vw, 3.75rem);
+        font-size: clamp(2rem, 3.4vw, 3.125rem);
         font-weight: 700;
         line-height: 1.08;
         letter-spacing: -0.01em;
@@ -767,8 +727,8 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
 
     .contact__address-pin {
         flex: none;
-        width: 54px;
-        margin-bottom: 10px;
+        width: 44px;
+        margin-bottom: 6px;
         color: var(--gold-400);
         animation: pin-hop 2.4s cubic-bezier(0.3, 1.6, 0.5, 1) infinite;
         transform-origin: 50% 100%;
@@ -816,8 +776,8 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
     .schedule {
         display: flex;
         flex-direction: column;
-        gap: 4px;
-        padding: 16px 20px;
+        gap: 3px;
+        padding: 12px 16px;
         border-radius: 16px;
         background: var(--cocoa-900);
     }
@@ -834,14 +794,17 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
 
     .schedule__today {
         display: flex;
-        flex-direction: column;
-        gap: 2px;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        column-gap: 12px;
         margin: 0;
     }
 
     .schedule__today-label {
         font-family: var(--font-display);
-        font-size: 1.625rem;
+        font-size: 1.25rem;
         font-weight: 700;
         line-height: 1.1;
         color: var(--gold-400);
@@ -849,7 +812,7 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
 
     .schedule__today-value {
         font-family: var(--font-display);
-        font-size: 1.125rem;
+        font-size: 1rem;
         font-weight: 700;
         line-height: 1.25;
         color: var(--cream-100);
@@ -862,9 +825,10 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
     }
 
     .schedule__list {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 16px;
+        row-gap: 0;
         margin: 0;
     }
 
@@ -872,10 +836,10 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
         display: flex;
         align-items: baseline;
         justify-content: space-between;
-        gap: 12px;
-        padding: 4px 0;
-        font-size: 0.8125rem;
-        line-height: 1.4;
+        gap: 8px;
+        padding: 3px 0;
+        font-size: 0.75rem;
+        line-height: 1.35;
     }
 
     .schedule__day {
@@ -1028,7 +992,7 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
     .contact__highlights {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 16px;
+        gap: 12px;
         margin: 0;
         padding: 4px 0 0;
         list-style: none;
@@ -1042,17 +1006,17 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 8px;
+        gap: 6px;
         width: 100%;
-        min-height: 112px;
+        min-height: 88px;
         text-align: center;
     }
 
     .highlight__icon {
         display: grid;
         place-items: center;
-        width: 52px;
-        height: 52px;
+        width: 44px;
+        height: 44px;
         border-radius: 999px;
         background: var(--cream-100);
         color: var(--terracotta);
@@ -1099,9 +1063,9 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
 
     .contact__map {
         width: 100%;
-        max-width: 760px;
+        max-width: 600px;
+        align-self: center;
         justify-self: end;
-        padding-top: 140px;
     }
 
     .contact--motion .contact__watermark {
@@ -1164,19 +1128,18 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
         }
     }
 
-    @media (max-width: 1199px) {
-        .contact__highlights {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-    }
-
     @media (max-width: 1023px) {
         .contact {
+            display: block;
             padding: 48px 16px;
         }
 
+        .contact__highlights {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
         .contact__watermark {
-            top: 232px;
+            top: 190px;
             --watermark-tilt: 5deg;
         }
 
@@ -1198,6 +1161,18 @@ const pendingNoteId = pendingNote ? "contact-pending" : undefined;
             max-width: none;
             justify-self: stretch;
             padding-top: 0;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .schedule__list {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .schedule__row {
+            padding: 4px 0;
+            font-size: 0.8125rem;
+            line-height: 1.4;
         }
     }
 
