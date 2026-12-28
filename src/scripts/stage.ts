@@ -2,10 +2,12 @@ import {
   InstancedMesh, MathUtils, Mesh, PerspectiveCamera, PlaneGeometry, Scene,
   ShaderMaterial, Texture, WebGLRenderer, WebGLRenderTarget,
 } from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 export async function createStage(canvas: HTMLCanvasElement, context: WebGL2RenderingContext, url: string, backgroundResolution = 1) {
+  const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
+    import('three/addons/loaders/GLTFLoader.js'),
+    import('three/addons/libs/meshopt_decoder.module.js'),
+  ]);
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const { scene: model } = await loader.loadAsync(url);
   const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });

@@ -2,9 +2,6 @@ import {
   DirectionalLight, Group, HemisphereLight, InstancedMesh, Mesh, MeshStandardMaterial,
   Object3D, OctahedronGeometry, OrthographicCamera, Scene, SphereGeometry, Texture, WebGLRenderer,
 } from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import modelUrl from '../assets/models/donat-process.glb?url';
@@ -158,6 +155,11 @@ function createCrumbs(scene: Scene) {
 
 export async function createProcessScene(section: HTMLElement, canvas: HTMLCanvasElement,
   context: WebGL2RenderingContext, fallback: () => void) {
+  const [{ GLTFLoader }, { KTX2Loader }, { MeshoptDecoder }] = await Promise.all([
+    import('three/addons/loaders/GLTFLoader.js'),
+    import('three/addons/loaders/KTX2Loader.js'),
+    import('three/addons/libs/meshopt_decoder.module.js'),
+  ]);
   const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
   const ktx = new KTX2Loader().setWorkerLimit(2).detectSupport(renderer);
   const scene = new Scene();
