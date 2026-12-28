@@ -40,53 +40,49 @@ const sections = [
         />
     </a>
 
-    {!isDialog && (
-        <div class="site-header__order">
-            <button
-                type="button"
-                class="site-header__donut"
-                aria-expanded="false"
-                aria-controls={menuId}
-                aria-label="Buka menu navigasi"
-                data-header-toggle
-            >
-                <img
-                    src={donut.src}
-                    width={donut.width}
-                    height={donut.height}
-                    alt=""
-                    aria-hidden="true"
-                    decoding="async"
-                />
-            </button>
-            <span class="site-header__tip" aria-hidden="true">
-                Menu
-            </span>
-        </div>
-    )}
-
-    {!isDialog && (
-        <nav
-            class="site-header__menu"
-            id={menuId}
-            aria-label="Navigasi bagian halaman"
-            data-header-menu
-            hidden
+    <div class="site-header__order">
+        <button
+            type="button"
+            class="site-header__donut"
+            aria-expanded="false"
+            aria-controls={menuId}
+            aria-label="Buka menu navigasi"
+            data-header-toggle
         >
-            <p class="site-header__menu-label" aria-hidden="true">
-                Loncat ke
-            </p>
-            <ul class="site-header__menu-list">
-                {sections.map((section) => (
-                    <li>
-                        <a class="site-header__menu-link" href={section.href}>
-                            {section.label}
-                        </a>
-                    </li>
-                ))}
-            </ul>
-        </nav>
-    )}
+            <img
+                src={donut.src}
+                width={donut.width}
+                height={donut.height}
+                alt=""
+                aria-hidden="true"
+                decoding="async"
+            />
+        </button>
+        <span class="site-header__tip" aria-hidden="true">
+            Menu
+        </span>
+    </div>
+
+    <nav
+        class="site-header__menu"
+        id={menuId}
+        aria-label="Navigasi bagian halaman"
+        data-header-menu
+        hidden
+    >
+        <p class="site-header__menu-label" aria-hidden="true">
+            Loncat ke
+        </p>
+        <ul class="site-header__menu-list">
+            {sections.map((section) => (
+                <li>
+                    <a class="site-header__menu-link" href={section.href}>
+                        {section.label}
+                    </a>
+                </li>
+            ))}
+        </ul>
+    </nav>
 </header>
 
 <script>

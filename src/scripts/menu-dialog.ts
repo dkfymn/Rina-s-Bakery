@@ -1640,6 +1640,37 @@ export function initMenuCatalog(): void {
   });
   allMenuButton?.addEventListener('click', () => closeDialog(false));
 
+  const dialogHeaderLinks =
+    dialog.querySelectorAll<HTMLAnchorElement>('.site-header__menu-link');
+  let pendingSectionHref: string | null = null;
+
+  dialogHeaderLinks.forEach((link) => {
+    link.addEventListener('click', (event) => {
+      const href = link.getAttribute('href');
+      if (!href || !href.startsWith('#')) return;
+      event.preventDefault();
+      pendingSectionHref = href;
+      closeDialog(false);
+    });
+  });
+
+  dialog.addEventListener('close', () => {
+    if (!pendingSectionHref) return;
+    const href = pendingSectionHref;
+    pendingSectionHref = null;
+    window.setTimeout(() => {
+      const target = document.querySelector<HTMLElement>(href);
+      if (!target) return;
+      target.scrollIntoView({
+        behavior: reducedMotionQuery.matches ? 'auto' : 'smooth',
+        block: 'start',
+      });
+      if (window.location.hash !== href) {
+        window.history.replaceState(window.history.state, '', href);
+      }
+    }, 150);
+  });
+
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) {
       closeDialog(false);
