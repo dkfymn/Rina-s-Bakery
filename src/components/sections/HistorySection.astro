@@ -1,0 +1,532 @@
+---
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/plus-jakarta-sans";
+import { Image } from "astro:assets";
+import { history } from "../../data/history";
+import { HISTORY_PHOTOS } from "../../data/history-images";
+
+const items = history.map((item) => ({
+    ...item,
+    label: typeof item.year === "number" ? String(item.year) : item.year,
+    photo: HISTORY_PHOTOS[item.image],
+}));
+---
+
+<section
+    id="cerita"
+    class="history"
+    aria-labelledby="history-title"
+    data-history
+>
+    <div class="history__inner">
+        <h2 id="history-title" class="history__title">
+            <span class="history__title-full">Perjalanan Rina’s Bakery</span>
+            <span class="history__title-short">Perjalanan Toko</span>
+        </h2>
+
+        <p class="history__hint">
+            <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+            >
+                <path d="M4 12h16" />
+                <path d="m8 8-4 4 4 4" />
+                <path d="m16 8 4 4-4 4" />
+            </svg>
+            <span>Geser dengan jari untuk melihat momen lain</span>
+        </p>
+
+        <div class="history__nav">
+            <div
+                class="history__markers"
+                role="group"
+                aria-label="Pilih tahun momen"
+            >
+                {items.map((item, index) => (
+                    <button
+                        class="history__marker"
+                        type="button"
+                        data-history-marker={index}
+                        aria-label={`Lihat momen ${item.label}: ${item.title}`}
+                        aria-current={index === 0 ? "true" : undefined}
+                    >
+                        {item.label}
+                    </button>
+                ))}
+            </div>
+
+            <div class="history__pager">
+                <button
+                    class="history__arrow"
+                    type="button"
+                    data-history-prev
+                    aria-label="Momen sebelumnya"
+                >
+                    <svg
+                        viewBox="0 0 24 24"
+                        width="20"
+                        height="20"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                    >
+                        <path d="m15 18-6-6 6-6" />
+                    </svg>
+                </button>
+                <span
+                    class="history__counter"
+                    data-history-counter
+                    aria-live="polite"
+                >
+                    1 / {items.length} momen
+                </span>
+                <button
+                    class="history__arrow"
+                    type="button"
+                    data-history-next
+                    aria-label="Momen berikutnya"
+                >
+                    <svg
+                        viewBox="0 0 24 24"
+                        width="20"
+                        height="20"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                    >
+                        <path d="m9 6 6 6-6 6" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <ol
+            class="history__track"
+            data-history-track
+            tabindex="0"
+            aria-label="Lini masa sejarah Rina’s Bakery"
+        >
+            {items.map((item) => (
+                <li class="history__slide">
+                    <article
+                        class="history__card"
+                        id={`momen-${item.id}`}
+                        aria-labelledby={`history-card-${item.id}`}
+                        data-history-card
+                    >
+                        <p class="history__year">{item.label}</p>
+                        <div class="history__photo">
+                            {item.photo ? (
+                                <Image
+                                    src={item.photo.image}
+                                    alt={item.photo.alt}
+                                    width={640}
+                                    height={400}
+                                    format="webp"
+                                    quality={80}
+                                    loading="lazy"
+                                    decoding="async"
+                                    class="history__img"
+                                />
+                            ) : (
+                                <span class="history__photo-placeholder">
+                                    Foto momen menyusul
+                                </span>
+                            )}
+                        </div>
+                        <h3
+                            id={`history-card-${item.id}`}
+                            class="history__card-title"
+                        >
+                            {item.title}
+                        </h3>
+                        <p class="history__card-desc">{item.description}</p>
+                    </article>
+                </li>
+            ))}
+        </ol>
+    </div>
+</section>
+
+<script>
+    import { enhanceHistory } from "../../scripts/history";
+    const section = document.querySelector<HTMLElement>("[data-history]");
+    if (section) enhanceHistory(section);
+</script>
+
+<style>
+    .history {
+        --cocoa-900: #3a2213;
+        --cocoa-800: #4a2e1b;
+        --cocoa-600: #664631;
+        --gold-400: #e59a38;
+        --cream-100: #fffdf7;
+        --cream-200: #f6efe0;
+        --font-display:
+            "Fraunces Variable", Fraunces, Georgia, "Times New Roman", serif;
+        --font-body:
+            "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui,
+            -apple-system, sans-serif;
+        box-sizing: border-box;
+        position: relative;
+        overflow: clip;
+        padding: clamp(44px, 6.1vw, 88px) clamp(20px, 5.55vw, 80px);
+        background: var(--gold-400);
+        color: var(--cocoa-800);
+        font-family: var(--font-body);
+    }
+
+    .history *,
+    .history *::before,
+    .history *::after {
+        box-sizing: border-box;
+    }
+
+    .history__inner {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "title nav"
+            "track track";
+        align-items: center;
+        gap: 32px clamp(16px, 2vw, 32px);
+        width: 100%;
+        max-width: 1280px;
+        margin-inline: auto;
+    }
+
+    .history__title {
+        grid-area: title;
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+        font-weight: 700;
+        line-height: 1.05;
+        letter-spacing: -0.01em;
+        color: var(--cocoa-800);
+    }
+
+    .history__title-short {
+        display: none;
+    }
+
+    .history__hint {
+        display: none;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        padding: 7px 12px;
+        border-radius: 8px;
+        background: var(--cream-200);
+        color: var(--cocoa-800);
+        font-size: 0.75rem;
+        font-weight: 600;
+        line-height: 1.35;
+    }
+
+    .history__hint svg {
+        flex: none;
+    }
+
+    .history__nav {
+        grid-area: nav;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: clamp(12px, 1.5vw, 20px);
+        min-width: 0;
+    }
+
+    .history__markers {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .history__marker {
+        appearance: none;
+        padding: 8px 14px;
+        border: 1.5px solid rgba(74, 46, 27, 0.35);
+        border-radius: 999px;
+        background: var(--cream-100);
+        color: var(--cocoa-800);
+        font-family: var(--font-body);
+        font-size: 0.78rem;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+        cursor: pointer;
+        transition:
+            background-color 300ms ease,
+            border-color 300ms ease,
+            color 300ms ease;
+    }
+
+    .history__marker[aria-current="true"] {
+        border-color: var(--cocoa-800);
+        background: var(--cocoa-800);
+        color: var(--cream-100);
+    }
+
+    .history__marker:focus-visible,
+    .history__arrow:focus-visible,
+    .history__track:focus-visible {
+        outline: 2px solid var(--cocoa-900);
+        outline-offset: 2px;
+    }
+
+    .history__pager {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .history__arrow {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 1.5px solid var(--cocoa-800);
+        border-radius: 12px;
+        background: var(--cream-100);
+        color: var(--cocoa-800);
+        cursor: pointer;
+        transition:
+            background-color 300ms ease,
+            opacity 300ms ease;
+    }
+
+    .history__arrow:disabled {
+        opacity: 0.42;
+        cursor: not-allowed;
+    }
+
+    .history__arrow svg {
+        display: block;
+        width: 20px;
+        height: 20px;
+    }
+
+    .history__counter {
+        display: none;
+        color: var(--cocoa-800);
+        font-size: 0.78rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .history__track {
+        --history-gap: 12px;
+        grid-area: track;
+        display: flex;
+        align-items: stretch;
+        gap: var(--history-gap);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        overscroll-behavior-inline: contain;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .history__track::-webkit-scrollbar {
+        display: none;
+    }
+
+    .history__track:focus-visible {
+        border-radius: 14px;
+        outline-offset: 4px;
+    }
+
+    .history__slide {
+        display: flex;
+        flex: 0 0 100%;
+        min-width: 0;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+    }
+
+    .history__card {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(10px, 1vw, 14px);
+        width: 100%;
+        min-width: 0;
+        padding: clamp(14px, 1.4vw, 20px);
+        border-radius: 14px;
+        background: var(--cream-100);
+        box-shadow: 0 8px 20px rgba(74, 46, 27, 0.08);
+    }
+
+    .history__year {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(1.5rem, 2.4vw, 2.125rem);
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -0.01em;
+        color: var(--cocoa-800);
+    }
+
+    .history__photo {
+        aspect-ratio: 16 / 10;
+        overflow: hidden;
+        border-radius: 10px;
+        background: var(--cream-200);
+    }
+
+    .history__img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .history__photo-placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        padding: 12px;
+        border: 1.5px dashed rgba(74, 46, 27, 0.35);
+        border-radius: 10px;
+        color: var(--cocoa-600);
+        font-size: 0.8rem;
+        text-align: center;
+    }
+
+    .history__card-title {
+        margin: 0;
+        color: var(--cocoa-800);
+        font-family: var(--font-body);
+        font-size: clamp(0.95rem, 1vw, 1.0625rem);
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    .history__card-desc {
+        margin: 0;
+        color: var(--cocoa-600);
+        font-size: clamp(0.875rem, 0.95vw, 0.9375rem);
+        line-height: 1.55;
+    }
+
+    @media (hover: hover) {
+        .history__marker:not([aria-current="true"]):hover {
+            border-color: var(--cocoa-800);
+            background: var(--cream-200);
+        }
+
+        .history__arrow:hover:not(:disabled) {
+            background: var(--cream-200);
+        }
+    }
+
+    @media (min-width: 640px) {
+        .history__track {
+            --history-gap: 24px;
+        }
+
+        .history__slide {
+            flex-basis: calc((100% - var(--history-gap)) / 2);
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .history__slide {
+            flex-basis: calc(
+                (100% - var(--history-gap) - var(--history-gap)) / 3
+            );
+        }
+    }
+
+    @media (min-width: 1280px) {
+        .history__slide {
+            flex-basis: calc(
+                (
+                        100% - var(--history-gap) - var(--history-gap) -
+                            var(--history-gap)
+                    ) /
+                    4
+            );
+        }
+    }
+
+    @media (max-width: 1023px) {
+        .history__inner {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-areas:
+                "title"
+                "hint"
+                "track"
+                "nav";
+            gap: 16px;
+        }
+
+        .history__title-full {
+            display: none;
+        }
+
+        .history__title-short {
+            display: inline;
+        }
+
+        .history__hint {
+            display: inline-flex;
+            grid-area: hint;
+            justify-self: start;
+        }
+
+        .history__nav {
+            grid-area: nav;
+            justify-self: stretch;
+        }
+
+        .history__markers {
+            display: none;
+        }
+
+        .history__pager {
+            display: grid;
+            grid-template-columns: 44px minmax(0, 1fr) 44px;
+            align-items: center;
+            width: 100%;
+            gap: 12px;
+        }
+
+        .history__counter {
+            display: inline;
+            text-align: center;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .history__marker,
+        .history__arrow {
+            transition: none;
+        }
+    }
+</style>

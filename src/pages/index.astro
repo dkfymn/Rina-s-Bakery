@@ -3,6 +3,7 @@ import Menu from "../components/Menu.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import ContactSection from "../components/sections/ContactSection.astro";
 import HeroSection from "../components/sections/HeroSection.astro";
+import HistorySection from "../components/sections/HistorySection.astro";
 import ProcessSection from "../components/sections/ProcessSection.astro";
 import Layout from "../layouts/Layout.astro";
 import SectionDivider from "../components/sections/SectionDivider.astro";
@@ -21,6 +22,10 @@ import SectionDivider from "../components/sections/SectionDivider.astro";
         </div>
         <div class="menu-boundary">
             <Menu />
+            <SectionDivider color="#e59a38" />
+        </div>
+        <div class="history-boundary">
+            <HistorySection />
             <SectionDivider color="#4a2e1b" />
         </div>
         <ContactSection />
@@ -30,7 +35,8 @@ import SectionDivider from "../components/sections/SectionDivider.astro";
 <style>
     .hero-boundary,
     .process-boundary,
-    .menu-boundary {
+    .menu-boundary,
+    .history-boundary {
         position: relative;
     }
 
