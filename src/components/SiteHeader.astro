@@ -1,0 +1,334 @@
+---
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/plus-jakarta-sans";
+import logo from "../assets/images/logo-rina.webp";
+import donut from "../assets/images/donut-header.webp";
+import { store } from "../data/store";
+
+const sections = [
+    { href: "#top", label: "Beranda" },
+    { href: "#proses", label: "Proses" },
+    { href: "#menu", label: "Menu" },
+    { href: "#kontak", label: "Kontak" },
+];
+---
+
+<header class="site-header" data-site-header>
+    <a
+        class="site-header__logo"
+        href="#top"
+        aria-label={`${store.name}, kembali ke atas`}
+    >
+        <img
+            src={logo.src}
+            width={logo.width}
+            height={logo.height}
+            alt=""
+            decoding="async"
+        />
+    </a>
+
+    <div class="site-header__order">
+        <button
+            type="button"
+            class="site-header__donut"
+            aria-expanded="false"
+            aria-controls="site-header-menu"
+            aria-label="Buka menu navigasi"
+            data-header-toggle
+        >
+            <img
+                src={donut.src}
+                width={donut.width}
+                height={donut.height}
+                alt=""
+                aria-hidden="true"
+                decoding="async"
+            />
+        </button>
+        <span class="site-header__tip" aria-hidden="true">
+            Menu
+        </span>
+    </div>
+
+    <nav
+        class="site-header__menu"
+        id="site-header-menu"
+        aria-label="Navigasi bagian halaman"
+        data-header-menu
+        hidden
+    >
+        <p class="site-header__menu-label" aria-hidden="true">
+            Loncat ke
+        </p>
+        <ul class="site-header__menu-list">
+            {sections.map((section) => (
+                <li>
+                    <a class="site-header__menu-link" href={section.href}>
+                        {section.label}
+                    </a>
+                </li>
+            ))}
+        </ul>
+    </nav>
+</header>
+
+<script>
+    import { enhanceHeader } from "../scripts/header";
+    const header = document.querySelector<HTMLElement>("[data-site-header]");
+    if (header) enhanceHeader(header);
+</script>
+
+<style>
+    .site-header {
+        --header-cream: #fffdf7;
+        --header-cocoa: #3a2213;
+        position: fixed;
+        inset-block-start: 0;
+        inset-inline: 0;
+        z-index: 30;
+        block-size: 84px;
+        pointer-events: none;
+        color: var(--header-cocoa);
+    }
+
+    .site-header__logo {
+        position: absolute;
+        inset-block-start: 8px;
+        inset-inline-start: clamp(16px, 3vw, 36px);
+        inline-size: clamp(104px, 11vw, 140px);
+        display: block;
+        pointer-events: auto;
+        transform-origin: 50% 0;
+        transform: rotate(var(--logo-tilt, 0deg));
+        filter: drop-shadow(0 6px 10px rgba(58, 34, 19, 0.3));
+        transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .site-header__logo img {
+        display: block;
+        inline-size: 100%;
+        block-size: auto;
+    }
+
+    .site-header__order {
+        position: absolute;
+        inset-block-start: 16px;
+        inset-inline-end: clamp(18px, 2.2vw, 28px);
+        inline-size: 52px;
+        block-size: 52px;
+        pointer-events: none;
+    }
+
+    .site-header__donut {
+        appearance: none;
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        cursor: pointer;
+        pointer-events: auto;
+        filter: drop-shadow(0 8px 10px rgba(58, 34, 19, 0.32));
+        transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .site-header__donut img {
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: contain;
+    }
+
+    .site-header__tip {
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-end: calc(100% + 12px);
+        padding: 9px 14px;
+        border-radius: 999px;
+        background: var(--header-cocoa);
+        color: var(--header-cream);
+        font-family: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+        font-size: 0.78rem;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+        opacity: 0;
+        transform: translate(6px, -50%);
+        pointer-events: none;
+        transition:
+            opacity 200ms ease,
+            transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .site-header__order:hover .site-header__tip,
+    .site-header__order:focus-within .site-header__tip {
+        opacity: 1;
+        transform: translate(0, -50%);
+    }
+
+    .site-header__donut[aria-expanded="true"] + .site-header__tip {
+        opacity: 0;
+    }
+
+    .site-header__menu {
+        box-sizing: border-box;
+        position: absolute;
+        inset-block-start: 76px;
+        inset-inline-end: clamp(18px, 2.2vw, 28px);
+        inline-size: min(220px, calc(100vw - 32px));
+        padding: 10px;
+        border: 2px solid var(--header-cocoa);
+        border-radius: 18px;
+        background: var(--header-cream);
+        color: var(--header-cocoa);
+        box-shadow: 0 4px 0 var(--header-cocoa);
+        pointer-events: auto;
+        transform-origin: top right;
+        animation: site-header-menu-in 320ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .site-header__menu[hidden] {
+        display: none;
+    }
+
+    @keyframes site-header-menu-in {
+        from {
+            opacity: 0;
+            transform: translateY(-8px) scale(0.96);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    .site-header__menu-label {
+        margin: 4px 8px 6px;
+        color: #4a2e1b;
+        font-family: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+        font-size: 0.68rem;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .site-header__menu-list {
+        display: grid;
+        gap: 2px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .site-header__menu-link {
+        display: flex;
+        align-items: center;
+        min-block-size: 44px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        color: var(--header-cocoa);
+        font-family: "Fraunces Variable", Georgia, serif;
+        font-size: 1.1rem;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.015em;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition:
+            background-color 200ms ease,
+            transform 200ms ease;
+    }
+
+    .site-header__menu-link:active {
+        transform: scale(0.98);
+    }
+
+    .site-header__menu-link:focus-visible {
+        outline: 3px solid var(--header-cocoa);
+        outline-offset: 2px;
+        background: #f6efe0;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .site-header__menu-link:hover {
+            background: #f6efe0;
+        }
+
+        .site-header__donut:hover {
+            transform: scale(1.08) rotate(14deg);
+        }
+    }
+
+    .site-header__donut:focus-visible,
+    .site-header__donut[aria-expanded="true"] {
+        transform: scale(1.08) rotate(14deg);
+    }
+
+    .site-header__donut:active {
+        transform: scale(0.94);
+    }
+
+    .site-header__logo:focus-visible,
+    .site-header__donut:focus-visible {
+        outline: 3px solid var(--header-cocoa);
+        outline-offset: 3px;
+    }
+
+    .site-header__logo:focus-visible {
+        border-radius: 999px;
+    }
+
+    @media (hover: none), (pointer: coarse) {
+        .site-header__tip {
+            display: none;
+        }
+    }
+
+    @media (min-width: 768px) {
+        .site-header {
+            block-size: 104px;
+        }
+
+        .site-header__logo {
+            inset-block-start: 10px;
+        }
+
+        .site-header__order {
+            inset-block-start: 22px;
+            inline-size: 60px;
+            block-size: 60px;
+        }
+
+        .site-header__menu {
+            inset-block-start: 90px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .site-header__logo,
+        .site-header__donut,
+        .site-header__tip,
+        .site-header__menu-link {
+            transition: none;
+        }
+
+        .site-header__logo,
+        .site-header__donut:hover,
+        .site-header__donut:focus-visible,
+        .site-header__donut[aria-expanded="true"],
+        .site-header__donut:active {
+            transform: none;
+        }
+
+        .site-header__menu {
+            animation: none;
+        }
+    }
+</style>
