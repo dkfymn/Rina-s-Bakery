@@ -5,12 +5,12 @@
  * - Judul interaktif per karakter sesuai docs/DESIGN_DECISIONS.md bagian 2.
  * - State hover kartu dikendalikan `data-on="true"` hanya dari mouse/pen/Tab.
  * - Badge kursor bulat "LIHAT" mengikuti pointer di atas kartu aktif desktop (`pointer: fine`).
- * - Dialog `<dialog>` full-viewport bergaya editorial 4-band dengan:
+ * - Dialog `<dialog>` full-viewport bergaya editorial 3-band dengan:
  *   - Loading overlay penuh berprogres nyata / indeterminate jujur + tombol Lewati.
  *   - Tanpa cache semu: loader tampil setiap kali model 3D benar-benar dimuat.
  *   - Viewer 3D lazy lebih besar dengan auto-fit sudut tanpa terpotong, rotasi scroll & putar 360°.
  *   - Judul animasi (masked line reveal bolak-balik + hover hop per karakter) dan parallax dekorasi 2D.
- *   - 3 stempel ringkasan interaktif + pita ticker 3 salinan (-33.333%) + 4 kartu menu lainnya.
+ *   - Pita ticker 3 salinan (-33.333%) + 4 kartu menu lainnya.
  *   - Fallback foto WebP bila WebGL tidak tersedia, reduced-motion aktif, timeout, atau error.
  *   - Tutup via Tutup, Semua Menu, backdrop, Escape, atau tombol Back HP dengan pemulihan fokus & scroll.
  */
@@ -190,28 +190,6 @@ function renderHighlightedDescription(
   container.replaceChildren(...nodes);
 }
 
-function createAllergenIcon(): SVGSVGElement {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('class', 'rb-allergen-icon');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('fill', 'none');
-  svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', '2');
-  svg.setAttribute('stroke-linecap', 'round');
-  svg.setAttribute('stroke-linejoin', 'round');
-  svg.setAttribute('aria-hidden', 'true');
-
-  const tri = document.createElementNS(ns, 'path');
-  tri.setAttribute('d', 'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z');
-  const line = document.createElementNS(ns, 'path');
-  line.setAttribute('d', 'M12 9v4');
-  const dot = document.createElementNS(ns, 'path');
-  dot.setAttribute('d', 'M12 17h.01');
-  svg.append(tri, line, dot);
-  return svg;
-}
-
 function renderIngredients(
   container: HTMLElement,
   item: MenuItem,
@@ -292,7 +270,7 @@ function renderAllergens(
   }
 
   const intro = document.createElement('p');
-  intro.className = 'rb-detail-text';
+  intro.className = 'rb-allergen-lead';
   intro.textContent = 'Mengandung / berpotensi alergen:';
 
   const list = document.createElement('ul');
@@ -300,9 +278,21 @@ function renderAllergens(
   for (const allergen of item.allergens) {
     const li = document.createElement('li');
     li.className = 'rb-dialog-tag';
-    const text = document.createElement('span');
-    text.textContent = allergen;
-    li.append(createAllergenIcon(), text);
+    const match = allergen.match(/^([^(]+?)(\s*\([^)]+\))$/);
+    if (match) {
+      const name = document.createElement('span');
+      name.className = 'rb-allergen-name';
+      name.textContent = match[1];
+      const source = document.createElement('span');
+      source.className = 'rb-allergen-source';
+      source.textContent = match[2];
+      li.append(name, source);
+    } else {
+      const name = document.createElement('span');
+      name.className = 'rb-allergen-name';
+      name.textContent = allergen;
+      li.append(name);
+    }
     list.append(li);
   }
 
@@ -767,26 +757,13 @@ export function initMenuCatalog(): void {
   const handwrittenWrapEl = dialog.querySelector<HTMLElement>('[data-dialog-handwritten-wrap]');
   const handwrittenEl = dialog.querySelector<HTMLElement>('[data-dialog-handwritten]');
   const descEl = dialog.querySelector<HTMLElement>('[data-dialog-desc]');
-  const statusLabelEl = dialog.querySelector<HTMLElement>('[data-dialog-status-label]');
-  const availabilityEl = dialog.querySelector<HTMLElement>('[data-dialog-availability-text]');
-  const statusPanelEl = dialog.querySelector<HTMLElement>('[data-dialog-status-panel]');
   const ingredientsEl = dialog.querySelector<HTMLElement>('[data-dialog-ingredients]');
   const allergensEl = dialog.querySelector<HTMLElement>('[data-dialog-allergens]');
   const allergensPanelEl = dialog.querySelector<HTMLElement>('[data-allergens-panel]');
   const ingredientsCountEl = dialog.querySelector<HTMLElement>('[data-ingredients-count]');
   const allergensCountEl = dialog.querySelector<HTMLElement>('[data-allergens-count]');
-  const stampButtons = dialog.querySelectorAll<HTMLButtonElement>('[data-stamp-btn]');
-  const stampRollEls = dialog.querySelectorAll<HTMLElement>('[data-stamp-roll]');
-  const stampRimEls = dialog.querySelectorAll<HTMLElement>('[data-stamp-rim]');
-  const orderBandEl = dialog.querySelector<HTMLElement>('.rb-detail-order-band');
   const clipRevealEls = dialog.querySelectorAll<HTMLElement>('[data-clip-reveal]');
   const relatedGridEl = dialog.querySelector<HTMLElement>('[data-related-grid]');
-  const waLink = dialog.querySelector<HTMLAnchorElement>('[data-dialog-wa]');
-  const waLabel = dialog.querySelector<HTMLElement>('[data-dialog-wa-label]');
-  const noteEl = dialog.querySelector<HTMLElement>('[data-dialog-note]');
-  const orderCardTitleEl = dialog.querySelector<HTMLElement>('[data-order-card-title]');
-  const orderCardPriceEl = dialog.querySelector<HTMLElement>('[data-order-card-price]');
-  const orderCardCopyEl = dialog.querySelector<HTMLElement>('[data-order-card-copy]');
   const waCardLink = dialog.querySelector<HTMLAnchorElement>('[data-dialog-wa-card]');
   const waCardLabel = dialog.querySelector<HTMLElement>('[data-dialog-wa-card-label]');
   const waCardNote = dialog.querySelector<HTMLElement>('[data-dialog-wa-card-note]');
@@ -794,7 +771,6 @@ export function initMenuCatalog(): void {
   const decoEls = dialog.querySelectorAll<HTMLElement>('[data-deco-parallax]');
   const productDecoLeftImgs = dialog.querySelectorAll<HTMLImageElement>('[data-product-deco-left]');
   const productDecoRightImgs = dialog.querySelectorAll<HTMLImageElement>('[data-product-deco-right]');
-  const productDecoImgs = dialog.querySelectorAll<HTMLImageElement>('[data-product-deco]');
   const relatedCursorBadge = dialog.querySelector<HTMLElement>('[data-related-cursor]');
   const bandHeadings = dialog.querySelectorAll<HTMLElement>('[data-band-title]');
   const placeholderTemplate = document.getElementById(
@@ -811,9 +787,9 @@ export function initMenuCatalog(): void {
     !descEl ||
     !ingredientsEl ||
     !allergensEl ||
-    !waLink ||
-    !waLabel ||
-    !noteEl
+    !waCardLink ||
+    !waCardLabel ||
+    !waCardNote
   ) {
     return;
   }
@@ -888,13 +864,6 @@ export function initMenuCatalog(): void {
       bandObserver?.observe(card);
     });
   }
-
-  stampButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const next = btn.getAttribute('aria-pressed') !== 'true';
-      btn.setAttribute('aria-pressed', String(next));
-    });
-  });
 
   const setModelButtonEnabled = (enabled: boolean, itemName: string) => {
     if (!spinButton) {
@@ -976,27 +945,6 @@ export function initMenuCatalog(): void {
       if (activeScene && is3DActive) {
         activeScene.setProgress(Math.min(1, scrollEl.scrollTop / Math.max(scrollEl.clientHeight * 1.15, 480)));
       }
-
-      if (orderBandEl && stampRollEls.length > 0) {
-        const sRect = scrollEl.getBoundingClientRect();
-        const oRect = orderBandEl.getBoundingClientRect();
-        const relTop = oRect.top - sRect.top;
-        const viewH = Math.max(sRect.height, 1);
-        const rawP = (viewH * 1.08 - relTop) / (viewH * 0.92);
-        const band3P = Math.min(1, Math.max(0, rawP));
-        stampRollEls.forEach((wrap, idx) => {
-          const offset = 1 - band3P;
-          const rollX = -offset * (30 - idx * 4);
-          const rollRot = -offset * (160 - idx * 20);
-          wrap.style.setProperty('--rb-roll-x', `${rollX.toFixed(2)}vw`);
-          wrap.style.setProperty('--rb-roll-rot', `${rollRot.toFixed(1)}deg`);
-        });
-      }
-
-      stampRimEls.forEach((rim, idx) => {
-        const dir = idx % 2 === 0 ? 1 : -1;
-        rim.style.setProperty('--rb-rim-rot', `${(progress * 320 * dir).toFixed(1)}deg`);
-      });
     }
   };
 
@@ -1340,10 +1288,9 @@ export function initMenuCatalog(): void {
     renderDialogMedia(mediaContainer, item, placeholderTemplate);
     statusBadge.hidden = item.available;
 
-    // Pasang item tunggal kiri & kanan hero secara terpisah, serta cluster potongan kecil di Band 2-4.
+    // Pasang item tunggal kiri & kanan hero secara terpisah.
     const leftSrc = item.decoLeft || item.decoImage || item.image || '';
     const rightSrc = item.decoRight || item.decoImage || item.image || '';
-    const clusterSrc = item.decoImage || item.image || '';
 
     productDecoLeftImgs.forEach((img) => {
       img.src = leftSrc;
@@ -1352,14 +1299,6 @@ export function initMenuCatalog(): void {
     productDecoRightImgs.forEach((img) => {
       img.src = rightSrc;
       img.hidden = !rightSrc;
-    });
-    productDecoImgs.forEach((img) => {
-      if (clusterSrc) {
-        img.src = clusterSrc;
-        img.hidden = false;
-      } else {
-        img.hidden = true;
-      }
     });
 
     // Pecah judul hero melengkung seperti pelangi di atas model 3D (aria-label utuh).
@@ -1403,19 +1342,6 @@ export function initMenuCatalog(): void {
       item.highlights ?? [],
     );
 
-    if (statusLabelEl) {
-      statusLabelEl.textContent = item.available ? 'Tersedia' : 'Tidak tersedia';
-    }
-
-    if (availabilityEl) {
-      availabilityEl.textContent = item.available
-        ? 'Jumlah dan jadwal pengambilan dikonfirmasi lewat WhatsApp toko.'
-        : 'Produk ini sedang tidak tersedia dan tidak dapat dipilih pada pemesanan saat ini.';
-    }
-
-    if (statusPanelEl) {
-      statusPanelEl.dataset.available = String(item.available);
-    }
     if (allergensPanelEl) {
       allergensPanelEl.dataset.hasAllergens = String(
         Boolean(item.allergens && item.allergens.length > 0),
@@ -1426,71 +1352,27 @@ export function initMenuCatalog(): void {
     renderAllergens(allergensEl, item, allergensCountEl);
     setModelButtonEnabled(false, item.name);
 
-    // Reset & perbarui 3 stempel ringkasan jujur sesuai data produk.
-    stampButtons.forEach((btn) => {
-      btn.setAttribute('aria-pressed', 'false');
-      const valueEl = btn.querySelector<HTMLElement>('[data-stamp-value]');
-      if (!valueEl) {
-        return;
-      }
-      const key = btn.dataset.stampKey;
-      if (key === 'price') {
-        valueEl.textContent = item.priceIdr === null ? 'Menyusul' : priceText;
-      } else if (key === 'status') {
-        valueEl.textContent = item.available ? 'Tersedia' : 'Kosong';
-      } else if (key === 'area') {
-        valueEl.textContent = payload.codArea;
-      }
-    });
-
     renderRelated(item.id);
 
-    const syncWaCta = (
-      link: HTMLAnchorElement | null,
-      label: HTMLElement | null,
-      note: HTMLElement | null,
-      url: string | null,
-    ) => {
-      if (!link || !label || !note) return;
-      link.dataset.unavailable = String(!item.available);
-      if (url) {
-        link.setAttribute('href', url);
-        link.removeAttribute('aria-disabled');
-        label.textContent = 'Pesan via WhatsApp';
-        note.textContent =
-          'Pesan siap kirim akan terbuka di WhatsApp. Anda masih bisa mengubah jumlah sebelum mengirim.';
-      } else if (!item.available) {
-        link.removeAttribute('href');
-        link.setAttribute('aria-disabled', 'true');
-        label.textContent = 'Sedang Tidak Tersedia';
-        note.textContent =
-          'Produk ini sedang tidak tersedia dan tidak dapat dipesan saat ini.';
-      } else {
-        link.removeAttribute('href');
-        link.setAttribute('aria-disabled', 'true');
-        label.textContent = 'Pesan via WhatsApp';
-        note.textContent = 'Nomor WhatsApp toko belum dikonfirmasi.';
-      }
-    };
-
-    if (orderCardTitleEl) {
-      orderCardTitleEl.textContent = `Mau Pesan ${item.name}?`;
-    }
-    if (orderCardPriceEl) {
-      orderCardPriceEl.textContent = priceText;
-    }
-    if (orderCardCopyEl) {
-      orderCardCopyEl.textContent = item.available
-        ? `Pesan untuk area ${payload.codArea}. Konfirmasi jumlah dan jadwal lewat WhatsApp toko.`
-        : `Produk ${item.name} sedang tidak tersedia untuk dipesan saat ini.`;
-    }
-
     const waUrl = buildMenuWhatsAppUrl(item, payload.whatsappE164);
-    syncWaCta(waLink, waLabel, noteEl, waUrl);
-    syncWaCta(waCardLink, waCardLabel, waCardNote, waUrl);
-
-    if (!waUrl && item.available && availabilityEl) {
-      availabilityEl.textContent = 'Nomor WhatsApp toko belum dikonfirmasi.';
+    waCardLink.dataset.unavailable = String(!item.available);
+    if (waUrl) {
+      waCardLink.setAttribute('href', waUrl);
+      waCardLink.removeAttribute('aria-disabled');
+      waCardLabel.textContent = 'Pesan via WhatsApp';
+      waCardNote.textContent =
+        'Pesan siap kirim akan terbuka di WhatsApp. Anda masih bisa mengubah jumlah sebelum mengirim.';
+    } else if (!item.available) {
+      waCardLink.removeAttribute('href');
+      waCardLink.setAttribute('aria-disabled', 'true');
+      waCardLabel.textContent = 'Sedang Tidak Tersedia';
+      waCardNote.textContent =
+        'Produk ini sedang tidak tersedia dan tidak dapat dipesan saat ini.';
+    } else {
+      waCardLink.removeAttribute('href');
+      waCardLink.setAttribute('aria-disabled', 'true');
+      waCardLabel.textContent = 'Pesan via WhatsApp';
+      waCardNote.textContent = 'Nomor WhatsApp toko belum dikonfirmasi.';
     }
 
     syncDialogScroll();
@@ -1649,12 +1531,10 @@ export function initMenuCatalog(): void {
     closeDialog(false);
   });
 
-  [waLink, waCardLink].forEach((link) => {
-    link?.addEventListener('click', (event) => {
-      if (link.getAttribute('aria-disabled') === 'true' || !link.hasAttribute('href')) {
-        event.preventDefault();
-      }
-    });
+  waCardLink.addEventListener('click', (event) => {
+    if (waCardLink.getAttribute('aria-disabled') === 'true' || !waCardLink.hasAttribute('href')) {
+      event.preventDefault();
+    }
   });
 
   window.addEventListener('popstate', () => {
