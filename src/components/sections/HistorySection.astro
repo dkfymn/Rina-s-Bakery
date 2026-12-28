@@ -93,8 +93,17 @@ const introLines = ["Perjalanan", "Rina’s", "Bakery"];
                     <p
                         class="history__piece history__year"
                         style="--l: 2; --t: 0; --fs: 36"
+                        aria-label={first.label}
                     >
-                        {first.label}
+                        {Array.from(first.label).map((char, index) => (
+                            <span
+                                class="history__year-char"
+                                style={`--char-index: ${index}`}
+                                aria-hidden="true"
+                            >
+                                {char}
+                            </span>
+                        ))}
                     </p>
                     <div
                         class="history__piece history__photo"
@@ -168,8 +177,17 @@ const introLines = ["Perjalanan", "Rina’s", "Bakery"];
                     <p
                         class="history__piece history__year"
                         style="--l: 92; --t: 0; --fs: 30"
+                        aria-label={second.label}
                     >
-                        {second.label}
+                        {Array.from(second.label).map((char, index) => (
+                            <span
+                                class="history__year-char"
+                                style={`--char-index: ${index}`}
+                                aria-hidden="true"
+                            >
+                                {char}
+                            </span>
+                        ))}
                     </p>
                     <h3
                         class="history__piece history__title"
@@ -209,8 +227,17 @@ const introLines = ["Perjalanan", "Rina’s", "Bakery"];
                     <p
                         class="history__piece history__year"
                         style="--l: 0; --t: -2; --fs: 46"
+                        aria-label={third.label}
                     >
-                        {third.label}
+                        {Array.from(third.label).map((char, index) => (
+                            <span
+                                class="history__year-char"
+                                style={`--char-index: ${index}`}
+                                aria-hidden="true"
+                            >
+                                {char}
+                            </span>
+                        ))}
                     </p>
                     <div
                         class="history__piece history__photo"
@@ -284,8 +311,17 @@ const introLines = ["Perjalanan", "Rina’s", "Bakery"];
                     <p
                         class="history__piece history__year"
                         style="--l: 100; --t: 0; --fs: 15"
+                        aria-label={last.label}
                     >
-                        {last.label}
+                        {Array.from(last.label).map((char, index) => (
+                            <span
+                                class="history__year-char"
+                                style={`--char-index: ${index}`}
+                                aria-hidden="true"
+                            >
+                                {char}
+                            </span>
+                        ))}
                     </p>
                     <h3
                         class="history__piece history__title"
@@ -551,6 +587,39 @@ const introLines = ["Perjalanan", "Rina’s", "Bakery"];
         transform: translateY(0) rotate(var(--turn, 0deg)) scale(1);
     }
 
+    .history.is-animated .history__piece.history__year:not(.is-visible),
+    .history.is-animated .history__piece.history__year.is-visible {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    .history__year-char {
+        display: inline-block;
+        transform-origin: 50% 100%;
+    }
+
+    .history.is-animated .history__year-char {
+        transition:
+            opacity 560ms cubic-bezier(0.16, 1, 0.3, 1),
+            transform 760ms cubic-bezier(0.16, 1, 0.3, 1);
+        transition-delay: calc(var(--char-index, 0) * 65ms);
+    }
+
+    .history.is-animated
+        .history__piece.history__year:not(.is-visible)
+        .history__year-char {
+        opacity: 0;
+        transform: translateY(0.55em);
+    }
+
+    .history.is-animated
+        .history__piece.history__year.is-visible
+        .history__year-char {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
     .history__intro-title {
         margin: 0;
         font-family: var(--display);
@@ -783,7 +852,8 @@ const introLines = ["Perjalanan", "Rina’s", "Bakery"];
         .history__year-label,
         .history__arrow,
         .history.is-animated .history__piece,
-        .history.is-animated .history__piece.history__photo {
+        .history.is-animated .history__piece.history__photo,
+        .history.is-animated .history__year-char {
             transition: none;
         }
     }
