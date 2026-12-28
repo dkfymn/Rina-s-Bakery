@@ -1,0 +1,185 @@
+import { getAvailableMenuItems } from '../data/menu';
+import { store } from '../data/store';
+import { whatsappUrl } from '../lib/contact-links';
+import { checkSchedule, orderMessageFrom, orderUrl, todayInJakarta, validQuantity } from '../lib/order-message';
+
+const draftKey = 'rina-bakery:order:v1';
+const SELECT_PRODUCT_EVENT = 'rina-bakery:order-select-product';
+
+export function initOrderForm(form: HTMLFormElement) {
+  const input = (name: string) => form.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+  const customer = input('customer');
+  const date = input('date');
+  const time = input('time');
+  const addressGroup = form.querySelector<HTMLElement>('[data-address]')!;
+  const address = form.querySelector<HTMLTextAreaElement>('[name="address"]')!;
+  const notes = form.querySelector<HTMLTextAreaElement>('[name="notes"]')!;
+  const preview = form.querySelector<HTMLTextAreaElement>('[name="preview"]')!;
+  const hint = form.querySelector<HTMLElement>('#preview-hint')!;
+  const hours = form.querySelector<HTMLElement>('#hours-hint')!;
+  const errorSummary = form.querySelector<HTMLElement>('[data-errors]')!;
+  const methods = [...form.querySelectorAll<HTMLInputElement>('[name="method"]')];
+  const products = getAvailableMenuItems().map(({ id, name }) => ({
+    name,
+    check: form.querySelector<HTMLInputElement>(`[name="product"][value="${id}"]`)!,
+    group: form.querySelector<HTMLElement>(`[data-quantity="${id}"]`)!,
+    qty: input(`qty-${id}`),
+    decrement: form.querySelector<HTMLButtonElement>(`[data-qty-step="-1"][data-qty-target="qty-${id}"]`)!,
+    increment: form.querySelector<HTMLButtonElement>(`[data-qty-step="1"][data-qty-target="qty-${id}"]`)!,
+  }));
+  const controls = [customer, date, time, address, notes, ...products.map(({ qty }) => qty)];
+  let submitted = false;
+  let generated = '';
+
+  function save() {
+    try {
+      sessionStorage.setItem(draftKey, JSON.stringify({
+        values: Object.fromEntries(controls.map(field => [field.name, field.value])),
+        selected: products.filter(p => p.check.checked).map(p => p.check.value),
+        method: methods.find(field => field.checked)?.value,
+        generated,
+        preview: preview.value,
+      }));
+    } catch {
+      // Private browsing or a full storage quota must not prevent an order.
+    }
+  }
+
+  function restore() {
+    try {
+      const draft = JSON.parse(sessionStorage.getItem(draftKey) ?? 'null');
+      if (!draft?.values || !Array.isArray(draft.selected)) return;
+      for (const field of controls) {
+        const value = draft.values[field.name];
+        if (typeof value === 'string') field.value = value;
+      }
+      for (const { check } of products) check.checked = draft.selected.includes(check.value);
+      for (const field of methods) field.checked = field.value === draft.method;
+      if (typeof draft.generated === 'string' && typeof draft.preview === 'string') {
+        generated = draft.generated;
+        preview.value = draft.preview;
+      }
+    } catch {
+      // Ignore unreadable drafts.
+    }
+  }
+
+  function update() {
+    let firstInvalid: HTMLElement | undefined;
+    function validate(field: HTMLInputElement | HTMLTextAreaElement, errorId: string, error: string) {
+      field.setCustomValidity(error);
+      if (error) firstInvalid ??= field;
+      // Explain invalid selections before submit without flagging untouched required fields.
+      const enteredSchedule = (field === date || field === time) && field.value !== '';
+      const enteredQuantity = field.type === 'number' && (field.value !== '' || field.validity.badInput);
+      const visible = submitted || enteredSchedule || enteredQuantity ? error : '';
+      if (visible) field.setAttribute('aria-invalid', 'true');
+      else field.removeAttribute('aria-invalid');
+      const message = form.querySelector<HTMLElement>(`#${errorId}`)!;
+      if (message.textContent !== visible) message.textContent = visible;
+    }
+
+    validate(customer, 'name-error', customer.value.trim() ? '' : 'Isi nama pemesan.');
+    const selected = products.filter(p => p.check.checked);
+    if (products.length) {
+      validate(products[0].check, 'products-error', selected.length ? '' : 'Pilih minimal satu jajanan.');
+    }
+    for (const { check, qty, group, decrement, increment } of products) {
+      group.hidden = !check.checked;
+      qty.disabled = !check.checked;
+      decrement.disabled = !check.checked || !validQuantity(qty.value) || Number(qty.value) <= 1;
+      increment.disabled = !check.checked;
+      validate(qty, `${qty.id}-error`, check.checked && !validQuantity(qty.value)
+        ? 'Isi jumlah dengan bilangan bulat minimal 1.' : '');
+    }
+
+    const slot = checkSchedule(store, date.value, time.value);
+    date.min = todayInJakarta();
+    time.min = slot.minTime;
+    time.max = slot.maxTime;
+    if (hours.textContent !== slot.hint) hours.textContent = slot.hint;
+    validate(date, 'date-error', slot.dateError);
+    validate(time, 'time-error', slot.timeError);
+
+    const method = methods.find(field => field.checked)?.value;
+    validate(methods[0], 'method-error', method ? '' : 'Pilih cara terima pesanan.');
+    const cod = method === 'cod';
+    address.required = cod;
+    addressGroup.hidden = !cod;
+    address.disabled = !cod;
+    validate(address, 'address-error', cod && !address.value.trim() ? 'Isi alamat lengkap untuk COD.' : '');
+
+    const ready = !firstInvalid && selected.length > 0;
+    const message = orderMessageFrom({
+      name: customer.value,
+      products: selected
+        .filter(({ qty }) => validQuantity(qty.value))
+        .map(({ name, qty }) => ({ name, quantity: Number(qty.value) })),
+      day:
+        !slot.dateError && Number.isFinite(slot.day.getTime()) ? slot.day : null,
+      time: !slot.timeError ? time.value : null,
+      method: method === 'cod' ? 'cod' : method === 'pickup' ? 'pickup' : null,
+      address: address.value,
+      notes: notes.value,
+    });
+
+    // Keep manual edits on submit and reload, but never reuse a preview for different order details.
+    if (generated !== message) preview.value = message;
+    generated = message;
+    const instructions =
+      'Kamu bisa mengedit pesan di sini. Jika rincian pesanan berubah, pesan akan disusun ulang.';
+    if (hint.textContent !== instructions) hint.textContent = instructions;
+    validate(preview, 'preview-error', ready && !preview.value.trim() ? 'Isi pesan untuk toko.' : '');
+    if (!firstInvalid) errorSummary.textContent = '';
+    return firstInvalid;
+  }
+
+  document.addEventListener(SELECT_PRODUCT_EVENT, (event) => {
+    const detail = (event as CustomEvent<{ productId?: unknown; focus?: unknown }>).detail;
+    const productId = detail?.productId;
+    if (typeof productId !== 'string') return;
+    const product = products.find(({ check }) => check.value === productId);
+    if (!product) return;
+
+    if (!product.check.checked) {
+      product.check.checked = true;
+      product.qty.value = '1';
+    }
+    update();
+    save();
+    if (detail.focus === true) product.check.focus({ preventScroll: true });
+  });
+
+  restore();
+  update();
+  form.addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-qty-step]');
+    if (!button || button.disabled) return;
+    const qty = form.querySelector<HTMLInputElement>(`#${button.dataset.qtyTarget}`);
+    const step = Number(button.dataset.qtyStep);
+    if (!qty || !Number.isInteger(step) || step === 0) return;
+    const valid = validQuantity(qty.value);
+    const current = valid ? Number(qty.value) : 1;
+    qty.value = String(valid ? Math.max(1, current + step) : current);
+    qty.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  form.addEventListener('input', () => {
+    update();
+    save();
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    submitted = true;
+    const invalid = update();
+    save();
+    if (invalid || !form.checkValidity()) {
+      errorSummary.textContent = 'Periksa kembali isian yang ditandai.';
+      invalid?.focus();
+      return;
+    }
+    const url = orderUrl(store.whatsappE164, preview.value);
+    if (url) window.open(url, '_blank', 'noopener,noreferrer');
+  });
+  form.noValidate = true;
+  form.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled = !products.length || !whatsappUrl(store.whatsappE164);
+}

@@ -17,11 +17,7 @@
 
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import {
-  buildMenuWhatsAppUrl,
-  formatMenuPrice,
-  type MenuItem,
-} from '../data/menu';
+import { formatMenuPrice, type MenuItem } from '../data/menu';
 import { createFloatingCursor } from './floating-cursor';
 import type { DetailSceneController } from './menu-detail-scene';
 
@@ -60,6 +56,7 @@ const CLOSE_FALLBACK_MS = 280;
 const HOP_DURATION_MS = 800;
 const RESET_DELAY_MS = 500;
 const RELATED_COUNT = 4;
+const SELECT_PRODUCT_EVENT = 'rina-bakery:order-select-product';
 
 function parseMenuPayload(element: Element | null): MenuPayload | null {
   if (!element?.textContent) {
@@ -735,7 +732,7 @@ export function initMenuCatalog(): void {
 
   const shell = dialog.querySelector<HTMLElement>('.rb-dialog-shell');
   const scrollEl = dialog.querySelector<HTMLElement>('[data-dialog-scroll]');
-  const closeButton = dialog.querySelector<HTMLButtonElement>('[data-dialog-close]');
+  const logoLink = dialog.querySelector<HTMLAnchorElement>('[data-dialog-logo]');
   const allMenuButton = dialog.querySelector<HTMLButtonElement>('[data-dialog-all-menu]');
   const progressFillEl = dialog.querySelector<HTMLElement>('[data-dialog-progress]');
   const spinButton = dialog.querySelector<HTMLButtonElement>('[data-dialog-spin]');
@@ -764,7 +761,7 @@ export function initMenuCatalog(): void {
   const allergensCountEl = dialog.querySelector<HTMLElement>('[data-allergens-count]');
   const clipRevealEls = dialog.querySelectorAll<HTMLElement>('[data-clip-reveal]');
   const relatedGridEl = dialog.querySelector<HTMLElement>('[data-related-grid]');
-  const waCardLink = dialog.querySelector<HTMLAnchorElement>('[data-dialog-wa-card]');
+  const waCardLink = dialog.querySelector<HTMLButtonElement>('[data-dialog-wa-card]');
   const waCardLabel = dialog.querySelector<HTMLElement>('[data-dialog-wa-card-label]');
   const waCardNote = dialog.querySelector<HTMLElement>('[data-dialog-wa-card-note]');
   const cursorBadge = section.querySelector<HTMLElement>('[data-menu-cursor]');
@@ -780,7 +777,6 @@ export function initMenuCatalog(): void {
   if (
     !shell ||
     !scrollEl ||
-    !closeButton ||
     !mediaContainer ||
     !statusBadge ||
     !titleEl ||
@@ -806,6 +802,7 @@ export function initMenuCatalog(): void {
   let savedScrollY = 0;
   let hasHistoryEntry = false;
   let ignoringNextPopstate = false;
+  let pendingOrderProductId: string | null = null;
   let isClosing = false;
   let scrollRafId = 0;
   let loaderHideTimer = 0;
@@ -1003,7 +1000,7 @@ export function initMenuCatalog(): void {
         showFallbackNote(
           'Tampilan foto statis aktif untuk menjaga kelancaran perangkat.',
         );
-        closeButton.focus({ preventScroll: true });
+        scrollEl.focus({ preventScroll: true });
         return;
       }
 
@@ -1034,7 +1031,7 @@ export function initMenuCatalog(): void {
           controller.setProgress(
             Math.min(1, scrollEl.scrollTop / Math.max(scrollEl.clientHeight * 1.15, 480)),
           );
-          closeButton.focus({ preventScroll: true });
+          scrollEl.focus({ preventScroll: true });
         },
         onError: () => {
           if (token !== loadToken) {
@@ -1050,7 +1047,7 @@ export function initMenuCatalog(): void {
           showFallbackNote(
             'Model 3D tidak dapat dimuat. Menampilkan foto produk sebagai gantinya.',
           );
-          closeButton.focus({ preventScroll: true });
+          scrollEl.focus({ preventScroll: true });
         },
       });
 
@@ -1067,7 +1064,7 @@ export function initMenuCatalog(): void {
       showFallbackNote(
         'Model 3D tidak dapat dimuat. Menampilkan foto produk sebagai gantinya.',
       );
-      closeButton.focus({ preventScroll: true });
+      scrollEl.focus({ preventScroll: true });
     }
   };
 
@@ -1080,7 +1077,7 @@ export function initMenuCatalog(): void {
   skipButton?.addEventListener('click', () => {
     const itemName = titleEl.textContent ?? 'produk';
     reset3DState(itemName);
-    closeButton.focus({ preventScroll: true });
+    scrollEl.focus({ preventScroll: true });
   });
 
   const canHoverFineDialog = window.matchMedia('(pointer: fine)').matches;
@@ -1354,25 +1351,19 @@ export function initMenuCatalog(): void {
 
     renderRelated(item.id);
 
-    const waUrl = buildMenuWhatsAppUrl(item, payload.whatsappE164);
     waCardLink.dataset.unavailable = String(!item.available);
-    if (waUrl) {
-      waCardLink.setAttribute('href', waUrl);
+    if (item.available) {
+      waCardLink.disabled = false;
       waCardLink.removeAttribute('aria-disabled');
       waCardLabel.textContent = 'Pesan via WhatsApp';
       waCardNote.textContent =
-        'Pesan siap kirim akan terbuka di WhatsApp. Anda masih bisa mengubah jumlah sebelum mengirim.';
-    } else if (!item.available) {
-      waCardLink.removeAttribute('href');
+        'Buka formulir pemesanan di halaman ini. Produk ini otomatis dipilih.';
+    } else {
+      waCardLink.disabled = true;
       waCardLink.setAttribute('aria-disabled', 'true');
       waCardLabel.textContent = 'Sedang Tidak Tersedia';
       waCardNote.textContent =
         'Produk ini sedang tidak tersedia dan tidak dapat dipesan saat ini.';
-    } else {
-      waCardLink.removeAttribute('href');
-      waCardLink.setAttribute('aria-disabled', 'true');
-      waCardLabel.textContent = 'Pesan via WhatsApp';
-      waCardNote.textContent = 'Nomor WhatsApp toko belum dikonfirmasi.';
     }
 
     syncDialogScroll();
@@ -1392,7 +1383,37 @@ export function initMenuCatalog(): void {
     void mountProduct3D(nextItem);
   };
 
-  const finishClose = (fromPopstate: boolean) => {
+  const isOrderHistoryEntry = (): boolean => {
+    const state = window.history.state;
+    return (
+      window.location.hash === '#pesan' &&
+      Boolean(state) &&
+      typeof state === 'object' &&
+      (state as Record<string, unknown>).rbOrderForm === true
+    );
+  };
+
+  const revealOrderProduct = (productId: string) => {
+    document.dispatchEvent(
+      new CustomEvent(SELECT_PRODUCT_EVENT, {
+        detail: { productId, focus: true },
+      }),
+    );
+    document.getElementById('pesan')?.scrollIntoView({
+      behavior: reducedMotionQuery.matches ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  };
+
+  const scheduleOrderProductReveal = (productId: string) => {
+    // history.back() memulihkan scroll/fokus setelah popstate; tunggu dua frame
+    // agar pengalihan ke form dan fokus produk tidak ditimpa pemulihan browser.
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => revealOrderProduct(productId));
+    });
+  };
+
+  const finishClose = (fromPopstate: boolean, orderProductId: string | null = null) => {
     reset3DState();
     hideRelatedCursor();
     scrollEl.scrollTop = 0;
@@ -1403,6 +1424,45 @@ export function initMenuCatalog(): void {
 
     hideCursor();
     resetAllCards();
+
+    if (orderProductId) {
+      activeTrigger = null;
+      const hadHistoryEntry = hasHistoryEntry;
+      hasHistoryEntry = false;
+      const currentState =
+        window.history.state && typeof window.history.state === 'object'
+          ? { ...(window.history.state as Record<string, unknown>) }
+          : {};
+      const returnToOrderEntry =
+        hadHistoryEntry &&
+        !fromPopstate &&
+        currentState.rbMenuDialogFromOrder === true;
+      delete currentState.rbMenuDialogId;
+      delete currentState.rbMenuDialogFromOrder;
+      currentState.rbOrderForm = true;
+
+      if (returnToOrderEntry) {
+        document.dispatchEvent(
+          new CustomEvent(SELECT_PRODUCT_EVENT, {
+            detail: { productId: orderProductId, focus: false },
+          }),
+        );
+        ignoringNextPopstate = true;
+        pendingOrderProductId = orderProductId;
+        window.history.back();
+        return;
+      }
+
+      const nextUrl = new URL(window.location.href);
+      nextUrl.hash = 'pesan';
+      if (hadHistoryEntry && !fromPopstate) {
+        window.history.replaceState(currentState, '', nextUrl);
+      } else {
+        window.history.pushState(currentState, '', nextUrl);
+      }
+      revealOrderProduct(orderProductId);
+      return;
+    }
 
     if (Math.abs(window.scrollY - savedScrollY) > 1) {
       window.scrollTo({ top: savedScrollY, behavior: 'instant' });
@@ -1424,7 +1484,7 @@ export function initMenuCatalog(): void {
     }
   };
 
-  const closeDialog = (fromPopstate = false) => {
+  const closeDialog = (fromPopstate = false, orderProductId: string | null = null) => {
     if (!dialog.open || isClosing) {
       return;
     }
@@ -1436,7 +1496,7 @@ export function initMenuCatalog(): void {
     }
 
     if (reducedMotionQuery.matches) {
-      finishClose(fromPopstate);
+      finishClose(fromPopstate, orderProductId);
       return;
     }
 
@@ -1449,7 +1509,7 @@ export function initMenuCatalog(): void {
       settled = true;
       shell.removeEventListener('transitionend', onTransitionEnd);
       window.clearTimeout(timer);
-      finishClose(fromPopstate);
+      finishClose(fromPopstate, orderProductId);
     };
     const onTransitionEnd = (event: TransitionEvent) => {
       if (event.target === shell) {
@@ -1495,10 +1555,17 @@ export function initMenuCatalog(): void {
       window.history.state && typeof window.history.state === 'object'
         ? (window.history.state as Record<string, unknown>)
         : {};
-    window.history.pushState({ ...currentState, rbMenuDialogId: item.id }, '');
+    window.history.pushState(
+      {
+        ...currentState,
+        rbMenuDialogId: item.id,
+        rbMenuDialogFromOrder: isOrderHistoryEntry(),
+      },
+      '',
+    );
     hasHistoryEntry = true;
 
-    closeButton.focus({ preventScroll: true });
+    scrollEl.focus({ preventScroll: true });
     void mountProduct3D(item);
   };
 
@@ -1517,8 +1584,42 @@ export function initMenuCatalog(): void {
     });
   });
 
-  closeButton.addEventListener('click', () => closeDialog(false));
+  logoLink?.addEventListener('click', (event) => {
+    event.preventDefault();
+    closeDialog(false);
+  });
   allMenuButton?.addEventListener('click', () => closeDialog(false));
+
+  const dialogHeaderLinks =
+    dialog.querySelectorAll<HTMLAnchorElement>('.site-header__menu-link');
+  let pendingSectionHref: string | null = null;
+
+  dialogHeaderLinks.forEach((link) => {
+    link.addEventListener('click', (event) => {
+      const href = link.getAttribute('href');
+      if (!href || !href.startsWith('#')) return;
+      event.preventDefault();
+      pendingSectionHref = href;
+      closeDialog(false);
+    });
+  });
+
+  dialog.addEventListener('close', () => {
+    if (!pendingSectionHref) return;
+    const href = pendingSectionHref;
+    pendingSectionHref = null;
+    window.setTimeout(() => {
+      const target = document.querySelector<HTMLElement>(href);
+      if (!target) return;
+      target.scrollIntoView({
+        behavior: reducedMotionQuery.matches ? 'auto' : 'smooth',
+        block: 'start',
+      });
+      if (window.location.hash !== href) {
+        window.history.replaceState(window.history.state, '', href);
+      }
+    }, 150);
+  });
 
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) {
@@ -1532,14 +1633,24 @@ export function initMenuCatalog(): void {
   });
 
   waCardLink.addEventListener('click', (event) => {
-    if (waCardLink.getAttribute('aria-disabled') === 'true' || !waCardLink.hasAttribute('href')) {
-      event.preventDefault();
+    event.preventDefault();
+    if (waCardLink.disabled || waCardLink.getAttribute('aria-disabled') === 'true') {
+      return;
+    }
+    const item = itemsById.get(activeItemId);
+    if (item?.available) {
+      closeDialog(false, item.id);
     }
   });
 
   window.addEventListener('popstate', () => {
     if (ignoringNextPopstate) {
       ignoringNextPopstate = false;
+      if (pendingOrderProductId) {
+        const productId = pendingOrderProductId;
+        pendingOrderProductId = null;
+        scheduleOrderProductReveal(productId);
+      }
       return;
     }
 

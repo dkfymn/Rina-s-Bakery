@@ -6,7 +6,12 @@ export function enhanceHeader(header: HTMLElement) {
   const toggle = header.querySelector<HTMLButtonElement>('[data-header-toggle]');
   const menu = header.querySelector<HTMLElement>('[data-header-menu]');
 
-  let lastY = window.scrollY;
+  const scrollContainer = header
+    .closest('.rb-dialog')
+    ?.querySelector<HTMLElement>('[data-dialog-scroll]');
+  const getScrollY = () => (scrollContainer ? scrollContainer.scrollTop : window.scrollY);
+
+  let lastY = getScrollY();
   let ticking = false;
   let idleTimer = 0;
 
@@ -19,7 +24,7 @@ export function enhanceHeader(header: HTMLElement) {
     ticking = true;
     requestAnimationFrame(() => {
       ticking = false;
-      const y = window.scrollY;
+      const y = getScrollY();
       const delta = y - lastY;
       lastY = y;
       if (delta === 0) return;
@@ -30,7 +35,11 @@ export function enhanceHeader(header: HTMLElement) {
     });
   }
 
-  window.addEventListener('scroll', onScroll, { passive: true });
+  if (scrollContainer) {
+    scrollContainer.addEventListener('scroll', onScroll, { passive: true });
+  } else {
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
 
   if (!toggle || !menu) return;
 

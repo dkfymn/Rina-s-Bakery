@@ -814,6 +814,7 @@ html.rb-dialog-lock {
   --rb-menu-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --rb-menu-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --rb-menu-ease-fill: cubic-bezier(0.4, 0, 0.2, 1);
+  --rb-dialog-bar-h: 84px;
 
   --hero-bg: #3a2213;
   --hero-title: #e59a38;
@@ -923,41 +924,12 @@ html.rb-dialog-lock {
   transition-duration: 220ms;
 }
 
-/* Header dialog selalu berada di atas overlay loader agar pengguna tidak pernah terjebak */
-.rb-dialog-bar {
-  position: relative;
-  z-index: 30;
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px clamp(16px, 4vw, 48px);
-  background-color: var(--hero-bg);
-  color: var(--hero-ink);
-  border-block-end: 1px solid var(--hero-line);
-}
-
-.rb-dialog-bar-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-inline-size: 0;
-}
-
-.rb-dialog-brand {
-  font-family: var(--rb-menu-font-display);
-  font-size: clamp(1.1rem, 2.2vw, 1.35rem);
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  color: var(--hero-ink);
-  white-space: nowrap;
-}
 
 .rb-dialog-progress {
   position: absolute;
   inset-inline: 0;
-  inset-block-end: 0;
+  inset-block-start: 0;
+  z-index: 31;
   block-size: 2px;
   overflow: hidden;
   pointer-events: none;
@@ -970,27 +942,6 @@ html.rb-dialog-lock {
   background-color: var(--hero-title);
   transform-origin: left center;
   transform: scaleX(0);
-}
-
-.rb-dialog-close {
-  --btn-bg: var(--hero-ink);
-  --btn-ink: var(--hero-bg);
-  min-inline-size: 44px;
-  min-block-size: 44px;
-  padding: 8px 20px;
-  font-size: 0.9rem;
-  flex-shrink: 0;
-}
-
-.rb-dialog-close:focus-visible {
-  outline: 3px solid var(--hero-ink);
-  outline-offset: 3px;
-}
-
-.rb-dialog-close-icon {
-  inline-size: 18px;
-  block-size: 18px;
-  flex-shrink: 0;
 }
 
 /* Loading overlay tirai 5 kolom Rina's Bakery saat model 3D benar-benar sedang dimuat */
@@ -1213,6 +1164,10 @@ html.rb-dialog-lock {
   display: none;
 }
 
+.rb-dialog-scroll:focus {
+  outline: none;
+}
+
 /* Cutout 2D dekoratif dari aset foto lokal (pointer-events none, aria-hidden) */
 .rb-detail-deco {
   position: absolute;
@@ -1273,7 +1228,7 @@ html.rb-dialog-lock {
 .rb-detail-hero {
   position: relative;
   overflow: clip;
-  min-block-size: calc(100dvh - 69px);
+  min-block-size: 100dvh;
   display: flex;
   flex-direction: column;
   background-color: var(--hero-bg);
@@ -2658,7 +2613,6 @@ html.rb-dialog-lock {
   .rb-loader-photo,
   .rb-loader-corner,
   .rb-dialog-loader-bar,
-  .rb-dialog-close,
   .rb-dialog-skip,
   .rb-order-ticket-btn,
   .rb-detail-all-btn,

@@ -232,8 +232,6 @@ const rupiahFormatter = new Intl.NumberFormat('id-ID', {
   maximumFractionDigits: 0,
 });
 
-const E164_DIGITS_PATTERN = /^[1-9]\d{7,14}$/;
-
 /** Mengambil hanya produk yang berstatus tersedia (`available: true`) untuk pilihan form pesanan. */
 export function getAvailableMenuItems(
   items: readonly MenuItem[] = MENU_ITEMS,
@@ -259,30 +257,4 @@ export function formatMenuPrice(
   const trimmedUnit = unitLabel?.trim();
 
   return trimmedUnit ? `${normalizedRupiah} ${trimmedUnit}` : normalizedRupiah;
-}
-
-/** Menyusun teks pesan WhatsApp per produk sesuai PRD AC4.5. */
-export function buildProductOrderText(productName: string): string {
-  return `Halo, saya mau pesan ${productName}. Jumlahnya: `;
-}
-
-/** Mengecek format nomor WhatsApp E.164 tanpa tanda `+` (sesuai standar `wa.me`). */
-export function isValidWhatsAppE164(value: string | null): value is string {
-  return typeof value === 'string' && E164_DIGITS_PATTERN.test(value);
-}
-
-/**
- * Menghasilkan URL `wa.me` untuk satu produk.
- * Mengembalikan `null` bila produk tidak tersedia atau nomor WhatsApp belum valid.
- */
-export function buildMenuWhatsAppUrl(
-  item: Pick<MenuItem, 'name' | 'available'>,
-  whatsappE164: string | null,
-): string | null {
-  if (!item.available || !isValidWhatsAppE164(whatsappE164)) {
-    return null;
-  }
-
-  const text = encodeURIComponent(buildProductOrderText(item.name));
-  return `https://wa.me/${whatsappE164}?text=${text}`;
 }

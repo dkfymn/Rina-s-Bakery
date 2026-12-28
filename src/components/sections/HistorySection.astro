@@ -14,6 +14,8 @@ const items = history.map((item) => ({
 const [first, second, third, last] = items;
 const controlLabels = ["Mulai", ...items.map((item) => item.label)];
 const introLines = ["Perjalanan", "Rina’s", "Bakery"];
+const introCopy =
+    "Jajanan pasar dan roti hangat buatan rumahan di Tulungagung. Ikuti perjalanan kami dari toko donat hingga hari ini.";
 
 type FrameVariant = "polaroid" | "gold" | "kraft" | "thin" | "classic";
 
@@ -165,6 +167,12 @@ const frames: Record<string, PhotoFrame[]> = {
                             ))}
                         </h2>
                     </div>
+                    <p
+                        class="history__piece history__body history__intro-copy"
+                        style="--l: 1; --t: 66; --w: 52"
+                    >
+                        {introCopy}
+                    </p>
                 </article>
 
                 <article
@@ -680,6 +688,10 @@ const frames: Record<string, PhotoFrame[]> = {
         .history__intro-title {
             font-size: calc(var(--u) * 16);
         }
+    }
+
+    .history__intro-copy {
+        font-size: clamp(10px, calc(var(--u) * 2.05), 20px);
     }
 
     .history__year {
