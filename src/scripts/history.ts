@@ -14,6 +14,9 @@ export function enhanceHistory(root: HTMLElement) {
     track.querySelectorAll<HTMLElement>('[data-history-page]'),
   );
   if (pages.length === 0) return;
+  const pieces = Array.from(
+    track.querySelectorAll<HTMLElement>('.history__piece'),
+  );
 
   const yearLabels = Array.from(
     root.querySelectorAll<HTMLElement>('[data-history-year]'),
@@ -74,6 +77,23 @@ export function enhanceHistory(root: HTMLElement) {
     }
   };
 
+  const updateReveals = () => {
+    if (!pinned) return;
+
+    const rootRect = root.getBoundingClientRect();
+    const sectionVisible =
+      rootRect.top <= window.innerHeight * 0.55 && rootRect.bottom > 0;
+    const threshold = window.innerWidth * 0.94;
+
+    pieces.forEach((piece) => {
+      const shouldReveal =
+        sectionVisible && piece.getBoundingClientRect().left <= threshold;
+      if (shouldReveal !== piece.classList.contains('is-visible')) {
+        piece.classList.toggle('is-visible', shouldReveal);
+      }
+    });
+  };
+
   const getPinnedActiveIndex = () => {
     const threshold = stageWidth * ACTIVE_PAGE_RATIO;
     let index = 0;
@@ -103,6 +123,7 @@ export function enhanceHistory(root: HTMLElement) {
     currentX = progress * currentTravel;
     track.style.transform = `translate3d(${-currentX}px, 0, 0)`;
     if (bar) bar.style.transform = `scaleX(${progress})`;
+    updateReveals();
     activeIndex = getPinnedActiveIndex();
     render();
   };
@@ -200,6 +221,10 @@ export function enhanceHistory(root: HTMLElement) {
   const applyMode = () => {
     pinned = !motionQuery.matches;
     root.classList.toggle('is-pinned', pinned);
+    root.classList.toggle('is-animated', pinned);
+    if (!pinned) {
+      pieces.forEach((piece) => piece.classList.remove('is-visible'));
+    }
     renderedIndex = -1;
     renderedPrevDisabled = null;
     renderedNextDisabled = null;
