@@ -1,6 +1,7 @@
 ---
 import Menu from "../components/Menu.astro";
 import SiteHeader from "../components/SiteHeader.astro";
+import CommentSection from "../components/sections/CommentSection.astro";
 import ContactSection from "../components/sections/ContactSection.astro";
 import HeroSection from "../components/sections/HeroSection.astro";
 import HistorySection from "../components/sections/HistorySection.astro";
@@ -15,6 +16,10 @@ import SectionDivider from "../components/sections/SectionDivider.astro";
     <main id="top">
         <div class="hero-boundary">
             <HeroSection />
+            <SectionDivider color="#4a2e1b" />
+        </div>
+        <div class="comment-boundary">
+            <CommentSection />
             <SectionDivider color="#b53d25" />
         </div>
         <div class="process-boundary">
@@ -38,6 +43,7 @@ import SectionDivider from "../components/sections/SectionDivider.astro";
 
 <style>
     .hero-boundary,
+    .comment-boundary,
     .process-boundary,
     .menu-boundary,
     .history-boundary {

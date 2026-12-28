@@ -27,10 +27,16 @@ test('each history moment has a title, 1-2 sentences, and an existing image', ()
     expect(sentenceEnds.length).toBeGreaterThanOrEqual(1);
     expect(sentenceEnds.length).toBeLessThanOrEqual(2);
 
-    const imageUrl = new URL(
-      `../src/assets/images/${item.image}`,
-      import.meta.url,
-    );
-    expect(existsSync(fileURLToPath(imageUrl))).toBe(true);
+    const imageFiles = item.images?.length ? item.images : [item.image];
+    expect(imageFiles[0]).toBe(item.image);
+
+    for (const file of imageFiles) {
+      expect(file.endsWith('.webp')).toBe(true);
+      const imageUrl = new URL(
+        `../src/assets/images/${file}`,
+        import.meta.url,
+      );
+      expect(existsSync(fileURLToPath(imageUrl))).toBe(true);
+    }
   }
 });

@@ -14,6 +14,112 @@ const items = history.map((item) => ({
 const [first, second, third, last] = items;
 const controlLabels = ["Mulai", ...items.map((item) => item.label)];
 const introLines = ["Perjalanan", "Rina’s", "Bakery"];
+const introCopy =
+    "Jajanan pasar dan roti hangat buatan rumahan di Tulungagung. Ikuti perjalanan kami dari toko donat hingga hari ini.";
+
+type FrameVariant = "polaroid" | "gold" | "kraft" | "thin" | "classic";
+
+type PhotoFrame = {
+    left: number;
+    top: number;
+    width: number;
+    turn: string;
+    hoverTurn: string;
+    variant: FrameVariant;
+    imageWidth: number;
+};
+
+const frames: Record<string, PhotoFrame[]> = {
+    "2011": [
+        {
+            left: 50,
+            top: 22,
+            width: 28,
+            turn: "-3deg",
+            hoverTurn: "5deg",
+            variant: "polaroid",
+            imageWidth: 420,
+        },
+        {
+            left: 80,
+            top: 22,
+            width: 38,
+            turn: "2deg",
+            hoverTurn: "-4deg",
+            variant: "gold",
+            imageWidth: 560,
+        },
+        {
+            left: 80,
+            top: 56,
+            width: 30,
+            turn: "-1.5deg",
+            hoverTurn: "4deg",
+            variant: "kraft",
+            imageWidth: 480,
+        },
+    ],
+    "2019": [
+        {
+            left: 2,
+            top: 4,
+            width: 64,
+            turn: "-2deg",
+            hoverTurn: "3deg",
+            variant: "thin",
+            imageWidth: 800,
+        },
+        {
+            left: 56,
+            top: 18,
+            width: 34,
+            turn: "2.5deg",
+            hoverTurn: "-5deg",
+            variant: "classic",
+            imageWidth: 520,
+        },
+        {
+            left: 102,
+            top: 68,
+            width: 40,
+            turn: "-1.5deg",
+            hoverTurn: "4deg",
+            variant: "kraft",
+            imageWidth: 640,
+        },
+    ],
+    "2021": [
+        {
+            left: 70,
+            top: 18,
+            width: 36,
+            turn: "22deg",
+            hoverTurn: "-6deg",
+            variant: "gold",
+            imageWidth: 560,
+        },
+    ],
+    "2026": [
+        {
+            left: 2,
+            top: 8,
+            width: 88,
+            turn: "2deg",
+            hoverTurn: "-3deg",
+            variant: "thin",
+            imageWidth: 960,
+        },
+        {
+            left: 66,
+            top: 34,
+            width: 27,
+            turn: "-3deg",
+            hoverTurn: "5deg",
+            variant: "polaroid",
+            imageWidth: 440,
+        },
+    ],
+};
 ---
 
 <section
@@ -61,10 +167,16 @@ const introLines = ["Perjalanan", "Rina’s", "Bakery"];
                             ))}
                         </h2>
                     </div>
+                    <p
+                        class="history__piece history__body history__intro-copy"
+                        style="--l: 1; --t: 66; --w: 52"
+                    >
+                        {introCopy}
+                    </p>
                 </article>
 
                 <article
-                    class="history__page"
+                    class={`history__page history__page--${first.id}`}
                     data-history-page
                     style="--w: 132"
                 >
@@ -83,23 +195,31 @@ const introLines = ["Perjalanan", "Rina’s", "Bakery"];
                             </span>
                         ))}
                     </p>
-                    <div
-                        class="history__piece history__photo"
-                        style="--l: 46; --t: 26; --w: 80; --ratio: 823 / 531; --turn: -2deg"
-                    >
-                        {first.photo && (
-                            <Image
-                                src={first.photo.image}
-                                alt={first.photo.alt}
-                                width={800}
-                                height={516}
-                                format="webp"
-                                quality={80}
-                                loading="lazy"
-                                decoding="async"
-                            />
-                        )}
-                    </div>
+                    {frames[first.id]?.map((frame, index) => {
+                        const photo = HISTORY_PHOTOS[first.images[index]];
+                        if (!photo) return null;
+                        return (
+                            <div
+                                class={`history__piece history__photo history__photo--${frame.variant}`}
+                                style={`--l: ${frame.left}; --t: ${frame.top}; --w: ${frame.width}; --turn: ${frame.turn}; --hover-turn: ${frame.hoverTurn}`}
+                            >
+                                <Image
+                                    src={photo.image}
+                                    alt={photo.alt}
+                                    width={frame.imageWidth}
+                                    height={Math.round(
+                                        (frame.imageWidth *
+                                            photo.image.height) /
+                                            photo.image.width,
+                                    )}
+                                    format="webp"
+                                    quality={80}
+                                    loading="lazy"
+                                    decoding="async"
+                                />
+                            </div>
+                        );
+                    })}
                     <h3
                         class="history__piece history__title"
                         style="--l: 2; --t: 50; --w: 46; --fs: 7.5"
@@ -115,27 +235,35 @@ const introLines = ["Perjalanan", "Rina’s", "Bakery"];
                 </article>
 
                 <article
-                    class="history__page"
+                    class={`history__page history__page--${second.id}`}
                     data-history-page
                     style="--w: 176"
                 >
-                    <div
-                        class="history__piece history__photo"
-                        style="--l: 0; --t: 4; --w: 84; --ratio: 819 / 504; --turn: 1.5deg"
-                    >
-                        {second.photo && (
-                            <Image
-                                src={second.photo.image}
-                                alt={second.photo.alt}
-                                width={800}
-                                height={492}
-                                format="webp"
-                                quality={80}
-                                loading="lazy"
-                                decoding="async"
-                            />
-                        )}
-                    </div>
+                    {frames[second.id]?.map((frame, index) => {
+                        const photo = HISTORY_PHOTOS[second.images[index]];
+                        if (!photo) return null;
+                        return (
+                            <div
+                                class={`history__piece history__photo history__photo--${frame.variant}`}
+                                style={`--l: ${frame.left}; --t: ${frame.top}; --w: ${frame.width}; --turn: ${frame.turn}; --hover-turn: ${frame.hoverTurn}`}
+                            >
+                                <Image
+                                    src={photo.image}
+                                    alt={photo.alt}
+                                    width={frame.imageWidth}
+                                    height={Math.round(
+                                        (frame.imageWidth *
+                                            photo.image.height) /
+                                            photo.image.width,
+                                    )}
+                                    format="webp"
+                                    quality={80}
+                                    loading="lazy"
+                                    decoding="async"
+                                />
+                            </div>
+                        );
+                    })}
                     <p
                         class="history__piece history__year"
                         style="--l: 92; --t: 0; --fs: 30"
@@ -166,7 +294,7 @@ const introLines = ["Perjalanan", "Rina’s", "Bakery"];
                 </article>
 
                 <article
-                    class="history__page"
+                    class={`history__page history__page--${third.id}`}
                     data-history-page
                     style="--w: 152"
                 >
@@ -185,23 +313,31 @@ const introLines = ["Perjalanan", "Rina’s", "Bakery"];
                             </span>
                         ))}
                     </p>
-                    <div
-                        class="history__piece history__photo"
-                        style="--l: 62; --t: 22; --w: 86; --ratio: 810 / 504; --turn: -1.5deg"
-                    >
-                        {third.photo && (
-                            <Image
-                                src={third.photo.image}
-                                alt={third.photo.alt}
-                                width={800}
-                                height={498}
-                                format="webp"
-                                quality={80}
-                                loading="lazy"
-                                decoding="async"
-                            />
-                        )}
-                    </div>
+                    {frames[third.id]?.map((frame, index) => {
+                        const photo = HISTORY_PHOTOS[third.images[index]];
+                        if (!photo) return null;
+                        return (
+                            <div
+                                class={`history__piece history__photo history__photo--${frame.variant}`}
+                                style={`--l: ${frame.left}; --t: ${frame.top}; --w: ${frame.width}; --turn: ${frame.turn}; --hover-turn: ${frame.hoverTurn}`}
+                            >
+                                <Image
+                                    src={photo.image}
+                                    alt={photo.alt}
+                                    width={frame.imageWidth}
+                                    height={Math.round(
+                                        (frame.imageWidth *
+                                            photo.image.height) /
+                                            photo.image.width,
+                                    )}
+                                    format="webp"
+                                    quality={80}
+                                    loading="lazy"
+                                    decoding="async"
+                                />
+                            </div>
+                        );
+                    })}
                     <h3
                         class="history__piece history__title"
                         style="--l: 2; --t: 48; --w: 56; --fs: 6.8"
@@ -217,27 +353,35 @@ const introLines = ["Perjalanan", "Rina’s", "Bakery"];
                 </article>
 
                 <article
-                    class="history__page"
+                    class={`history__page history__page--${last.id}`}
                     data-history-page
                     style="--w: 192"
                 >
-                    <div
-                        class="history__piece history__photo"
-                        style="--l: 0; --t: 8; --w: 90; --ratio: 908 / 529; --turn: 2deg"
-                    >
-                        {last.photo && (
-                            <Image
-                                src={last.photo.image}
-                                alt={last.photo.alt}
-                                width={800}
-                                height={466}
-                                format="webp"
-                                quality={80}
-                                loading="lazy"
-                                decoding="async"
-                            />
-                        )}
-                    </div>
+                    {frames[last.id]?.map((frame, index) => {
+                        const photo = HISTORY_PHOTOS[last.images[index]];
+                        if (!photo) return null;
+                        return (
+                            <div
+                                class={`history__piece history__photo history__photo--${frame.variant}`}
+                                style={`--l: ${frame.left}; --t: ${frame.top}; --w: ${frame.width}; --turn: ${frame.turn}; --hover-turn: ${frame.hoverTurn}`}
+                            >
+                                <Image
+                                    src={photo.image}
+                                    alt={photo.alt}
+                                    width={frame.imageWidth}
+                                    height={Math.round(
+                                        (frame.imageWidth *
+                                            photo.image.height) /
+                                            photo.image.width,
+                                    )}
+                                    format="webp"
+                                    quality={80}
+                                    loading="lazy"
+                                    decoding="async"
+                                />
+                            </div>
+                        );
+                    })}
                     <p
                         class="history__piece history__year"
                         style="--l: 100; --t: 0; --fs: 15"
@@ -415,6 +559,21 @@ const introLines = ["Perjalanan", "Rina’s", "Bakery"];
         margin: 0;
     }
 
+    .history__year,
+    .history__title,
+    .history__body {
+        z-index: 3;
+    }
+
+    .history__page--2011 .history__year,
+    .history__page--2021 .history__year {
+        z-index: 0;
+    }
+
+    .history__photo {
+        z-index: 1;
+    }
+
     .history__page .history__piece:nth-child(1) {
         --reveal-delay: 0ms;
     }
@@ -429,6 +588,14 @@ const introLines = ["Perjalanan", "Rina’s", "Bakery"];
 
     .history__page .history__piece:nth-child(4) {
         --reveal-delay: 210ms;
+    }
+
+    .history__page .history__piece:nth-child(5) {
+        --reveal-delay: 280ms;
+    }
+
+    .history__page .history__piece:nth-child(6) {
+        --reveal-delay: 350ms;
     }
 
     .history.is-animated .history__piece {
@@ -464,6 +631,12 @@ const introLines = ["Perjalanan", "Rina’s", "Bakery"];
     .history.is-animated .history__photo.is-visible {
         opacity: 1;
         transform: translateY(0) rotate(var(--turn, 0deg)) scale(1);
+    }
+
+    .history.is-animated .history__piece.history__photo.is-visible {
+        transition:
+            opacity 900ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+            transform 450ms cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .history.is-animated .history__piece.history__year:not(.is-visible),
@@ -517,6 +690,10 @@ const introLines = ["Perjalanan", "Rina’s", "Bakery"];
         }
     }
 
+    .history__intro-copy {
+        font-size: clamp(10px, calc(var(--u) * 2.05), 20px);
+    }
+
     .history__year {
         top: calc(var(--u) * var(--t));
         left: calc(var(--u) * var(--l));
@@ -557,23 +734,69 @@ const introLines = ["Perjalanan", "Rina’s", "Bakery"];
         top: calc(var(--u) * var(--t));
         left: calc(var(--u) * var(--l));
         width: calc(var(--u) * var(--w));
-        aspect-ratio: var(--ratio);
+        padding: calc(var(--u) * 1);
         overflow: hidden;
+        border-radius: calc(var(--u) * 0.6);
+        background: var(--cream-100);
+        box-shadow:
+            0 0 0 1px rgba(74, 46, 27, 0.12),
+            0 20px 30px rgba(0, 0, 0, 0.3);
         transform: rotate(var(--turn, 0deg));
-        filter: drop-shadow(0 22px 28px rgba(0, 0, 0, 0.3));
     }
 
     .history__photo img {
         display: block;
         width: 100%;
-        height: 100%;
+        height: auto;
         object-fit: cover;
-        transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+        border-radius: calc(var(--u) * 0.25);
+        transition: transform 450ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .history__photo--polaroid {
+        padding: calc(var(--u) * 0.9) calc(var(--u) * 0.9) calc(var(--u) * 2.7);
+        border-radius: calc(var(--u) * 0.2);
+        background: #fffdf7;
+    }
+
+    .history__photo--gold {
+        padding: calc(var(--u) * 0.85);
+        border-radius: calc(var(--u) * 0.45);
+        background: linear-gradient(135deg, #e59a38, #d98b2f);
+        box-shadow:
+            0 0 0 1.5px rgba(74, 46, 27, 0.3),
+            0 20px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .history__photo--kraft {
+        padding: calc(var(--u) * 1.25);
+        border-radius: calc(var(--u) * 0.15);
+        background: #d8b48c;
+        box-shadow:
+            0 0 0 1px rgba(74, 46, 27, 0.35),
+            0 18px 26px rgba(0, 0, 0, 0.3);
+    }
+
+    .history__photo--thin {
+        padding: calc(var(--u) * 0.55);
+        border-radius: calc(var(--u) * 0.95);
+        background: #fffdf7;
+        box-shadow:
+            0 0 0 1.5px rgba(74, 46, 27, 0.22),
+            0 16px 24px rgba(0, 0, 0, 0.26);
     }
 
     @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .history__photo:hover,
+        .history.is-animated .history__piece.history__photo.is-visible:hover {
+            z-index: 2;
+            transform: translateY(0)
+                rotate(calc(var(--turn, 0deg) + var(--hover-turn, 4deg)))
+                scale(1.04);
+        }
+
         .history__photo:hover img {
-            transform: scale(1.05) rotate(-1.5deg);
+            transform: scale(1.03);
         }
     }
 

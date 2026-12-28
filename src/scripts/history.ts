@@ -82,7 +82,7 @@ export function enhanceHistory(root: HTMLElement) {
 
     const rootRect = root.getBoundingClientRect();
     const sectionVisible =
-      rootRect.top <= window.innerHeight * 0.55 && rootRect.bottom > 0;
+      rootRect.top <= window.innerHeight * 0.9 && rootRect.bottom > 0;
     const threshold = window.innerWidth * 0.94;
 
     pieces.forEach((piece) => {
