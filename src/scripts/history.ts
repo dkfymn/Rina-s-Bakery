@@ -1,25 +1,23 @@
 const SCROLL_END_TOLERANCE = 1;
-const ACTIVE_FOCUS_RATIO = 0.35;
+const ACTIVE_PAGE_RATIO = 0.45;
 
 export function enhanceHistory(root: HTMLElement) {
   const stage = root.querySelector<HTMLElement>('[data-history-stage]');
+  const viewport = root.querySelector<HTMLElement>('[data-history-viewport]');
   const track = root.querySelector<HTMLElement>('[data-history-track]');
-  if (!stage || !track) return;
+  if (!stage || !viewport || !track) return;
 
-  const cards = Array.from(
-    track.querySelectorAll<HTMLElement>('[data-history-card]'),
+  const pages = Array.from(
+    track.querySelectorAll<HTMLElement>('[data-history-page]'),
   );
-  if (cards.length === 0) return;
+  if (pages.length === 0) return;
 
-  const slides = cards.map(
-    (card) => card.closest<HTMLElement>('.history__slide') ?? card,
+  const yearLabels = Array.from(
+    root.querySelectorAll<HTMLElement>('[data-history-year]'),
   );
-  const markers = Array.from(
-    root.querySelectorAll<HTMLButtonElement>('[data-history-marker]'),
-  );
+  const bar = root.querySelector<HTMLElement>('[data-history-bar]');
   const prevButton = root.querySelector<HTMLButtonElement>('[data-history-prev]');
   const nextButton = root.querySelector<HTMLButtonElement>('[data-history-next]');
-  const counter = root.querySelector<HTMLElement>('[data-history-counter]');
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let pinned = false;
@@ -29,13 +27,8 @@ export function enhanceHistory(root: HTMLElement) {
   let renderedNextDisabled: boolean | null = null;
   let frame = 0;
   let layoutFrame = 0;
-  let programmatic = false;
-  let programmaticTimer = 0;
-
-  // Geometri mode pinned (sticky horizontal scroll).
   let currentTravel = 0;
   let currentX = 0;
-  let staticLeft = 0;
   let stageWidth = 0;
 
   const clamp = (value: number, min: number, max: number) =>
@@ -43,52 +36,29 @@ export function enhanceHistory(root: HTMLElement) {
 
   const prefersReducedMotion = () => motionQuery.matches;
 
-  const maxScroll = () => Math.max(0, track.scrollWidth - track.clientWidth);
-
-  const getNearestCardIndex = () => {
-    const trackLeft = track.getBoundingClientRect().left;
-    let nearestIndex = 0;
-    let nearestDistance = Number.POSITIVE_INFINITY;
-
-    cards.forEach((card, index) => {
-      const distance = Math.abs(card.getBoundingClientRect().left - trackLeft);
-      if (distance < nearestDistance) {
-        nearestDistance = distance;
-        nearestIndex = index;
-      }
-    });
-
-    return nearestIndex;
-  };
+  const maxViewportScroll = () =>
+    Math.max(0, viewport.scrollWidth - viewport.clientWidth);
 
   const render = () => {
     if (activeIndex !== renderedIndex) {
       renderedIndex = activeIndex;
-      markers.forEach((marker, index) => {
-        if (index === activeIndex) {
-          marker.setAttribute('aria-current', 'true');
-        } else {
-          marker.removeAttribute('aria-current');
-        }
+      yearLabels.forEach((label, index) => {
+        const state =
+          index === activeIndex
+            ? 'active'
+            : index < activeIndex
+              ? 'before'
+              : 'after';
+        label.dataset.state = state;
+        label.setAttribute(
+          'aria-hidden',
+          index === activeIndex ? 'false' : 'true',
+        );
       });
-      if (counter) {
-        counter.textContent = `${activeIndex + 1} / ${cards.length} momen`;
-      }
     }
 
-    let prevDisabled: boolean;
-    let nextDisabled: boolean;
-
-    if (pinned) {
-      prevDisabled = activeIndex === 0;
-      nextDisabled = activeIndex === cards.length - 1;
-    } else {
-      const limit = maxScroll();
-      prevDisabled = track.scrollLeft <= SCROLL_END_TOLERANCE;
-      nextDisabled =
-        limit <= SCROLL_END_TOLERANCE ||
-        track.scrollLeft >= limit - SCROLL_END_TOLERANCE;
-    }
+    const prevDisabled = activeIndex === 0;
+    const nextDisabled = activeIndex === pages.length - 1;
 
     if (prevButton && prevDisabled !== renderedPrevDisabled) {
       prevButton.disabled = prevDisabled;
@@ -100,58 +70,19 @@ export function enhanceHistory(root: HTMLElement) {
     }
   };
 
-  const releaseProgrammatic = () => {
-    if (!programmatic) return;
-    programmatic = false;
-    window.clearTimeout(programmaticTimer);
-    render();
-  };
-
-  const markProgrammatic = () => {
-    programmatic = true;
-    window.clearTimeout(programmaticTimer);
-    programmaticTimer = window.setTimeout(releaseProgrammatic, 900);
-  };
-
-  const scrollToCardFallback = (index: number) => {
-    const card = cards[index];
-    if (!card || maxScroll() <= SCROLL_END_TOLERANCE) return;
-
-    const trackRect = track.getBoundingClientRect();
-    const cardRect = card.getBoundingClientRect();
-    const target = clamp(
-      track.scrollLeft + cardRect.left - trackRect.left,
-      0,
-      maxScroll(),
-    );
-
-    if (Math.abs(target - track.scrollLeft) < SCROLL_END_TOLERANCE) return;
-
-    markProgrammatic();
-    track.scrollTo({
-      left: target,
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+  const getPinnedActiveIndex = () => {
+    const threshold = stageWidth * ACTIVE_PAGE_RATIO;
+    let index = 0;
+    pages.forEach((page, pageIndex) => {
+      if (page.getBoundingClientRect().left <= threshold) index = pageIndex;
     });
+    return index;
   };
 
   const measurePinned = () => {
-    const stageRect = stage.getBoundingClientRect();
-    const trackRect = track.getBoundingClientRect();
     stageWidth = stage.clientWidth;
-    const trackWidth = track.scrollWidth;
-    staticLeft = trackRect.left - stageRect.left + currentX;
-    currentTravel = Math.max(0, staticLeft + trackWidth - stageWidth);
+    currentTravel = Math.max(0, track.scrollWidth - stageWidth);
     root.style.setProperty('--history-travel', `${currentTravel}px`);
-  };
-
-  const getPinnedActiveIndex = (progress: number) => {
-    if (progress >= 0.995) return cards.length - 1;
-    const focusX = stageWidth * ACTIVE_FOCUS_RATIO;
-    let index = 0;
-    cards.forEach((card, cardIndex) => {
-      if (card.getBoundingClientRect().left <= focusX + 1) index = cardIndex;
-    });
-    return index;
   };
 
   const updatePinnedProgress = () => {
@@ -163,20 +94,16 @@ export function enhanceHistory(root: HTMLElement) {
 
     currentX = progress * currentTravel;
     track.style.transform = `translate3d(${-currentX}px, 0, 0)`;
-    activeIndex = getPinnedActiveIndex(progress);
+    if (bar) bar.style.transform = `scaleX(${progress})`;
+    activeIndex = getPinnedActiveIndex();
     render();
   };
 
   const goToPinned = (index: number) => {
-    const slide = slides[index];
-    if (!slide) return;
+    const page = pages[index];
+    if (!page) return;
 
-    const focusX = stageWidth * ACTIVE_FOCUS_RATIO;
-    const targetX = clamp(
-      staticLeft + slide.offsetLeft - focusX + 1,
-      0,
-      currentTravel,
-    );
+    const targetX = clamp(page.offsetLeft, 0, currentTravel);
     const sectionTop = root.getBoundingClientRect().top + window.scrollY;
 
     window.scrollTo({
@@ -185,14 +112,47 @@ export function enhanceHistory(root: HTMLElement) {
     });
   };
 
-  const goToFallback = (index: number) => {
+  const updateFallbackScroll = () => {
+    const limit = maxViewportScroll();
+    const progress =
+      limit <= SCROLL_END_TOLERANCE
+        ? 0
+        : clamp(viewport.scrollLeft / limit, 0, 1);
+
+    if (bar) bar.style.transform = `scaleX(${progress})`;
+
+    const threshold =
+      viewport.getBoundingClientRect().left +
+      viewport.clientWidth * ACTIVE_PAGE_RATIO;
+    let index = 0;
+    pages.forEach((page, pageIndex) => {
+      if (page.getBoundingClientRect().left <= threshold) index = pageIndex;
+    });
     activeIndex = index;
     render();
-    scrollToCardFallback(index);
+  };
+
+  const goToFallback = (index: number) => {
+    const page = pages[index];
+    if (!page) return;
+
+    const viewportRect = viewport.getBoundingClientRect();
+    const pageRect = page.getBoundingClientRect();
+    const paddingLeft = Number.parseFloat(getComputedStyle(track).paddingLeft) || 0;
+    const target = clamp(
+      viewport.scrollLeft + pageRect.left - viewportRect.left - paddingLeft,
+      0,
+      maxViewportScroll(),
+    );
+
+    viewport.scrollTo({
+      left: target,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
   };
 
   const goTo = (index: number) => {
-    const targetIndex = clamp(index, 0, cards.length - 1);
+    const targetIndex = clamp(index, 0, pages.length - 1);
     if (pinned) {
       goToPinned(targetIndex);
     } else {
@@ -200,48 +160,20 @@ export function enhanceHistory(root: HTMLElement) {
     }
   };
 
-  const updateFromScroll = () => {
+  const update = () => {
     if (pinned) {
       updatePinnedProgress();
-      return;
+    } else {
+      updateFallbackScroll();
     }
-
-    if (!programmatic && maxScroll() > SCROLL_END_TOLERANCE) {
-      activeIndex = getNearestCardIndex();
-    }
-    render();
   };
 
   const requestUpdate = () => {
     if (frame) return;
     frame = window.requestAnimationFrame(() => {
       frame = 0;
-      updateFromScroll();
+      update();
     });
-  };
-
-  const applyMode = () => {
-    pinned = !motionQuery.matches;
-    root.classList.toggle('is-pinned', pinned);
-    programmatic = false;
-    window.clearTimeout(programmaticTimer);
-    renderedIndex = -1;
-    renderedPrevDisabled = null;
-    renderedNextDisabled = null;
-    track.style.transform = '';
-    currentX = 0;
-
-    if (pinned) {
-      measurePinned();
-      updatePinnedProgress();
-    } else {
-      root.style.removeProperty('--history-travel');
-      currentTravel = 0;
-      stageWidth = 0;
-      staticLeft = 0;
-      activeIndex = 0;
-      updateFromScroll();
-    }
   };
 
   const requestLayout = () => {
@@ -252,31 +184,39 @@ export function enhanceHistory(root: HTMLElement) {
         measurePinned();
         updatePinnedProgress();
       } else {
-        updateFromScroll();
+        updateFallbackScroll();
       }
     });
   };
 
-  markers.forEach((marker, index) => {
-    marker.addEventListener('click', () => goTo(index));
-  });
+  const applyMode = () => {
+    pinned = !motionQuery.matches;
+    root.classList.toggle('is-pinned', pinned);
+    renderedIndex = -1;
+    renderedPrevDisabled = null;
+    renderedNextDisabled = null;
+    track.style.transform = '';
+    currentX = 0;
+    viewport.scrollLeft = 0;
+
+    if (pinned) {
+      measurePinned();
+      updatePinnedProgress();
+    } else {
+      root.style.removeProperty('--history-travel');
+      currentTravel = 0;
+      stageWidth = 0;
+      activeIndex = 0;
+      updateFallbackScroll();
+    }
+  };
+
   prevButton?.addEventListener('click', () => goTo(activeIndex - 1));
   nextButton?.addEventListener('click', () => goTo(activeIndex + 1));
 
   window.addEventListener('scroll', requestUpdate, { passive: true });
   window.addEventListener('resize', requestLayout);
-  track.addEventListener('scroll', requestUpdate, { passive: true });
-  track.addEventListener('scrollend', releaseProgrammatic);
-  track.addEventListener('pointerdown', releaseProgrammatic, { passive: true });
-  track.addEventListener('keydown', (event) => {
-    if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      goTo(activeIndex - 1);
-    } else if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      goTo(activeIndex + 1);
-    }
-  });
+  viewport.addEventListener('scroll', requestUpdate, { passive: true });
 
   if ('ResizeObserver' in window) {
     const observer = new ResizeObserver(requestLayout);

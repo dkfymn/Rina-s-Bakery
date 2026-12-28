@@ -10,6 +10,10 @@ const items = history.map((item) => ({
     label: typeof item.year === "number" ? String(item.year) : item.year,
     photo: HISTORY_PHOTOS[item.image],
 }));
+
+const [first, second, third, last] = items;
+const controlLabels = ["Mulai", ...items.map((item) => item.label)];
+const introLines = ["Perjalanan", "Rina’s", "Bakery"];
 ---
 
 <section
@@ -19,151 +23,256 @@ const items = history.map((item) => ({
     data-history
 >
     <div class="history__stage" data-history-stage>
-        <div class="history__inner">
-            <h2 id="history-title" class="history__title">
-                <span class="history__title-full">
-                    Perjalanan Rina’s Bakery
-                </span>
-                <span class="history__title-short">Perjalanan Toko</span>
-            </h2>
+        <p class="history__hint">
+            <svg
+                viewBox="0 0 24 24"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+            >
+                <path d="M4 12h16" />
+                <path d="m8 8-4 4 4 4" />
+                <path d="m16 8 4 4-4 4" />
+            </svg>
+            <span>Geser layar untuk melihat momen lain</span>
+        </p>
 
-            <p class="history__hint">
-                <svg
-                    viewBox="0 0 24 24"
-                    width="16"
-                    height="16"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                    focusable="false"
+        <div class="history__viewport" data-history-viewport>
+            <div class="history__track" data-history-track>
+                <article
+                    class="history__page"
+                    data-history-page
+                    style="--w: 118"
+                    aria-labelledby="history-title"
                 >
-                    <path d="M4 12h16" />
-                    <path d="m8 8-4 4 4 4" />
-                    <path d="m16 8 4 4-4 4" />
-                </svg>
-                <span>Geser layar untuk melihat momen lain</span>
-            </p>
+                    <div class="history__piece" style="--l: 0; --t: 12">
+                        <h2 id="history-title" class="history__intro-title">
+                            {introLines.map((line, index) => (
+                                <>
+                                    {line}
+                                    {index < introLines.length - 1 && <br />}
+                                </>
+                            ))}
+                        </h2>
+                    </div>
+                </article>
 
-            <div class="history__nav">
-                <div
-                    class="history__markers"
-                    role="group"
-                    aria-label="Pilih tahun momen"
+                <article
+                    class="history__page"
+                    data-history-page
+                    style="--w: 132"
                 >
-                    {items.map((item, index) => (
-                        <button
-                            class="history__marker"
-                            type="button"
-                            data-history-marker={index}
-                            aria-label={`Lihat momen ${item.label}: ${item.title}`}
-                            aria-current={index === 0 ? "true" : undefined}
-                        >
-                            {item.label}
-                        </button>
-                    ))}
-                </div>
-
-                <div class="history__pager">
-                    <button
-                        class="history__arrow"
-                        type="button"
-                        data-history-prev
-                        aria-label="Momen sebelumnya"
+                    <p
+                        class="history__piece history__year"
+                        style="--l: 2; --t: 0; --fs: 36"
                     >
-                        <svg
-                            viewBox="0 0 24 24"
-                            width="20"
-                            height="20"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2.2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                            focusable="false"
-                        >
-                            <path d="m15 18-6-6 6-6" />
-                        </svg>
-                    </button>
+                        {first.label}
+                    </p>
+                    <div
+                        class="history__piece history__photo"
+                        style="--l: 46; --t: 26; --w: 80; --ratio: 823 / 531; --turn: -2deg"
+                    >
+                        {first.photo && (
+                            <Image
+                                src={first.photo.image}
+                                alt={first.photo.alt}
+                                width={800}
+                                height={516}
+                                format="webp"
+                                quality={80}
+                                loading="lazy"
+                                decoding="async"
+                            />
+                        )}
+                    </div>
+                    <h3
+                        class="history__piece history__title"
+                        style="--l: 2; --t: 50; --w: 46; --fs: 7.5"
+                    >
+                        {first.title}
+                    </h3>
+                    <p
+                        class="history__piece history__body"
+                        style="--l: 2; --t: 82; --w: 42"
+                    >
+                        {first.description}
+                    </p>
+                </article>
+
+                <article
+                    class="history__page"
+                    data-history-page
+                    style="--w: 176"
+                >
+                    <div
+                        class="history__piece history__photo"
+                        style="--l: 0; --t: 4; --w: 84; --ratio: 819 / 504; --turn: 1.5deg"
+                    >
+                        {second.photo && (
+                            <Image
+                                src={second.photo.image}
+                                alt={second.photo.alt}
+                                width={800}
+                                height={492}
+                                format="webp"
+                                quality={80}
+                                loading="lazy"
+                                decoding="async"
+                            />
+                        )}
+                    </div>
+                    <p
+                        class="history__piece history__year"
+                        style="--l: 92; --t: 0; --fs: 30"
+                    >
+                        {second.label}
+                    </p>
+                    <h3
+                        class="history__piece history__title"
+                        style="--l: 92; --t: 40; --w: 78; --fs: 8.5"
+                    >
+                        {second.title}
+                    </h3>
+                    <p
+                        class="history__piece history__body"
+                        style="--l: 8; --t: 64; --w: 42"
+                    >
+                        {second.description}
+                    </p>
+                </article>
+
+                <article
+                    class="history__page"
+                    data-history-page
+                    style="--w: 152"
+                >
+                    <p
+                        class="history__piece history__year"
+                        style="--l: 0; --t: -2; --fs: 46"
+                    >
+                        {third.label}
+                    </p>
+                    <div
+                        class="history__piece history__photo"
+                        style="--l: 62; --t: 22; --w: 86; --ratio: 810 / 504; --turn: -1.5deg"
+                    >
+                        {third.photo && (
+                            <Image
+                                src={third.photo.image}
+                                alt={third.photo.alt}
+                                width={800}
+                                height={498}
+                                format="webp"
+                                quality={80}
+                                loading="lazy"
+                                decoding="async"
+                            />
+                        )}
+                    </div>
+                    <h3
+                        class="history__piece history__title"
+                        style="--l: 2; --t: 48; --w: 56; --fs: 6.8"
+                    >
+                        {third.title}
+                    </h3>
+                    <p
+                        class="history__piece history__body"
+                        style="--l: 2; --t: 74; --w: 46"
+                    >
+                        {third.description}
+                    </p>
+                </article>
+
+                <article
+                    class="history__page"
+                    data-history-page
+                    style="--w: 192"
+                >
+                    <div
+                        class="history__piece history__photo"
+                        style="--l: 0; --t: 8; --w: 90; --ratio: 908 / 529; --turn: 2deg"
+                    >
+                        {last.photo && (
+                            <Image
+                                src={last.photo.image}
+                                alt={last.photo.alt}
+                                width={800}
+                                height={466}
+                                format="webp"
+                                quality={80}
+                                loading="lazy"
+                                decoding="async"
+                            />
+                        )}
+                    </div>
+                    <p
+                        class="history__piece history__year"
+                        style="--l: 100; --t: 0; --fs: 15"
+                    >
+                        {last.label}
+                    </p>
+                    <h3
+                        class="history__piece history__title"
+                        style="--l: 100; --t: 42; --w: 80; --fs: 8.5"
+                    >
+                        {last.title}
+                    </h3>
+                    <p
+                        class="history__piece history__body"
+                        style="--l: 10; --t: 70; --w: 46"
+                    >
+                        {last.description}
+                    </p>
+                </article>
+            </div>
+        </div>
+
+        <div class="history__controls" data-history-controls>
+            <div
+                class="history__year-stack"
+                aria-live="polite"
+                aria-atomic="true"
+            >
+                {controlLabels.map((label, index) => (
                     <span
-                        class="history__counter"
-                        data-history-counter
-                        aria-live="polite"
+                        class="history__year-label"
+                        data-history-year={index}
+                        data-state={index === 0 ? "active" : "after"}
+                        aria-hidden={index === 0 ? "false" : "true"}
                     >
-                        1 / {items.length} momen
+                        {label}
                     </span>
-                    <button
-                        class="history__arrow"
-                        type="button"
-                        data-history-next
-                        aria-label="Momen berikutnya"
-                    >
-                        <svg
-                            viewBox="0 0 24 24"
-                            width="20"
-                            height="20"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2.2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                            focusable="false"
-                        >
-                            <path d="m9 6 6 6-6 6" />
-                        </svg>
-                    </button>
-                </div>
+                ))}
             </div>
 
-            <ol
-                class="history__track"
-                data-history-track
-                tabindex="0"
-                aria-label="Lini masa sejarah Rina’s Bakery"
-            >
-                {items.map((item) => (
-                    <li class="history__slide">
-                        <article
-                            class="history__card"
-                            id={`momen-${item.id}`}
-                            aria-labelledby={`history-card-${item.id}`}
-                            data-history-card
-                        >
-                            <p class="history__year">{item.label}</p>
-                            <div class="history__photo">
-                                {item.photo ? (
-                                    <Image
-                                        src={item.photo.image}
-                                        alt={item.photo.alt}
-                                        width={640}
-                                        height={400}
-                                        format="webp"
-                                        quality={80}
-                                        loading="lazy"
-                                        decoding="async"
-                                        class="history__img"
-                                    />
-                                ) : (
-                                    <span class="history__photo-placeholder">
-                                        Foto momen menyusul
-                                    </span>
-                                )}
-                            </div>
-                            <h3
-                                id={`history-card-${item.id}`}
-                                class="history__card-title"
-                            >
-                                {item.title}
-                            </h3>
-                            <p class="history__card-desc">{item.description}</p>
-                        </article>
-                    </li>
-                ))}
-            </ol>
+            <span class="history__progress" aria-hidden="true">
+                <span class="history__progress-bar" data-history-bar></span>
+            </span>
+
+            <div class="history__arrows">
+                <button
+                    class="history__arrow"
+                    type="button"
+                    data-history-prev
+                    aria-label="Momen sebelumnya"
+                >
+                    <span aria-hidden="true">←</span>
+                </button>
+                <button
+                    class="history__arrow"
+                    type="button"
+                    data-history-next
+                    aria-label="Momen berikutnya"
+                >
+                    <span aria-hidden="true">→</span>
+                </button>
+            </div>
         </div>
     </div>
 </section>
@@ -182,15 +291,17 @@ const items = history.map((item) => ({
         --gold-400: #e59a38;
         --cream-100: #fffdf7;
         --cream-200: #f6efe0;
-        --font-display:
+        --accent: #b53d25;
+        --display:
             "Fraunces Variable", Fraunces, Georgia, "Times New Roman", serif;
-        --font-body:
+        --body:
             "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui,
             -apple-system, sans-serif;
+        --u: min(0.8svh, 1.42vw);
         position: relative;
         background: var(--gold-400);
         color: var(--cocoa-800);
-        font-family: var(--font-body);
+        font-family: var(--body);
     }
 
     .history *,
@@ -199,416 +310,302 @@ const items = history.map((item) => ({
         box-sizing: border-box;
     }
 
+    @media (min-width: 768px) {
+        .history {
+            --u: 0.82svh;
+        }
+    }
+
+    .history.is-pinned {
+        height: calc(100svh + var(--history-travel, 0px));
+    }
+
     .history__stage {
-        position: relative;
+        position: sticky;
+        top: 0;
+        height: 100svh;
         overflow: clip;
-        padding: clamp(44px, 6.1vw, 88px) clamp(20px, 5.55vw, 80px);
     }
 
-    .history__inner {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-areas:
-            "title nav"
-            "track track";
-        align-items: center;
-        gap: 32px clamp(16px, 2vw, 32px);
-        width: 100%;
-        max-width: 1280px;
-        margin-inline: auto;
+    .history__viewport {
+        position: absolute;
+        inset: 0;
+        overflow: clip;
     }
 
-    .history__title {
-        grid-area: title;
-        margin: 0;
-        font-family: var(--font-display);
-        font-size: clamp(1.75rem, 2.8vw, 2.5rem);
-        font-weight: 700;
-        line-height: 1.05;
-        letter-spacing: -0.01em;
-        color: var(--cocoa-800);
-    }
-
-    .history__title-short {
-        display: none;
-    }
-
-    .history__hint {
-        display: none;
-        align-items: center;
-        gap: 8px;
-        margin: 0;
-        padding: 7px 12px;
-        border-radius: 8px;
-        background: var(--cream-200);
-        color: var(--cocoa-800);
-        font-size: 0.75rem;
-        font-weight: 600;
-        line-height: 1.35;
-    }
-
-    .history__hint svg {
-        flex: none;
-    }
-
-    .history__nav {
-        grid-area: nav;
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: clamp(12px, 1.5vw, 20px);
-        min-width: 0;
-    }
-
-    .history__markers {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .history__marker {
-        appearance: none;
-        padding: 8px 14px;
-        border: 1.5px solid rgba(74, 46, 27, 0.35);
-        border-radius: 999px;
-        background: var(--cream-100);
-        color: var(--cocoa-800);
-        font-family: var(--font-body);
-        font-size: 0.78rem;
-        font-weight: 700;
-        line-height: 1.2;
-        white-space: nowrap;
-        cursor: pointer;
-        transition:
-            background-color 300ms ease,
-            border-color 300ms ease,
-            color 300ms ease;
-    }
-
-    .history__marker[aria-current="true"] {
-        border-color: var(--cocoa-800);
-        background: var(--cocoa-800);
-        color: var(--cream-100);
-    }
-
-    .history__marker:focus-visible,
-    .history__arrow:focus-visible,
-    .history__track:focus-visible {
-        outline: 2px solid var(--cocoa-900);
-        outline-offset: 2px;
-    }
-
-    .history__pager {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .history__arrow {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 44px;
-        height: 44px;
-        padding: 0;
-        border: 1.5px solid var(--cocoa-800);
-        border-radius: 12px;
-        background: var(--cream-100);
-        color: var(--cocoa-800);
-        cursor: pointer;
-        transition:
-            background-color 300ms ease,
-            opacity 300ms ease;
-    }
-
-    .history__arrow:disabled {
-        opacity: 0.42;
-        cursor: not-allowed;
-    }
-
-    .history__arrow svg {
-        display: block;
-        width: 20px;
-        height: 20px;
-    }
-
-    .history__counter {
-        display: none;
-        color: var(--cocoa-800);
-        font-size: 0.78rem;
-        font-weight: 600;
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-    }
-
-    .history__track {
-        --history-gap: 12px;
-        position: relative;
-        grid-area: track;
-        display: flex;
-        align-items: stretch;
-        gap: var(--history-gap);
-        margin: 0;
-        padding: 0;
-        list-style: none;
+    .history:not(.is-pinned) .history__viewport {
         overflow-x: auto;
-        overflow-y: hidden;
-        scroll-snap-type: x mandatory;
-        overscroll-behavior-inline: contain;
+        overflow-y: clip;
+        overscroll-behavior-x: contain;
         scrollbar-width: none;
         -webkit-overflow-scrolling: touch;
     }
 
-    .history__track::-webkit-scrollbar {
+    .history:not(.is-pinned) .history__viewport::-webkit-scrollbar {
         display: none;
     }
 
-    .history__track:focus-visible {
-        border-radius: 14px;
-        outline-offset: 4px;
-    }
-
-    .history__slide {
+    .history__track {
+        position: absolute;
+        top: calc((100svh - var(--u) * 100) / 2);
+        left: 0;
         display: flex;
-        flex: 0 0 100%;
-        min-width: 0;
-        scroll-snap-align: start;
-        scroll-snap-stop: always;
+        width: max-content;
+        height: calc(var(--u) * 100);
+        padding-left: 20px;
+        will-change: transform;
     }
 
-    .history__card {
-        display: flex;
-        flex-direction: column;
-        gap: clamp(10px, 1vw, 14px);
-        width: 100%;
-        min-width: 0;
-        padding: clamp(14px, 1.4vw, 20px);
-        border-radius: 14px;
-        background: var(--cream-100);
-        box-shadow: 0 8px 20px rgba(74, 46, 27, 0.08);
+    @media (min-width: 768px) {
+        .history__track {
+            padding-left: 32px;
+        }
     }
 
-    .history__year {
+    .history__page {
+        position: relative;
+        flex: 0 0 auto;
+        width: calc(var(--u) * var(--w));
+        height: 100%;
+    }
+
+    .history__piece {
+        position: absolute;
+        top: calc(var(--u) * var(--t));
+        left: calc(var(--u) * var(--l));
         margin: 0;
-        font-family: var(--font-display);
-        font-size: clamp(1.5rem, 2.4vw, 2.125rem);
+    }
+
+    .history__intro-title {
+        margin: 0;
+        font-family: var(--display);
+        font-size: calc(var(--u) * 10.8);
         font-weight: 700;
-        line-height: 1;
-        letter-spacing: -0.01em;
+        line-height: 0.88;
+        letter-spacing: -0.005em;
+        text-transform: uppercase;
+        white-space: nowrap;
         color: var(--cocoa-800);
     }
 
-    .history__photo {
-        aspect-ratio: 16 / 10;
-        overflow: hidden;
-        border-radius: 10px;
-        background: var(--cream-200);
+    @media (min-width: 768px) {
+        .history__intro-title {
+            font-size: calc(var(--u) * 16);
+        }
     }
 
-    .history__img {
+    .history__year {
+        top: calc(var(--u) * var(--t));
+        left: calc(var(--u) * var(--l));
+        font-family: var(--display);
+        font-size: calc(var(--u) * var(--fs));
+        font-weight: 700;
+        line-height: 0.88;
+        letter-spacing: -0.005em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        color: var(--accent);
+    }
+
+    .history__title {
+        top: calc(var(--u) * var(--t));
+        left: calc(var(--u) * var(--l));
+        width: calc(var(--u) * var(--w));
+        font-family: var(--display);
+        font-size: calc(var(--u) * var(--fs));
+        font-weight: 700;
+        line-height: 0.88;
+        letter-spacing: -0.005em;
+        text-transform: uppercase;
+        color: var(--cocoa-800);
+    }
+
+    .history__body {
+        top: calc(var(--u) * var(--t));
+        left: calc(var(--u) * var(--l));
+        width: calc(var(--u) * var(--w));
+        font-size: clamp(9px, calc(var(--u) * 1.95), 19px);
+        font-weight: 500;
+        line-height: 1.375;
+        color: rgba(74, 46, 27, 0.85);
+    }
+
+    .history__photo {
+        top: calc(var(--u) * var(--t));
+        left: calc(var(--u) * var(--l));
+        width: calc(var(--u) * var(--w));
+        aspect-ratio: var(--ratio);
+        overflow: hidden;
+        transform: rotate(var(--turn, 0deg));
+        filter: drop-shadow(0 22px 28px rgba(0, 0, 0, 0.3));
+    }
+
+    .history__photo img {
         display: block;
         width: 100%;
         height: 100%;
         object-fit: cover;
+        transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .history__photo-placeholder {
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .history__photo:hover img {
+            transform: scale(1.05) rotate(-1.5deg);
+        }
+    }
+
+    .history__hint {
+        display: none;
+    }
+
+    @media (max-width: 767px) {
+        .history__hint {
+            position: absolute;
+            top: 16px;
+            left: 20px;
+            z-index: 6;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            padding: 7px 12px;
+            border-radius: 8px;
+            background: var(--cream-200);
+            color: var(--cocoa-800);
+            font-size: 0.75rem;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+
+        .history__hint svg {
+            flex: none;
+        }
+    }
+
+    .history__controls {
+        position: absolute;
+        right: 20px;
+        bottom: 20px;
+        left: 20px;
+        z-index: 5;
         display: flex;
-        align-items: center;
-        justify-content: center;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+    }
+
+    @media (min-width: 768px) {
+        .history__controls {
+            right: 32px;
+            bottom: 28px;
+            left: 32px;
+        }
+    }
+
+    .history__year-stack {
+        display: grid;
+        overflow: hidden;
+        font-family: var(--display);
+        font-size: 1.875rem;
+        font-weight: 700;
+        line-height: 2.25rem;
+        text-transform: uppercase;
+        color: var(--cocoa-800);
+    }
+
+    @media (min-width: 768px) {
+        .history__year-stack {
+            font-size: 2.25rem;
+            line-height: 2.5rem;
+        }
+    }
+
+    .history__year-label {
+        grid-area: 1 / 1;
+        display: block;
+        transition: transform 500ms cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    .history__year-label[data-state="after"] {
+        transform: translateY(110%);
+    }
+
+    .history__year-label[data-state="before"] {
+        transform: translateY(-110%);
+    }
+
+    .history__year-label[data-state="active"] {
+        transform: translateY(0);
+    }
+
+    .history__progress {
+        display: block;
+        flex: 1;
+        min-width: 0;
+        height: 2px;
+        margin-bottom: 0.75rem;
+        background: rgba(74, 46, 27, 0.2);
+    }
+
+    .history__progress-bar {
+        display: block;
         width: 100%;
         height: 100%;
-        padding: 12px;
-        border: 1.5px dashed rgba(74, 46, 27, 0.35);
-        border-radius: 10px;
-        color: var(--cocoa-600);
-        font-size: 0.8rem;
-        text-align: center;
+        background: var(--cocoa-800);
+        transform: scaleX(0);
+        transform-origin: left center;
     }
 
-    .history__card-title {
-        margin: 0;
+    .history__arrows {
+        display: flex;
+        gap: 8px;
+    }
+
+    .history__arrow {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 2px solid var(--cocoa-800);
+        border-radius: 999px;
+        background: transparent;
         color: var(--cocoa-800);
-        font-family: var(--font-body);
-        font-size: clamp(0.95rem, 1vw, 1.0625rem);
-        font-weight: 700;
-        line-height: 1.3;
+        font-family: var(--body);
+        font-size: 1.125rem;
+        font-weight: 600;
+        line-height: 1;
+        cursor: pointer;
+        transition:
+            transform 300ms ease-out,
+            opacity 300ms ease-out,
+            background-color 300ms ease-out,
+            color 300ms ease-out;
     }
 
-    .history__card-desc {
-        margin: 0;
-        color: var(--cocoa-600);
-        font-size: clamp(0.875rem, 0.95vw, 0.9375rem);
-        line-height: 1.55;
+    .history__arrow:hover:not(:disabled),
+    .history__arrow:focus-visible:not(:disabled) {
+        background: var(--cocoa-800);
+        color: var(--gold-400);
     }
 
-    @media (hover: hover) {
-        .history__marker:not([aria-current="true"]):hover {
-            border-color: var(--cocoa-800);
-            background: var(--cream-200);
-        }
-
-        .history__arrow:hover:not(:disabled) {
-            background: var(--cream-200);
-        }
+    .history__arrow:active:not(:disabled) {
+        transform: scale(0.92);
     }
 
-    @media (min-width: 640px) {
-        .history__track {
-            --history-gap: 24px;
-        }
-
-        .history__slide {
-            flex-basis: calc((100% - var(--history-gap)) / 2);
-        }
+    .history__arrow:focus-visible {
+        outline: 2px solid var(--cocoa-900);
+        outline-offset: 2px;
     }
 
-    @media (min-width: 1024px) {
-        .history__slide {
-            flex-basis: calc(
-                (100% - var(--history-gap) - var(--history-gap)) / 3
-            );
-        }
-    }
-
-    @media (min-width: 1280px) {
-        .history__slide {
-            flex-basis: calc(
-                (
-                        100% - var(--history-gap) - var(--history-gap) -
-                            var(--history-gap)
-                    ) /
-                    4
-            );
-        }
-    }
-
-    /* Mode sticky horizontal: scroll vertikal menggerakkan track ke kiri. */
-    .history.is-pinned {
-        --history-card-w: min(82vw, 60svh, 360px);
-        height: calc(100svh + var(--history-travel, 0px));
-    }
-
-    .history.is-pinned .history__stage {
-        position: sticky;
-        top: 0;
-        height: 100svh;
-        padding-block: clamp(12px, 2.4svh, 24px);
-    }
-
-    .history.is-pinned .history__inner {
-        height: 100%;
-        grid-template-rows: auto 1fr;
-    }
-
-    .history.is-pinned .history__track {
-        align-self: center;
-        width: max-content;
-        max-width: none;
-        overflow: visible;
-        scroll-snap-type: none;
-        padding-inline-end: clamp(20px, 5.55vw, 80px);
-        will-change: transform;
-    }
-
-    .history.is-pinned .history__slide {
-        flex: 0 0 var(--history-card-w);
-        scroll-snap-align: none;
-        scroll-snap-stop: normal;
-    }
-
-    @media (min-width: 640px) {
-        .history.is-pinned {
-            --history-card-w: min(64vw, 64svh, 520px);
-        }
-    }
-
-    @media (min-width: 1024px) {
-        .history.is-pinned {
-            --history-card-w: min(42vw, 62svh, 620px);
-        }
-
-        .history.is-pinned .history__stage {
-            padding-block: clamp(20px, 4svh, 48px);
-        }
-    }
-
-    @media (max-width: 1023px) {
-        .history.is-pinned .history__inner {
-            grid-template-rows: auto auto 1fr auto;
-            gap: clamp(8px, 1.8svh, 16px);
-        }
-
-        .history.is-pinned .history__card {
-            gap: 8px;
-            padding: 14px;
-        }
-
-        .history.is-pinned .history__year {
-            font-size: clamp(1.25rem, 3svh, 1.5rem);
-        }
-
-        .history.is-pinned .history__card-title {
-            font-size: 0.9rem;
-            line-height: 1.25;
-        }
-
-        .history.is-pinned .history__card-desc {
-            font-size: clamp(0.75rem, 1.55svh, 0.875rem);
-            line-height: 1.45;
-        }
-    }
-
-    @media (max-width: 1023px) {
-        .history__inner {
-            grid-template-columns: minmax(0, 1fr);
-            grid-template-areas:
-                "title"
-                "hint"
-                "track"
-                "nav";
-            gap: 16px;
-        }
-
-        .history__title-full {
-            display: none;
-        }
-
-        .history__title-short {
-            display: inline;
-        }
-
-        .history__hint {
-            display: inline-flex;
-            grid-area: hint;
-            justify-self: start;
-        }
-
-        .history__nav {
-            grid-area: nav;
-            justify-self: stretch;
-        }
-
-        .history__markers {
-            display: none;
-        }
-
-        .history__pager {
-            display: grid;
-            grid-template-columns: 44px minmax(0, 1fr) 44px;
-            align-items: center;
-            width: 100%;
-            gap: 12px;
-        }
-
-        .history__counter {
-            display: inline;
-            text-align: center;
-        }
+    .history__arrow:disabled {
+        opacity: 0.3;
+        pointer-events: none;
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .history__marker,
+        .history__photo img,
+        .history__year-label,
         .history__arrow {
             transition: none;
         }
