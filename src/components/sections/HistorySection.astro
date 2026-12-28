@@ -18,149 +18,153 @@ const items = history.map((item) => ({
     aria-labelledby="history-title"
     data-history
 >
-    <div class="history__inner">
-        <h2 id="history-title" class="history__title">
-            <span class="history__title-full">Perjalanan Rina’s Bakery</span>
-            <span class="history__title-short">Perjalanan Toko</span>
-        </h2>
-
-        <p class="history__hint">
-            <svg
-                viewBox="0 0 24 24"
-                width="16"
-                height="16"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-                focusable="false"
-            >
-                <path d="M4 12h16" />
-                <path d="m8 8-4 4 4 4" />
-                <path d="m16 8 4 4-4 4" />
-            </svg>
-            <span>Geser dengan jari untuk melihat momen lain</span>
-        </p>
-
-        <div class="history__nav">
-            <div
-                class="history__markers"
-                role="group"
-                aria-label="Pilih tahun momen"
-            >
-                {items.map((item, index) => (
-                    <button
-                        class="history__marker"
-                        type="button"
-                        data-history-marker={index}
-                        aria-label={`Lihat momen ${item.label}: ${item.title}`}
-                        aria-current={index === 0 ? "true" : undefined}
-                    >
-                        {item.label}
-                    </button>
-                ))}
-            </div>
-
-            <div class="history__pager">
-                <button
-                    class="history__arrow"
-                    type="button"
-                    data-history-prev
-                    aria-label="Momen sebelumnya"
-                >
-                    <svg
-                        viewBox="0 0 24 24"
-                        width="20"
-                        height="20"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2.2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                    >
-                        <path d="m15 18-6-6 6-6" />
-                    </svg>
-                </button>
-                <span
-                    class="history__counter"
-                    data-history-counter
-                    aria-live="polite"
-                >
-                    1 / {items.length} momen
+    <div class="history__stage" data-history-stage>
+        <div class="history__inner">
+            <h2 id="history-title" class="history__title">
+                <span class="history__title-full">
+                    Perjalanan Rina’s Bakery
                 </span>
-                <button
-                    class="history__arrow"
-                    type="button"
-                    data-history-next
-                    aria-label="Momen berikutnya"
-                >
-                    <svg
-                        viewBox="0 0 24 24"
-                        width="20"
-                        height="20"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2.2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                    >
-                        <path d="m9 6 6 6-6 6" />
-                    </svg>
-                </button>
-            </div>
-        </div>
+                <span class="history__title-short">Perjalanan Toko</span>
+            </h2>
 
-        <ol
-            class="history__track"
-            data-history-track
-            tabindex="0"
-            aria-label="Lini masa sejarah Rina’s Bakery"
-        >
-            {items.map((item) => (
-                <li class="history__slide">
-                    <article
-                        class="history__card"
-                        id={`momen-${item.id}`}
-                        aria-labelledby={`history-card-${item.id}`}
-                        data-history-card
-                    >
-                        <p class="history__year">{item.label}</p>
-                        <div class="history__photo">
-                            {item.photo ? (
-                                <Image
-                                    src={item.photo.image}
-                                    alt={item.photo.alt}
-                                    width={640}
-                                    height={400}
-                                    format="webp"
-                                    quality={80}
-                                    loading="lazy"
-                                    decoding="async"
-                                    class="history__img"
-                                />
-                            ) : (
-                                <span class="history__photo-placeholder">
-                                    Foto momen menyusul
-                                </span>
-                            )}
-                        </div>
-                        <h3
-                            id={`history-card-${item.id}`}
-                            class="history__card-title"
+            <p class="history__hint">
+                <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                >
+                    <path d="M4 12h16" />
+                    <path d="m8 8-4 4 4 4" />
+                    <path d="m16 8 4 4-4 4" />
+                </svg>
+                <span>Geser layar untuk melihat momen lain</span>
+            </p>
+
+            <div class="history__nav">
+                <div
+                    class="history__markers"
+                    role="group"
+                    aria-label="Pilih tahun momen"
+                >
+                    {items.map((item, index) => (
+                        <button
+                            class="history__marker"
+                            type="button"
+                            data-history-marker={index}
+                            aria-label={`Lihat momen ${item.label}: ${item.title}`}
+                            aria-current={index === 0 ? "true" : undefined}
                         >
-                            {item.title}
-                        </h3>
-                        <p class="history__card-desc">{item.description}</p>
-                    </article>
-                </li>
-            ))}
-        </ol>
+                            {item.label}
+                        </button>
+                    ))}
+                </div>
+
+                <div class="history__pager">
+                    <button
+                        class="history__arrow"
+                        type="button"
+                        data-history-prev
+                        aria-label="Momen sebelumnya"
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="20"
+                            height="20"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            focusable="false"
+                        >
+                            <path d="m15 18-6-6 6-6" />
+                        </svg>
+                    </button>
+                    <span
+                        class="history__counter"
+                        data-history-counter
+                        aria-live="polite"
+                    >
+                        1 / {items.length} momen
+                    </span>
+                    <button
+                        class="history__arrow"
+                        type="button"
+                        data-history-next
+                        aria-label="Momen berikutnya"
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="20"
+                            height="20"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            focusable="false"
+                        >
+                            <path d="m9 6 6 6-6 6" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <ol
+                class="history__track"
+                data-history-track
+                tabindex="0"
+                aria-label="Lini masa sejarah Rina’s Bakery"
+            >
+                {items.map((item) => (
+                    <li class="history__slide">
+                        <article
+                            class="history__card"
+                            id={`momen-${item.id}`}
+                            aria-labelledby={`history-card-${item.id}`}
+                            data-history-card
+                        >
+                            <p class="history__year">{item.label}</p>
+                            <div class="history__photo">
+                                {item.photo ? (
+                                    <Image
+                                        src={item.photo.image}
+                                        alt={item.photo.alt}
+                                        width={640}
+                                        height={400}
+                                        format="webp"
+                                        quality={80}
+                                        loading="lazy"
+                                        decoding="async"
+                                        class="history__img"
+                                    />
+                                ) : (
+                                    <span class="history__photo-placeholder">
+                                        Foto momen menyusul
+                                    </span>
+                                )}
+                            </div>
+                            <h3
+                                id={`history-card-${item.id}`}
+                                class="history__card-title"
+                            >
+                                {item.title}
+                            </h3>
+                            <p class="history__card-desc">{item.description}</p>
+                        </article>
+                    </li>
+                ))}
+            </ol>
+        </div>
     </div>
 </section>
 
@@ -183,10 +187,7 @@ const items = history.map((item) => ({
         --font-body:
             "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui,
             -apple-system, sans-serif;
-        box-sizing: border-box;
         position: relative;
-        overflow: clip;
-        padding: clamp(44px, 6.1vw, 88px) clamp(20px, 5.55vw, 80px);
         background: var(--gold-400);
         color: var(--cocoa-800);
         font-family: var(--font-body);
@@ -196,6 +197,12 @@ const items = history.map((item) => ({
     .history *::before,
     .history *::after {
         box-sizing: border-box;
+    }
+
+    .history__stage {
+        position: relative;
+        overflow: clip;
+        padding: clamp(44px, 6.1vw, 88px) clamp(20px, 5.55vw, 80px);
     }
 
     .history__inner {
@@ -336,6 +343,7 @@ const items = history.map((item) => ({
 
     .history__track {
         --history-gap: 12px;
+        position: relative;
         grid-area: track;
         display: flex;
         align-items: stretch;
@@ -472,6 +480,82 @@ const items = history.map((item) => ({
                     ) /
                     4
             );
+        }
+    }
+
+    /* Mode sticky horizontal: scroll vertikal menggerakkan track ke kiri. */
+    .history.is-pinned {
+        --history-card-w: min(82vw, 60svh, 360px);
+        height: calc(100svh + var(--history-travel, 0px));
+    }
+
+    .history.is-pinned .history__stage {
+        position: sticky;
+        top: 0;
+        height: 100svh;
+        padding-block: clamp(12px, 2.4svh, 24px);
+    }
+
+    .history.is-pinned .history__inner {
+        height: 100%;
+        grid-template-rows: auto 1fr;
+    }
+
+    .history.is-pinned .history__track {
+        align-self: center;
+        width: max-content;
+        max-width: none;
+        overflow: visible;
+        scroll-snap-type: none;
+        padding-inline-end: clamp(20px, 5.55vw, 80px);
+        will-change: transform;
+    }
+
+    .history.is-pinned .history__slide {
+        flex: 0 0 var(--history-card-w);
+        scroll-snap-align: none;
+        scroll-snap-stop: normal;
+    }
+
+    @media (min-width: 640px) {
+        .history.is-pinned {
+            --history-card-w: min(64vw, 64svh, 520px);
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .history.is-pinned {
+            --history-card-w: min(42vw, 62svh, 620px);
+        }
+
+        .history.is-pinned .history__stage {
+            padding-block: clamp(20px, 4svh, 48px);
+        }
+    }
+
+    @media (max-width: 1023px) {
+        .history.is-pinned .history__inner {
+            grid-template-rows: auto auto 1fr auto;
+            gap: clamp(8px, 1.8svh, 16px);
+        }
+
+        .history.is-pinned .history__card {
+            gap: 8px;
+            padding: 14px;
+        }
+
+        .history.is-pinned .history__year {
+            font-size: clamp(1.25rem, 3svh, 1.5rem);
+        }
+
+        .history.is-pinned .history__card-title {
+            font-size: 0.9rem;
+            line-height: 1.25;
+        }
+
+        .history.is-pinned .history__card-desc {
+            font-size: clamp(0.75rem, 1.55svh, 0.875rem);
+            line-height: 1.45;
         }
     }
 
