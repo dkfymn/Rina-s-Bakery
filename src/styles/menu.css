@@ -240,38 +240,31 @@ html.rb-dialog-lock {
   margin-inline: auto;
 }
 
-/* Header retro 2 kolom dengan badge jumlah produk dan judul interaktif per karakter */
+/* Header katalog menu: judul + subjudul di kiri, ajakan bertingkat di kanan */
 .rb-menu-header {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-block-end: clamp(32px, 5.5svh, 52px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin-block-end: clamp(28px, 5svh, 48px);
 }
 
 .rb-menu-head-group {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px 18px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-inline-size: 0;
 }
 
-.rb-menu-count-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 14px;
-  margin-block-end: 6px;
-  border-radius: 999px;
-  background-color: var(--rb-menu-surface);
-  color: var(--rb-menu-ink);
-  border: 2px solid var(--rb-menu-ink);
-  box-shadow: 0 3px 0 var(--rb-menu-ink);
-  font-family: var(--rb-menu-font-display);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1;
-  white-space: nowrap;
-  transform: rotate(-2.5deg);
+.rb-menu-subtitle {
+  margin: 0;
+  color: var(--rb-menu-ink-soft);
+  font-family: var(--rb-menu-font-body);
+  font-size: clamp(0.95rem, 1.3vw, 1.125rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
 }
 
 .rb-menu-heading {
@@ -351,13 +344,68 @@ html.rb-dialog-lock {
   }
 }
 
-.rb-menu-lead {
+.rb-menu-callout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-inline-size: 0;
+  max-inline-size: 38ch;
+}
+
+.rb-menu-invite {
   margin: 0;
-  max-inline-size: 36ch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  max-inline-size: 100%;
+}
+
+.rb-menu-invite-line {
+  display: block;
+  max-inline-size: 100%;
+  overflow-wrap: break-word;
+}
+
+.rb-menu-invite-line--top {
   color: var(--rb-menu-ink-soft);
-  font-size: clamp(0.975rem, 1.25vw, 1.1rem);
+  font-family: var(--rb-menu-font-body);
+  font-size: clamp(0.95rem, 1.3vw, 1.125rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+}
+
+.rb-menu-invite-line--focus {
+  padding-inline-start: clamp(12px, 2vw, 28px);
+  color: var(--rb-menu-terra);
+  font-family: var(--rb-menu-font-display);
+  font-size: clamp(2.1rem, 3.9vw, 3.25rem);
+  font-weight: 800;
+  font-style: italic;
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  letter-spacing: -0.025em;
+  line-height: 0.96;
+}
+
+.rb-menu-invite-line--bottom {
+  padding-inline-start: clamp(24px, 4.4vw, 64px);
+  color: var(--rb-menu-ink);
+  font-family: var(--rb-menu-font-display);
+  font-size: clamp(1.2rem, 1.9vw, 1.65rem);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+
+.rb-menu-lead-note {
+  margin: 0;
+  color: var(--rb-menu-ink-soft);
+  font-size: clamp(0.875rem, 1.05vw, 0.96rem);
   font-weight: 500;
-  line-height: 1.5;
+  line-height: 1.55;
+  max-inline-size: 38ch;
 }
 
 .rb-menu-empty {
@@ -547,10 +595,10 @@ html.rb-dialog-lock {
   position: relative;
   z-index: 1;
   inline-size: 100%;
-  min-block-size: 28px;
+  min-block-size: 24px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 8px;
   transition: opacity 300ms var(--rb-menu-ease-out);
 }
@@ -558,20 +606,6 @@ html.rb-dialog-lock {
 .rb-menu-card[data-on='true'] .rb-menu-card-top,
 .rb-menu-card[data-on='true'] .rb-menu-card-info {
   opacity: 0;
-}
-
-.rb-menu-code {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1.5px solid var(--card-pill-border);
-  background-color: var(--card-pill-bg);
-  color: var(--card-ink);
-  font-size: 0.75rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
 }
 
 .rb-menu-status {
@@ -791,11 +825,22 @@ html.rb-dialog-lock {
   --ticker-bg: #f5e6c8;
   --ticker-ink: #3a2213;
 
-  --band2-bg: #b53d25;
-  --band2-title: #f5e6c8;
-  --band2-title-lit: #fffdf7;
-  --band2-ink: #fffdf7;
-  --band2-muted: #f5e6c8;
+  --band2-bg: #f6efe0;
+  --band2-surface: #fffdf7;
+  --band2-intro-bg: #efe2cb;
+  --band2-border-warm: #c8a882;
+  --band2-title: #3a2213;
+  --band2-lead: #7d4820;
+  --band2-title-lit: #9e311b;
+  --band2-ink: #3a2213;
+  --band2-muted: #593a26;
+  --band2-pandan: #244c37;
+  --band2-pandan-soft: #e7f1e9;
+  --band2-pandan-ink-on-dark: #e3efe6;
+  --band2-accent: #9e311b;
+  --band2-accent-bright: #b53d25;
+  --band2-allergen-bg: #faf0ea;
+  --band2-price-on-dark: #f4dfbe;
 
   --band3-bg: #e59a38;
   --band3-title: #3a2213;
@@ -841,12 +886,6 @@ html.rb-dialog-lock {
   --ticker-bg: #3a2213;
   --ticker-ink: #f5e6c8;
 
-  --band2-bg: #3a2213;
-  --band2-title: #e59a38;
-  --band2-title-lit: #fffdf7;
-  --band2-ink: #fffdf7;
-  --band2-muted: #f5e6c8;
-
   --band3-bg: #e59a38;
   --band3-title: #3a2213;
   --band3-title-lit: #7d2511;
@@ -875,12 +914,6 @@ html.rb-dialog-lock {
 
   --ticker-bg: #3a2213;
   --ticker-ink: #e59a38;
-
-  --band2-bg: #3a2213;
-  --band2-title: #e59a38;
-  --band2-title-lit: #fffdf7;
-  --band2-ink: #fffdf7;
-  --band2-muted: #f5e6c8;
 
   --band3-bg: #e59a38;
   --band3-title: #3a2213;
@@ -968,18 +1001,6 @@ html.rb-dialog-lock {
   font-size: clamp(1.1rem, 2.2vw, 1.35rem);
   font-weight: 700;
   letter-spacing: -0.015em;
-  color: var(--hero-ink);
-  white-space: nowrap;
-}
-
-.rb-dialog-code {
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1.5px solid var(--hero-line);
-  font-size: 0.72rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
   color: var(--hero-ink);
   white-space: nowrap;
 }
@@ -1278,11 +1299,7 @@ html.rb-dialog-lock {
 }
 
 .rb-detail-deco--band2-bl {
-  inset-block-end: -24px;
-  inset-inline-start: -38px;
-  inline-size: clamp(74px, 9.5vw, 126px);
-  --rb-deco-rot: -12deg;
-  opacity: 0.84;
+  display: none;
 }
 
 .rb-detail-deco--band3-tr {
@@ -1294,10 +1311,6 @@ html.rb-dialog-lock {
 }
 
 @media (max-width: 420px) {
-  .rb-dialog-code {
-    display: none;
-  }
-
   .rb-detail-deco--hero-left {
     inset-block-end: 112px;
     inset-inline-start: -10px;
@@ -1450,6 +1463,10 @@ html.rb-dialog-lock {
 
 .rb-detail-ingredients-band .rb-detail-char.is-lit {
   color: var(--band2-title-lit);
+}
+
+.rb-detail-band-title--composition .rb-detail-head-mask:first-child .rb-detail-char.is-lit {
+  color: var(--band2-pandan);
 }
 
 .rb-detail-hero-char--space,
@@ -1633,13 +1650,13 @@ html.rb-dialog-lock {
   white-space: nowrap;
 }
 
-/* Band 2: Bahan, Alergen & Pemesanan Cepat (blok warna kontras datar ala /uien) */
+/* Band 2: Bahan & Komposisi dengan nuansa kue lapis kukus (krem, cokelat muda, pandan, terracotta) */
 .rb-detail-ingredients-band {
   position: relative;
   overflow: clip;
   background-color: var(--band2-bg);
   color: var(--band2-ink);
-  padding: clamp(64px, 10svh, 112px) clamp(16px, 4vw, 48px);
+  padding: clamp(56px, 9svh, 108px) clamp(16px, 4vw, 48px);
 }
 
 /* Watermark diagonal 3 salinan mengikuti scroll (DESIGN_DECISIONS.md bagian 4) */
@@ -1664,7 +1681,7 @@ html.rb-dialog-lock {
   letter-spacing: 0.04em;
   white-space: nowrap;
   color: var(--band2-ink);
-  opacity: 0.065;
+  opacity: 0.045;
 }
 
 @media (max-width: 1023px) {
@@ -1685,10 +1702,17 @@ html.rb-dialog-lock {
 }
 
 .rb-detail-band-head {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 20px;
-  align-items: end;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 3vw, 28px);
+}
+
+.rb-detail-title-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-inline-size: 0;
 }
 
 .rb-detail-band-title {
@@ -1701,6 +1725,39 @@ html.rb-dialog-lock {
   color: var(--band2-title);
 }
 
+.rb-detail-band-title--composition {
+  color: var(--band2-title);
+}
+
+.rb-detail-band-title--composition .rb-detail-head-mask:first-child {
+  font-family: var(--rb-menu-font-body);
+  font-size: clamp(0.95rem, 1.5vw, 1.2rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  color: var(--band2-lead);
+  margin-block-end: 4px;
+}
+
+.rb-detail-band-title--composition .rb-detail-head-mask:first-child .rb-detail-char {
+  color: var(--band2-lead);
+}
+
+.rb-detail-band-title--composition .rb-detail-head-mask:nth-child(2) {
+  font-family: var(--rb-menu-font-display);
+  font-size: clamp(2.35rem, 5.8vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 0.98;
+  color: var(--band2-title);
+}
+
+.rb-lapis-accent {
+  display: block;
+  inline-size: clamp(112px, 16vw, 156px);
+  block-size: auto;
+}
+
 .rb-detail-band-title--accent {
   color: var(--band3-title);
 }
@@ -1709,29 +1766,181 @@ html.rb-dialog-lock {
   color: var(--rb-menu-ink);
 }
 
-.rb-detail-band-copy {
-  display: flex;
+.rb-detail-intro-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* Kolom kiri: cerita produk bernuansa kertas tipis hangat */
+.rb-detail-intro-story {
+  position: relative;
+  overflow: hidden;
+  background-color: #fbf6ec;
+  background-image: radial-gradient(rgba(138, 92, 46, 0.055) 1px, transparent 1px);
+  background-size: 18px 18px;
+  border: 1px solid rgba(138, 92, 46, 0.16);
+  border-radius: 18px 6px 20px 10px;
+  padding: clamp(22px, 3.2vw, 34px);
+  min-inline-size: 0;
+}
+
+.rb-detail-handwritten-wrap {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
   flex-direction: column;
-  gap: 10px;
-  max-inline-size: 46ch;
+  align-items: flex-start;
+  gap: 3px;
+  margin-block-end: 10px;
+  transform: rotate(-1.4deg);
+  transform-origin: left center;
+}
+
+.rb-detail-handwritten-wrap[hidden] {
+  display: none;
+}
+
+.rb-detail-handwritten {
+  font-family: var(--rb-menu-font-display);
+  font-style: italic;
+  font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 18;
+  font-size: clamp(0.98rem, 1.4vw, 1.12rem);
+  font-weight: 500;
+  line-height: 1.3;
+  color: #8a4b16;
+}
+
+.rb-handwritten-curve {
+  display: block;
+  inline-size: clamp(86px, 12vw, 112px);
+  block-size: auto;
+}
+
+.rb-detail-product-heading {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 14px;
+  font-family: var(--rb-menu-font-display);
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  font-size: clamp(1.75rem, 3.3vw, 2.55rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: #3a2213;
+  overflow-wrap: break-word;
 }
 
 .rb-detail-desc {
+  position: relative;
+  z-index: 1;
   margin: 0;
-  font-size: clamp(1rem, 1.5vw, 1.15rem);
-  line-height: 1.58;
-  color: var(--band2-ink);
+  font-family: var(--rb-menu-font-body);
+  font-size: clamp(1.02rem, 1.35vw, 1.15rem);
+  line-height: 1.78;
+  color: #4e311e;
+  max-inline-size: 52ch;
+  overflow-wrap: break-word;
+}
+
+.rb-desc-highlight {
+  font-family: var(--rb-menu-font-display);
+  font-style: italic;
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  font-weight: 700;
+  color: #7d4414;
+  background-image: linear-gradient(transparent 62%, #f6e2b3 62%);
+  padding-inline: 2px;
+  border-radius: 3px;
+}
+
+.rb-crumb-accent {
+  position: absolute;
+  inset-block-end: 10px;
+  inset-inline-end: 14px;
+  inline-size: 64px;
+  block-size: auto;
+  opacity: 0.42;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Kolom kanan: panel informasi pemesanan ringan */
+.rb-detail-order-aside-panel {
+  background-color: #fffbf2;
+  border: 1px solid rgba(138, 92, 46, 0.22);
+  border-radius: 6px 20px 16px 18px;
+  padding: clamp(20px, 2.6vw, 28px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-inline-size: 0;
+}
+
+.rb-info-status-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  align-self: flex-start;
+}
+
+.rb-info-status-icon-box {
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  background-color: #e7f3ec;
+  color: #24593c;
+  flex-shrink: 0;
+}
+
+.rb-status-svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+.rb-status-svg--unavailable {
+  display: none;
+}
+
+.rb-detail-order-aside-panel[data-available='false'] .rb-info-status-icon-box {
+  background-color: #f4e8e0;
+  color: #8c2b18;
+}
+
+.rb-detail-order-aside-panel[data-available='false'] .rb-status-svg--available {
+  display: none;
+}
+
+.rb-detail-order-aside-panel[data-available='false'] .rb-status-svg--unavailable {
+  display: block;
+}
+
+.rb-info-status-label {
+  font-family: var(--rb-menu-font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #24593c;
+}
+
+.rb-detail-order-aside-panel[data-available='false'] .rb-info-status-label {
+  color: #8c2b18;
 }
 
 .rb-detail-avail {
   margin: 0;
-  font-size: 0.9375rem;
-  line-height: 1.55;
-  color: var(--band2-muted);
+  font-family: var(--rb-menu-font-body);
+  font-size: 0.96rem;
+  line-height: 1.62;
+  color: #4e311e;
+  overflow-wrap: break-word;
 }
 
-.rb-detail-panel[data-clip-reveal] {
-  clip-path: inset(0% 0 0 round 22px);
+.rb-detail-ingredients-band [data-clip-reveal] {
+  clip-path: inset(0% 0 0 round 18px);
   opacity: 1;
   transform: translateY(0);
   transition:
@@ -1741,51 +1950,74 @@ html.rb-dialog-lock {
   transition-delay: var(--rb-card-stagger, 0ms);
 }
 
-.rb-dialog[data-reveal-init='true'] .rb-detail-panel[data-clip-reveal]:not([data-shown='true']) {
-  clip-path: inset(12% 0 0 round 22px);
+.rb-detail-ingredients-band .rb-detail-allergen-panel[data-clip-reveal] {
+  clip-path: inset(0% 0 0 round 12px);
+}
+
+.rb-detail-ingredients-band .rb-detail-order-focal[data-clip-reveal] {
+  clip-path: inset(0% 0 0 round 24px);
+}
+
+.rb-dialog[data-reveal-init='true'] .rb-detail-ingredients-band [data-clip-reveal]:not([data-shown='true']) {
+  clip-path: inset(10% 0 0 round 18px);
   opacity: 0;
-  transform: translateY(20px);
+  transform: translateY(18px);
 }
 
-.rb-detail-panels {
+.rb-detail-composition-grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: clamp(16px, 2.2vw, 24px);
-  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 28px);
+  align-items: start;
 }
 
-.rb-detail-side {
+.rb-detail-ledger {
+  background-color: var(--band2-surface);
+  border: 1px solid rgba(58, 34, 19, 0.12);
+  border-radius: 18px;
+  padding: clamp(22px, 3vw, 36px);
+  color: var(--band2-ink);
+  min-inline-size: 0;
   display: flex;
   flex-direction: column;
-  gap: clamp(16px, 2.2vw, 24px);
-  min-inline-size: 0;
+  gap: 20px;
 }
 
-.rb-detail-panel {
-  padding: clamp(24px, 2.8vw, 34px);
-  border-radius: 22px;
-  border: 2px solid var(--rb-menu-ink);
-  box-shadow: 0 3px 0 rgba(58, 34, 19, 0.16);
-  background-color: var(--rb-menu-surface);
-  color: var(--rb-menu-ink);
+.rb-detail-allergen-panel {
+  background-color: var(--band2-allergen-bg);
+  border: 1.5px solid rgba(158, 49, 27, 0.34);
+  border-block-start: 4px solid var(--band2-accent);
+  border-radius: 12px;
+  padding: clamp(20px, 2.5vw, 28px);
+  color: var(--band2-ink);
+  min-inline-size: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.rb-detail-panel--ingredients {
-  outline: 1.5px dashed rgba(58, 34, 19, 0.22);
-  outline-offset: -10px;
+.rb-detail-allergen-panel[data-has-allergens='false'] {
+  background-color: #f3ece0;
+  border-color: rgba(58, 34, 19, 0.16);
+  border-block-start-color: var(--band2-border-warm);
 }
 
-.rb-detail-panel--allergens {
-  background-color: var(--rb-menu-cream-soft);
+.rb-detail-allergen-panel[data-has-allergens='false'] .rb-allergen-head-icon {
+  display: none;
 }
 
-.rb-detail-panel--order {
-  flex: 1 1 auto;
-  justify-content: space-between;
-  box-shadow: 5px 5px 0 var(--rb-menu-gold);
+.rb-allergen-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-inline-size: 0;
+}
+
+.rb-allergen-head-icon {
+  inline-size: 20px;
+  block-size: 20px;
+  flex-shrink: 0;
+  color: var(--band2-accent);
 }
 
 .rb-panel-head {
@@ -1794,14 +2026,20 @@ html.rb-dialog-lock {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  padding-block-end: 14px;
+  border-block-end: 1.5px solid rgba(58, 34, 19, 0.14);
+}
+
+.rb-detail-allergen-panel .rb-panel-head {
+  border-block-end-color: rgba(158, 49, 27, 0.22);
 }
 
 .rb-panel-count {
-  padding: 4px 12px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(58, 34, 19, 0.24);
-  background-color: var(--rb-menu-bg);
-  color: var(--rb-menu-ink);
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(125, 72, 32, 0.24);
+  background-color: var(--band2-intro-bg);
+  color: var(--band2-lead);
   font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -1814,8 +2052,9 @@ html.rb-dialog-lock {
 }
 
 .rb-panel-count--allergen {
-  background-color: var(--rb-menu-surface);
-  border-color: rgba(156, 91, 11, 0.55);
+  background-color: var(--band2-surface);
+  border-color: rgba(158, 49, 27, 0.42);
+  color: var(--band2-accent);
 }
 
 .rb-detail-panel-body {
@@ -1823,6 +2062,7 @@ html.rb-dialog-lock {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-inline-size: 0;
 }
 
 .rb-detail-panel-title {
@@ -1831,14 +2071,14 @@ html.rb-dialog-lock {
   font-size: clamp(1.3rem, 2.1vw, 1.6rem);
   font-weight: 700;
   line-height: 1.15;
-  color: var(--rb-menu-ink);
+  color: var(--band2-ink);
 }
 
 .rb-detail-text {
   margin: 0;
-  font-size: 1rem;
+  font-size: 0.98rem;
   line-height: 1.58;
-  color: var(--rb-menu-ink-soft);
+  color: var(--band2-muted);
 }
 
 .rb-ingredient-list {
@@ -1846,17 +2086,20 @@ html.rb-dialog-lock {
   margin: 0;
   padding: 0;
   inline-size: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .rb-ingredient-row {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 14px;
-  padding-block: 11px;
+  padding-block: 13px;
   padding-inline: 8px;
   margin-inline: -8px;
   border-radius: 10px;
-  border-block-end: 1px solid rgba(58, 34, 19, 0.16);
+  border-block-end: 1px solid rgba(58, 34, 19, 0.13);
+  min-inline-size: 0;
   opacity: 1;
   transform: translateY(0);
   transition:
@@ -1877,28 +2120,46 @@ html.rb-dialog-lock {
 
 .rb-ingredient-num {
   flex-shrink: 0;
-  min-inline-size: 2ch;
-  font-size: 0.85rem;
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--rb-menu-font-display);
+  font-size: 0.96rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--rb-menu-gold-accent-light);
   transition: transform 240ms var(--rb-menu-ease-expo);
+}
+
+.rb-ingredient-row:nth-child(odd) .rb-ingredient-num {
+  background-color: var(--band2-pandan-soft);
+  color: var(--band2-pandan);
+  border: 1px solid rgba(36, 76, 55, 0.22);
+}
+
+.rb-ingredient-row:nth-child(even) .rb-ingredient-num {
+  background-color: var(--band2-intro-bg);
+  color: #6e4728;
+  border: 1px solid rgba(110, 71, 40, 0.22);
 }
 
 @media (hover: hover) {
   .rb-ingredient-row:hover {
-    background-color: var(--rb-menu-bg);
+    background-color: rgba(239, 226, 203, 0.42);
   }
   .rb-ingredient-row:hover .rb-ingredient-num {
-    transform: translateX(4px);
+    transform: scale(1.05);
   }
 }
 
 .rb-ingredient-name {
   font-size: 1.02rem;
   font-weight: 600;
-  line-height: 1.5;
-  color: var(--rb-menu-ink);
+  line-height: 1.48;
+  color: var(--band2-ink);
+  overflow-wrap: break-word;
+  min-inline-size: 0;
 }
 
 .rb-dialog-tags {
@@ -1913,14 +2174,14 @@ html.rb-dialog-lock {
 .rb-dialog-tag {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(156, 91, 11, 0.65);
-  background-color: var(--rb-menu-surface);
-  color: var(--rb-menu-ink);
-  font-size: 0.95rem;
-  font-weight: 600;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(158, 49, 27, 0.36);
+  background-color: var(--band2-surface);
+  color: var(--band2-ink);
+  font-size: 0.96rem;
+  font-weight: 700;
   line-height: 1.3;
   transition:
     transform 240ms var(--rb-menu-ease-expo),
@@ -1929,8 +2190,8 @@ html.rb-dialog-lock {
 
 @media (hover: hover) {
   .rb-dialog-tag:hover {
-    transform: translateY(-2px);
-    border-color: var(--rb-menu-ink);
+    transform: translateY(-1px);
+    border-color: var(--band2-accent);
   }
 }
 
@@ -1938,79 +2199,134 @@ html.rb-dialog-lock {
   inline-size: 16px;
   block-size: 16px;
   flex-shrink: 0;
-  color: var(--rb-menu-gold-accent-light);
+  color: var(--band2-accent);
 }
 
-.rb-order-card-head {
-  display: flex;
-  flex-wrap: wrap;
+/* Area Pemesanan: focal point utama di bagian bawah Band 2 */
+.rb-detail-order-focal {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--band2-pandan);
+  color: var(--band2-surface);
+  border: 1.5px solid var(--band2-border-warm);
+  border-radius: 24px;
+  box-shadow: 0 22px 44px -18px rgba(36, 76, 55, 0.34);
+  min-inline-size: 0;
+}
+
+.rb-lapis-strip {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 0.6fr;
+  block-size: 5px;
+  inline-size: 100%;
+}
+
+.rb-lapis-strip span:nth-child(1) {
+  background-color: #3d7556;
+}
+
+.rb-lapis-strip span:nth-child(2) {
+  background-color: var(--band2-border-warm);
+}
+
+.rb-lapis-strip span:nth-child(3) {
+  background-color: var(--band2-accent-bright);
+}
+
+.rb-order-focal-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(20px, 3.2vw, 40px);
+  padding: clamp(24px, 3.4vw, 40px);
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
 }
 
-.rb-order-card-price {
-  padding: 6px 14px;
-  border-radius: 999px;
-  background-color: var(--rb-menu-gold);
-  color: var(--rb-menu-gold-ink);
-  font-size: 0.9rem;
+.rb-order-focal-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-inline-size: 0;
+}
+
+.rb-order-focal-title {
+  margin: 0;
+  font-family: var(--rb-menu-font-display);
+  font-size: clamp(1.3rem, 2.2vw, 1.7rem);
   font-weight: 700;
+  line-height: 1.18;
+  color: var(--band2-surface);
+}
+
+.rb-order-focal-price {
+  margin: 0;
+  font-family: var(--rb-menu-font-display);
+  font-size: clamp(2rem, 4.4vw, 3.1rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  color: var(--band2-price-on-dark);
 }
 
 .rb-order-card-copy {
-  margin: 0;
+  margin: 4px 0 0;
   font-size: 0.98rem;
-  line-height: 1.55;
-  color: var(--rb-menu-ink-soft);
+  line-height: 1.6;
+  color: var(--band2-pandan-ink-on-dark);
+  max-inline-size: 46ch;
+}
+
+.rb-order-focal-action {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-inline-size: 0;
 }
 
 .rb-order-ticket-btn {
-  --btn-bg: var(--rb-menu-ink);
-  --btn-ink: var(--rb-menu-surface);
+  --btn-bg: var(--band2-price-on-dark);
+  --btn-ink: var(--band2-ink);
   inline-size: 100%;
   min-block-size: 54px;
-  padding: 12px 24px;
+  padding: 14px 24px;
   gap: 10px;
+  border-radius: 12px;
   font-size: 1rem;
+  font-weight: 700;
   letter-spacing: 0.01em;
+  cursor: pointer;
 }
 
 .rb-order-ticket-btn .rb-bite-fill {
-  border-radius: 8px;
-  clip-path: none;
-  -webkit-mask:
-    radial-gradient(circle 8px at 0% 50%, transparent 7.5px, #000 8px),
-    radial-gradient(circle 8px at 100% 50%, transparent 7.5px, #000 8px),
-    radial-gradient(circle at calc(100% + 0.1em) 0%, transparent var(--rb-bite-1), #000 calc(var(--rb-bite-1) + 0.6px)),
-    radial-gradient(circle at calc(100% + 0.1em) 100%, transparent var(--rb-bite-2), #000 calc(var(--rb-bite-2) + 0.6px)),
-    radial-gradient(circle at calc(100% - 0.55em) 50%, transparent var(--rb-bite-3), #000 calc(var(--rb-bite-3) + 0.6px));
-  mask:
-    radial-gradient(circle 8px at 0% 50%, transparent 7.5px, #000 8px),
-    radial-gradient(circle 8px at 100% 50%, transparent 7.5px, #000 8px),
-    radial-gradient(circle at calc(100% + 0.1em) 0%, transparent var(--rb-bite-1), #000 calc(var(--rb-bite-1) + 0.6px)),
-    radial-gradient(circle at calc(100% + 0.1em) 100%, transparent var(--rb-bite-2), #000 calc(var(--rb-bite-2) + 0.6px)),
-    radial-gradient(circle at calc(100% - 0.55em) 50%, transparent var(--rb-bite-3), #000 calc(var(--rb-bite-3) + 0.6px));
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
+  border-radius: 12px;
+  clip-path: inset(0 round 12px);
+}
+
+@media (hover: hover) {
+  .rb-order-ticket-btn:not([aria-disabled='true']):hover {
+    --btn-bg: var(--band2-surface);
+    --btn-ink: var(--band2-pandan);
+  }
+}
+
+.rb-order-ticket-btn:not([aria-disabled='true']):active {
+  transform: translateY(1px) scale(0.985);
 }
 
 .rb-order-ticket-btn:focus-visible {
-  outline: 3px solid var(--rb-menu-ink);
+  outline: 3px solid var(--band2-surface);
   outline-offset: 4px;
 }
 
 .rb-order-ticket-btn[aria-disabled='true'] {
-  color: var(--rb-menu-ink);
+  color: var(--band2-surface);
   cursor: not-allowed;
 }
 
 .rb-order-ticket-btn[aria-disabled='true'] .rb-bite-fill {
-  border-radius: 10px;
-  background-color: rgba(58, 34, 19, 0.08);
-  border: 1.5px dashed rgba(58, 34, 19, 0.52);
+  border-radius: 12px;
+  background-color: #1b3b2a;
+  border: 1.5px dashed rgba(244, 223, 190, 0.48);
   -webkit-mask: none;
   mask: none;
 }
@@ -2021,28 +2337,78 @@ html.rb-dialog-lock {
 
 .rb-order-card-note {
   margin: 0;
-  font-size: 0.86rem;
-  line-height: 1.45;
-  color: var(--rb-menu-ink-soft);
+  font-size: 0.875rem;
+  line-height: 1.52;
+  color: var(--band2-pandan-ink-on-dark);
 }
 
 .rb-order-card-meta {
-  margin: 0;
+  margin: 2px 0 0;
   padding-block-start: 12px;
-  border-block-start: 1.5px dashed rgba(58, 34, 19, 0.28);
+  border-block-start: 1px solid rgba(244, 223, 190, 0.24);
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font-size: 0.88rem;
+  justify-content: flex-start;
+  gap: 8px;
+  font-size: 0.9rem;
   font-weight: 600;
-  color: var(--rb-menu-ink-soft);
+  color: var(--band2-price-on-dark);
 }
 
 .rb-order-meta-icon {
   inline-size: 16px;
   block-size: 16px;
   flex-shrink: 0;
+}
+
+@media (min-width: 720px) {
+  .rb-ingredient-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(24px, 3.2vw, 44px);
+  }
+
+  .rb-ingredient-row:last-child,
+  .rb-ingredient-row:nth-last-child(2):nth-child(odd) {
+    border-block-end: 0;
+  }
+}
+
+@media (min-width: 860px) {
+  .rb-detail-intro-grid {
+    grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.92fr);
+    gap: clamp(24px, 3.6vw, 44px);
+  }
+
+  .rb-order-focal-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .rb-detail-composition-grid {
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 0.92fr);
+    gap: clamp(24px, 3vw, 36px);
+  }
+}
+
+@media (min-width: 1240px) {
+  .rb-detail-deco--band2-tr {
+    display: block;
+    inset-block-start: -18px;
+    inset-inline-end: -42px;
+    inline-size: clamp(78px, 8.5vw, 118px);
+    --rb-deco-rot: 18deg;
+    opacity: 0.72;
+  }
+
+  .rb-detail-deco--band2-bl {
+    display: block;
+    inset-block-end: -24px;
+    inset-inline-start: -42px;
+    inline-size: clamp(74px, 8vw, 112px);
+    --rb-deco-rot: -12deg;
+    opacity: 0.68;
+  }
 }
 
 /* Pembatas gelombang ganda berlapis antar-band */
@@ -2120,11 +2486,19 @@ html.rb-dialog-lock {
 }
 
 .rb-stamp-grid {
+  --stamp-gap: clamp(16px, 2.4vw, 32px);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(18px, 2.4vw, 32px);
+  gap: var(--stamp-gap);
   inline-size: 100%;
-  max-inline-size: 1180px;
+  max-inline-size: 900px;
+  margin-inline: auto;
+}
+
+.rb-stamp-roll:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  inline-size: calc(50% - var(--stamp-gap) / 2);
 }
 
 .rb-stamp-roll {
@@ -2471,7 +2845,13 @@ html.rb-dialog-lock {
 
 @media (min-width: 640px) {
   .rb-stamp-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .rb-stamp-roll:last-child:nth-child(odd) {
+    grid-column: auto;
+    justify-self: stretch;
+    inline-size: 100%;
   }
 }
 
@@ -2486,14 +2866,14 @@ html.rb-dialog-lock {
   }
 
   .rb-menu-header {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 32px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: end;
+    gap: 28px clamp(24px, 4vw, 56px);
   }
 
-  .rb-menu-lead {
-    padding-block-end: 6px;
+  .rb-menu-callout {
+    justify-self: end;
+    padding-block-end: 2px;
   }
 
   /* Desktop: judul melengkung seperti pelangi tepat di atas model 3D */
@@ -2527,15 +2907,6 @@ html.rb-dialog-lock {
     inline-size: clamp(104px, 11vw, 152px);
   }
 
-  .rb-detail-deco--band2-tr {
-    display: block;
-    inset-block-end: -28px;
-    inset-inline-end: -38px;
-    inline-size: clamp(82px, 10vw, 134px);
-    --rb-deco-rot: 18deg;
-    opacity: 0.9;
-  }
-
   .rb-detail-hero-meta {
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
@@ -2550,19 +2921,6 @@ html.rb-dialog-lock {
     text-align: end;
   }
 
-  .rb-detail-band-head {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 24px;
-  }
-
-  .rb-detail-band-head .rb-detail-band-title {
-    grid-column: 1 / 9;
-  }
-
-  .rb-detail-band-head .rb-detail-band-copy {
-    grid-column: 9 / 13;
-  }
-
   .rb-detail-order-head {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 32px;
@@ -2574,10 +2932,6 @@ html.rb-dialog-lock {
 
   .rb-detail-order-aside {
     grid-column: 9 / 13;
-  }
-
-  .rb-detail-panels {
-    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
   }
 
   .rb-detail-related-head {
@@ -2634,7 +2988,9 @@ html.rb-dialog-lock {
   .rb-stamp-roll,
   .rb-stamp-rim,
   .rb-stamp-inner,
-  .rb-detail-panel[data-clip-reveal],
+  .rb-detail-ingredients-band [data-clip-reveal],
+  .rb-detail-ingredients-band .rb-detail-allergen-panel[data-clip-reveal],
+  .rb-detail-ingredients-band .rb-detail-order-focal[data-clip-reveal],
   .rb-band2-watermark-track,
   .rb-ingredient-row,
   .rb-ingredient-num,
@@ -2661,7 +3017,7 @@ html.rb-dialog-lock {
 
   .rb-dialog[data-reveal-init='true'] .rb-detail-hero-title:not([data-shown='true']) .rb-detail-hero-line,
   .rb-dialog[data-reveal-init='true'] [data-band-reveal]:not([data-shown='true']) .rb-detail-head-line,
-  .rb-dialog[data-reveal-init='true'] .rb-detail-panel[data-clip-reveal]:not([data-shown='true']),
+  .rb-dialog[data-reveal-init='true'] .rb-detail-ingredients-band [data-clip-reveal]:not([data-shown='true']),
   .rb-dialog[data-reveal-init='true'] .rb-detail-panel--ingredients:not([data-shown='true']) .rb-ingredient-row {
     opacity: 1;
     transform: none;

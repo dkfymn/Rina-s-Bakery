@@ -76,6 +76,50 @@ const MARQUEE_TAGLINE: Record<string, string> = {
   apem: 'JAJANAN MANIS',
 };
 
+// Metadata editorial ringan untuk blok informasi produk Band 2 (tidak mengubah `item.name` di katalog/WA).
+const PRODUCT_INFO_META: Record<
+  string,
+  { editorialTitle?: string; handwrittenNote: string; highlights: readonly string[] }
+> = {
+  pastel: {
+    handwrittenNote: 'Renyah di luar, gurih di dalam',
+    highlights: ['berkulit renyah', 'tumisan wortel, kentang', 'telur rebus'],
+  },
+  risol: {
+    editorialTitle: 'Risoles Ragout Ayam',
+    handwrittenNote: 'Gurih, lembut, bikin nagih',
+    highlights: ['garing keemasan', 'kulit tipis', 'ragout ayam'],
+  },
+  'sosis-solo': {
+    handwrittenNote: 'Lembut gurih, harum rempah',
+    highlights: ['kulit dadar telur tipis', 'suwiran daging ayam', 'rempah gurih manis'],
+  },
+  donat: {
+    handwrittenNote: 'Empuk klasik, manis cokelat',
+    highlights: ['Donat kampung empuk', 'taburan meses cokelat'],
+  },
+  'putu-ayu': {
+    handwrittenNote: 'Harum pandan, gurih kelapa',
+    highlights: ['kukus lembut', 'pandan hijau', 'kelapa parut gurih'],
+  },
+  'kue-lapis': {
+    handwrittenNote: 'Kenyal berlapis, gurih santan',
+    highlights: ['berlapis warna lembut', 'tekstur kenyal', 'gurih santan'],
+  },
+  'kue-lumpur': {
+    handwrittenNote: 'Lembut kentang, manis gurih',
+    highlights: ['kentang kukus', 'santan', 'taburan kismis'],
+  },
+  lemper: {
+    handwrittenNote: 'Pulen ketan, gurih berempah',
+    highlights: ['ketan pulen gurih santan', 'suwiran ayam', 'daun pisang'],
+  },
+  apem: {
+    handwrittenNote: 'Empuk kukus, manis legit',
+    highlights: ['kukus empuk berpori halus', 'tape singkong', 'manis legit'],
+  },
+};
+
 const BOB_DURATIONS = ['3.4s', '4.0s', '4.6s'] as const;
 
 const getWordSizeCqw = (text: string): number => {
@@ -124,10 +168,13 @@ const dialogItems = await Promise.all(
       decoPair ? getOptimizedDecoUrl(decoPair.cluster) : Promise.resolve(''),
     ]);
 
+    const infoMeta = PRODUCT_INFO_META[item.id];
     return {
       ...item,
-      number: String(index + 1).padStart(2, '0'),
       tagline: MARQUEE_TAGLINE[item.id] ?? 'RINA’S BAKERY',
+      editorialTitle: infoMeta?.editorialTitle ?? item.name,
+      handwrittenNote: infoMeta?.handwrittenNote ?? '',
+      highlights: infoMeta?.highlights ? [...infoMeta.highlights] : [],
       image: optimized?.src ?? item.image,
       imageAlt: photo?.alt ?? `Foto ${item.name} dari ${store.name}`,
       decoLeft,
@@ -178,12 +225,19 @@ const payloadJson = JSON.stringify({
             </span>
           ))}
         </h2>
-        <span class="rb-menu-count-pill">{MENU_ITEMS.length} JAJANAN PILIHAN</span>
+        <p class="rb-menu-subtitle">{MENU_ITEMS.length} jajanan pilihan</p>
       </div>
-      <p class="rb-menu-lead">
-        Pilih jajanan favoritmu. Klik kartu untuk melihat detail harga, deskripsi, bahan, dan
-        alergen sebelum memesan via WhatsApp.
-      </p>
+      <div class="rb-menu-callout">
+        <p class="rb-menu-invite">
+          <span class="rb-menu-invite-line rb-menu-invite-line--top">Pilih</span>{' '}
+          <span class="rb-menu-invite-line rb-menu-invite-line--focus">jajanan</span>{' '}
+          <span class="rb-menu-invite-line rb-menu-invite-line--bottom">favoritmu</span>
+        </p>
+        <p class="rb-menu-lead-note">
+          Klik kartu untuk melihat detail harga, deskripsi, bahan, dan alergen sebelum memesan via
+          WhatsApp.
+        </p>
+      </div>
     </header>
 
     {MENU_ITEMS.length === 0 ? (
@@ -194,7 +248,6 @@ const payloadJson = JSON.stringify({
       <ul class="rb-menu-grid" role="list">
         {MENU_ITEMS.map((item, index) => {
           const theme = CARD_THEMES[index % CARD_THEMES.length];
-          const formattedNumber = String(index + 1).padStart(2, '0');
           const upperName = item.name.toUpperCase();
           const tagline = MARQUEE_TAGLINE[item.id] ?? 'RINA’S BAKERY';
           const photo = MENU_PHOTOS[item.id];
@@ -218,7 +271,6 @@ const payloadJson = JSON.stringify({
                 data-on="false"
                 data-product-id={item.id}
                 data-theme={theme}
-                data-number={formattedNumber}
               >
                 {/* Latar warna terklip terpisah dari foto + dinding tipografi vertikal ala Kesbeke */}
                 <span class="rb-menu-backdrop" aria-hidden="true">
@@ -237,7 +289,6 @@ const payloadJson = JSON.stringify({
                 </span>
 
                 <div class="rb-menu-card-top">
-                  <span class="rb-menu-code" aria-hidden="true">RB-{formattedNumber}</span>
                   {!item.available && (
                     <span class="rb-menu-status">TIDAK TERSEDIA</span>
                   )}
@@ -292,7 +343,6 @@ const payloadJson = JSON.stringify({
                   data-menu-trigger
                   data-product-id={item.id}
                   data-theme={theme}
-                  data-number={formattedNumber}
                   aria-haspopup="dialog"
                   aria-controls="rb-menu-dialog"
                   aria-label={
@@ -325,7 +375,6 @@ const payloadJson = JSON.stringify({
     <div class="rb-dialog-bar">
       <div class="rb-dialog-bar-left">
         <span class="rb-dialog-brand">{store.name.replace("'", '’')}</span>
-        <span class="rb-dialog-code" data-dialog-code aria-hidden="true">RB-01</span>
       </div>
       <button
         type="button"
@@ -461,7 +510,7 @@ const payloadJson = JSON.stringify({
           <p class="rb-dialog-3d-note" data-dialog-3d-note role="status" hidden></p>
 
           <div class="rb-detail-hero-meta">
-            <span class="rb-detail-meta-left" data-dialog-hero-meta-left>RB-01</span>
+            <span class="rb-detail-meta-left" data-dialog-hero-meta-left>{store.name.replace("'", '’').toUpperCase()}</span>
             <span class="rb-detail-meta-center" data-dialog-hero-meta-center>Harga menyusul</span>
             <span class="rb-detail-meta-right" data-dialog-hero-meta-right>Foto produk</span>
           </div>
@@ -517,22 +566,131 @@ const payloadJson = JSON.stringify({
 
         <div class="rb-detail-band-inner">
           <header class="rb-detail-band-head">
-            <h4
-              id="rb-dialog-ingredients-heading"
-              class="rb-detail-band-title"
-              data-band-title="BAHAN &|KOMPOSISI"
-              data-band-reveal
-              aria-label="Bahan & Komposisi"
-            ></h4>
-            <div class="rb-detail-band-copy">
-              <p id="rb-dialog-desc" class="rb-detail-desc" data-dialog-desc></p>
-              <p class="rb-detail-avail" data-dialog-availability-text></p>
+            <div class="rb-detail-title-group">
+              <h4
+                id="rb-dialog-ingredients-heading"
+                class="rb-detail-band-title rb-detail-band-title--composition"
+                data-band-title="BAHAN &|KOMPOSISI"
+                data-band-reveal
+                aria-label="Bahan & Komposisi"
+              ></h4>
+              <svg
+                class="rb-lapis-accent"
+                viewBox="0 0 156 20"
+                width="156"
+                height="20"
+                fill="none"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M2 5.5Q46 1.5 92 5T154 4.5"
+                  stroke="#244C37"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M2 11.5Q40 8 80 11T122 10.5"
+                  stroke="#C8A882"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M2 17.5Q32 14.5 64 17T86 16.5"
+                  stroke="#B53D25"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+
+            <div class="rb-detail-intro-grid">
+              <div class="rb-detail-intro-story">
+                <div class="rb-detail-handwritten-wrap" data-dialog-handwritten-wrap>
+                  <span class="rb-detail-handwritten" data-dialog-handwritten>Gurih, lembut, bikin nagih</span>
+                  <svg
+                    class="rb-handwritten-curve"
+                    viewBox="0 0 112 10"
+                    width="112"
+                    height="10"
+                    fill="none"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path
+                      d="M2 7.5Q32 1.5 64 5T110 3.5"
+                      stroke="#E59A38"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </div>
+                <h5 class="rb-detail-product-heading" data-dialog-editorial-title>Risoles Ragout Ayam</h5>
+                <p id="rb-dialog-desc" class="rb-detail-desc" data-dialog-desc></p>
+                <svg
+                  class="rb-crumb-accent"
+                  viewBox="0 0 64 44"
+                  width="64"
+                  height="44"
+                  fill="none"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M10 30c1.4-2.1 4.6-2.2 5.4-.1.8 2.1-2.1 4.3-4.3 3.2-1.2-.6-1.9-1.9-1.1-3.1Z" fill="#D4A362" />
+                  <circle cx="24" cy="36" r="2.2" fill="#C88D48" />
+                  <path d="M34 25c1.8-1.4 4.2-.2 4.1 1.8-.1 2-2.7 3.1-4.3 1.7-1.1-1-1-2.5.2-3.5Z" fill="#E59A38" />
+                  <circle cx="48" cy="34" r="2.8" fill="#D4A362" />
+                  <path d="M54 19c1.2-1.5 3.6-1 3.7 1 .1 1.6-1.6 2.8-3.1 2-1.1-.6-1.4-2-.6-3Z" fill="#B87D3B" />
+                  <circle cx="42" cy="14" r="1.7" fill="#C88D48" />
+                </svg>
+              </div>
+
+              <aside
+                class="rb-detail-order-aside-panel"
+                data-dialog-status-panel
+                data-available="true"
+                aria-label="Informasi pemesanan produk"
+              >
+                <div class="rb-info-status-row">
+                  <span class="rb-info-status-icon-box" aria-hidden="true">
+                    <svg
+                      class="rb-status-svg rb-status-svg--available"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      focusable="false"
+                    >
+                      <path d="m5 12.5 4.2 4.2L19 7" />
+                    </svg>
+                    <svg
+                      class="rb-status-svg rb-status-svg--unavailable"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      focusable="false"
+                    >
+                      <circle cx="12" cy="12" r="8.5" />
+                      <path d="m8.8 8.8 6.4 6.4" />
+                    </svg>
+                  </span>
+                  <span class="rb-info-status-label" data-dialog-status-label>Tersedia</span>
+                </div>
+                <p class="rb-detail-avail" data-dialog-availability-text>
+                  Jumlah dan jadwal pengambilan dikonfirmasi lewat WhatsApp toko.
+                </p>
+              </aside>
             </div>
           </header>
 
-          <div class="rb-detail-panels">
+          <div class="rb-detail-composition-grid">
             <article
-              class="rb-detail-panel rb-detail-panel--ingredients"
+              class="rb-detail-ledger rb-detail-panel--ingredients"
               data-clip-reveal
               style="--rb-card-stagger: 0ms;"
             >
@@ -543,31 +701,57 @@ const payloadJson = JSON.stringify({
               <div class="rb-detail-panel-body" data-dialog-ingredients></div>
             </article>
 
-            <div class="rb-detail-side">
-              <article
-                class="rb-detail-panel rb-detail-panel--allergens"
-                data-clip-reveal
-                style="--rb-card-stagger: 70ms;"
-              >
-                <div class="rb-panel-head">
-                  <h5 class="rb-detail-panel-title">Info Alergen</h5>
-                  <span class="rb-panel-count rb-panel-count--allergen" data-allergens-count hidden></span>
+            <aside
+              class="rb-detail-allergen-panel rb-detail-panel--allergens"
+              data-allergens-panel
+              data-has-allergens="true"
+              data-clip-reveal
+              style="--rb-card-stagger: 80ms;"
+              aria-labelledby="rb-dialog-allergen-title"
+            >
+              <div class="rb-panel-head">
+                <div class="rb-allergen-title-wrap">
+                  <svg
+                    class="rb-allergen-head-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+                    <path d="M12 9v4" />
+                    <path d="M12 17h.01" />
+                  </svg>
+                  <h5 id="rb-dialog-allergen-title" class="rb-detail-panel-title">Info Alergen</h5>
                 </div>
-                <div class="rb-detail-panel-body" data-dialog-allergens></div>
-              </article>
+                <span class="rb-panel-count rb-panel-count--allergen" data-allergens-count hidden></span>
+              </div>
+              <div class="rb-detail-panel-body" data-dialog-allergens></div>
+            </aside>
+          </div>
 
-              <article
-                class="rb-detail-panel rb-detail-panel--order"
-                data-clip-reveal
-                style="--rb-card-stagger: 140ms;"
-              >
-                <div class="rb-order-card-head">
-                  <h5 class="rb-detail-panel-title" data-order-card-title>Mau Pesan?</h5>
-                  <span class="rb-order-card-price" data-order-card-price>Harga menyusul</span>
-                </div>
+          <article
+            class="rb-detail-order-focal rb-detail-panel--order"
+            data-clip-reveal
+            style="--rb-card-stagger: 140ms;"
+          >
+            <div class="rb-lapis-strip" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <div class="rb-order-focal-grid">
+              <div class="rb-order-focal-info">
+                <h5 class="rb-order-focal-title" data-order-card-title>Mau Pesan?</h5>
+                <p class="rb-order-focal-price" data-order-card-price>Harga menyusul</p>
                 <p class="rb-order-card-copy" data-order-card-copy>
                   Pesan untuk area {store.codArea}. Konfirmasi jumlah dan jadwal lewat WhatsApp toko.
                 </p>
+              </div>
+              <div class="rb-order-focal-action">
                 <a
                   class="rb-order-ticket-btn rb-bite-btn"
                   data-dialog-wa-card
@@ -613,9 +797,9 @@ const payloadJson = JSON.stringify({
                   </svg>
                   <span>COD area {store.codArea}</span>
                 </p>
-              </article>
+              </div>
             </div>
-          </div>
+          </article>
         </div>
       </section>
 
@@ -627,7 +811,7 @@ const payloadJson = JSON.stringify({
         </svg>
       </div>
 
-      {/* Band 3: Pemesanan WhatsApp + 4 stempel bundar bergulir & flip */}
+      {/* Band 3: Pemesanan WhatsApp + 3 stempel bundar bergulir & flip */}
       <section
         class="rb-detail-order-band"
         aria-labelledby="rb-dialog-order-heading"
@@ -698,28 +882,6 @@ const payloadJson = JSON.stringify({
                 type="button"
                 class="rb-stamp"
                 data-stamp-btn
-                data-stamp-key="code"
-                aria-pressed="false"
-              >
-                <span class="rb-stamp-rim" data-stamp-rim aria-hidden="true"></span>
-                <span class="rb-stamp-inner">
-                  <span class="rb-stamp-face rb-stamp-face--front">
-                    <span class="rb-stamp-label" data-stamp-label>Kode</span>
-                    <span class="rb-stamp-value" data-stamp-value>RB-01</span>
-                  </span>
-                  <span class="rb-stamp-face rb-stamp-face--back" aria-hidden="true">
-                    <span class="rb-stamp-label">Katalog</span>
-                    <span class="rb-stamp-value" data-stamp-back>Rina’s</span>
-                  </span>
-                </span>
-              </button>
-            </div>
-
-            <div class="rb-stamp-roll" data-stamp-roll data-roll-index="1">
-              <button
-                type="button"
-                class="rb-stamp"
-                data-stamp-btn
                 data-stamp-key="price"
                 aria-pressed="false"
               >
@@ -737,7 +899,7 @@ const payloadJson = JSON.stringify({
               </button>
             </div>
 
-            <div class="rb-stamp-roll" data-stamp-roll data-roll-index="2">
+            <div class="rb-stamp-roll" data-stamp-roll data-roll-index="1">
               <button
                 type="button"
                 class="rb-stamp"
@@ -759,7 +921,7 @@ const payloadJson = JSON.stringify({
               </button>
             </div>
 
-            <div class="rb-stamp-roll" data-stamp-roll data-roll-index="3">
+            <div class="rb-stamp-roll" data-stamp-roll data-roll-index="2">
               <button
                 type="button"
                 class="rb-stamp"

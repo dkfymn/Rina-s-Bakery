@@ -10,7 +10,7 @@
  *   - Tanpa cache semu: loader tampil setiap kali model 3D benar-benar dimuat.
  *   - Viewer 3D lazy lebih besar dengan auto-fit sudut tanpa terpotong, rotasi scroll & putar 360°.
  *   - Judul animasi (masked line reveal bolak-balik + hover hop per karakter) dan parallax dekorasi 2D.
- *   - 4 stempel ringkasan interaktif + pita ticker 3 salinan (-33.333%) + 5 kartu menu lainnya.
+ *   - 3 stempel ringkasan interaktif + pita ticker 3 salinan (-33.333%) + 4 kartu menu lainnya.
  *   - Fallback foto WebP bila WebGL tidak tersedia, reduced-motion aktif, timeout, atau error.
  *   - Tutup via Tutup, Semua Menu, backdrop, Escape, atau tombol Back HP dengan pemulihan fokus & scroll.
  */
@@ -38,8 +38,10 @@ function getWordSizeCqw(text: string): number {
 }
 
 type MenuPayloadItem = MenuItem & {
-  number?: string;
   tagline?: string;
+  editorialTitle?: string;
+  handwrittenNote?: string;
+  highlights?: string[];
   imageAlt?: string;
   decoLeft?: string;
   decoRight?: string;
@@ -84,14 +86,24 @@ function parseMenuPayload(element: Element | null): MenuPayload | null {
           typeof (entry as MenuItem).name === 'string' &&
           typeof (entry as MenuItem).available === 'boolean',
       )
-      .map((entry, idx) => ({
+      .map((entry) => ({
         ...entry,
-        number:
-          typeof entry.number === 'string'
-            ? entry.number
-            : String(idx + 1).padStart(2, '0'),
         tagline:
           typeof entry.tagline === 'string' ? entry.tagline : 'RINA’S BAKERY',
+        editorialTitle:
+          typeof entry.editorialTitle === 'string' && entry.editorialTitle.trim()
+            ? entry.editorialTitle.trim()
+            : entry.name,
+        handwrittenNote:
+          typeof entry.handwrittenNote === 'string'
+            ? entry.handwrittenNote.trim()
+            : '',
+        highlights: Array.isArray(entry.highlights)
+          ? entry.highlights.filter(
+              (phrase): phrase is string =>
+                typeof phrase === 'string' && phrase.trim().length > 0,
+            )
+          : [],
         imageAlt:
           typeof entry.imageAlt === 'string' ? entry.imageAlt : undefined,
         decoLeft:
@@ -124,6 +136,58 @@ function createInfoParagraph(text: string): HTMLParagraphElement {
   p.className = 'rb-detail-text';
   p.textContent = text;
   return p;
+}
+
+function renderHighlightedDescription(
+  container: HTMLElement,
+  text: string,
+  highlights: readonly string[],
+): void {
+  if (highlights.length === 0) {
+    container.textContent = text;
+    return;
+  }
+
+  const lowerText = text.toLowerCase();
+  const ranges: Array<{ start: number; end: number }> = [];
+
+  for (const rawPhrase of highlights) {
+    const phrase = rawPhrase.trim();
+    if (!phrase) continue;
+    const idx = lowerText.indexOf(phrase.toLowerCase());
+    if (idx === -1) continue;
+    const end = idx + phrase.length;
+    const overlaps = ranges.some((r) => idx < r.end && end > r.start);
+    if (!overlaps) {
+      ranges.push({ start: idx, end });
+    }
+  }
+
+  if (ranges.length === 0) {
+    container.textContent = text;
+    return;
+  }
+
+  ranges.sort((a, b) => a.start - b.start);
+  const nodes: Node[] = [];
+  let cursor = 0;
+
+  for (const range of ranges) {
+    if (range.start > cursor) {
+      nodes.push(document.createTextNode(text.slice(cursor, range.start)));
+    }
+    const strong = document.createElement('strong');
+    strong.className = 'rb-desc-highlight';
+    strong.textContent = text.slice(range.start, range.end);
+    nodes.push(strong);
+    cursor = range.end;
+  }
+
+  if (cursor < text.length) {
+    nodes.push(document.createTextNode(text.slice(cursor)));
+  }
+
+  container.replaceChildren(...nodes);
 }
 
 function createAllergenIcon(): SVGSVGElement {
@@ -683,7 +747,6 @@ export function initMenuCatalog(): void {
   const scrollEl = dialog.querySelector<HTMLElement>('[data-dialog-scroll]');
   const closeButton = dialog.querySelector<HTMLButtonElement>('[data-dialog-close]');
   const allMenuButton = dialog.querySelector<HTMLButtonElement>('[data-dialog-all-menu]');
-  const codeEl = dialog.querySelector<HTMLElement>('[data-dialog-code]');
   const progressFillEl = dialog.querySelector<HTMLElement>('[data-dialog-progress]');
   const spinButton = dialog.querySelector<HTMLButtonElement>('[data-dialog-spin]');
   const mediaContainer = dialog.querySelector<HTMLElement>('[data-dialog-media]');
@@ -700,10 +763,16 @@ export function initMenuCatalog(): void {
   const metaCenterEl = dialog.querySelector<HTMLElement>('[data-dialog-hero-meta-center]');
   const metaRightEl = dialog.querySelector<HTMLElement>('[data-dialog-hero-meta-right]');
   const tickerCopies = dialog.querySelectorAll<HTMLElement>('[data-ticker-copy]');
+  const editorialTitleEl = dialog.querySelector<HTMLElement>('[data-dialog-editorial-title]');
+  const handwrittenWrapEl = dialog.querySelector<HTMLElement>('[data-dialog-handwritten-wrap]');
+  const handwrittenEl = dialog.querySelector<HTMLElement>('[data-dialog-handwritten]');
   const descEl = dialog.querySelector<HTMLElement>('[data-dialog-desc]');
+  const statusLabelEl = dialog.querySelector<HTMLElement>('[data-dialog-status-label]');
   const availabilityEl = dialog.querySelector<HTMLElement>('[data-dialog-availability-text]');
+  const statusPanelEl = dialog.querySelector<HTMLElement>('[data-dialog-status-panel]');
   const ingredientsEl = dialog.querySelector<HTMLElement>('[data-dialog-ingredients]');
   const allergensEl = dialog.querySelector<HTMLElement>('[data-dialog-allergens]');
+  const allergensPanelEl = dialog.querySelector<HTMLElement>('[data-allergens-panel]');
   const ingredientsCountEl = dialog.querySelector<HTMLElement>('[data-ingredients-count]');
   const allergensCountEl = dialog.querySelector<HTMLElement>('[data-allergens-count]');
   const stampButtons = dialog.querySelectorAll<HTMLButtonElement>('[data-stamp-btn]');
@@ -1265,13 +1334,8 @@ export function initMenuCatalog(): void {
   const populateDialog = (item: MenuPayloadItem, theme: string) => {
     activeItemId = item.id;
     dialog.dataset.theme = theme;
-    const code = `RB-${item.number ?? '01'}`;
     const priceText = formatMenuPrice(item.priceIdr, item.unitLabel);
     const statusText = item.available ? 'Tersedia' : 'Tidak tersedia';
-
-    if (codeEl) {
-      codeEl.textContent = `${code} · ${item.name}`;
-    }
 
     renderDialogMedia(mediaContainer, item, placeholderTemplate);
     statusBadge.hidden = item.available;
@@ -1312,7 +1376,7 @@ export function initMenuCatalog(): void {
     });
 
     if (metaLeftEl) {
-      metaLeftEl.textContent = `${code} · RINA’S BAKERY`;
+      metaLeftEl.textContent = 'RINA’S BAKERY';
     }
     if (metaCenterEl) {
       metaCenterEl.textContent = `${priceText} · ${statusText}`;
@@ -1323,20 +1387,46 @@ export function initMenuCatalog(): void {
       span.textContent = tickerUnit;
     });
 
-    descEl.textContent =
-      item.description ?? 'Deskripsi produk belum dikonfirmasi oleh toko.';
+    if (editorialTitleEl) {
+      editorialTitleEl.textContent = item.editorialTitle ?? item.name;
+    }
+
+    if (handwrittenEl && handwrittenWrapEl) {
+      const note = item.handwrittenNote?.trim() ?? '';
+      handwrittenEl.textContent = note;
+      handwrittenWrapEl.hidden = !note;
+    }
+
+    renderHighlightedDescription(
+      descEl,
+      item.description ?? 'Deskripsi produk belum dikonfirmasi oleh toko.',
+      item.highlights ?? [],
+    );
+
+    if (statusLabelEl) {
+      statusLabelEl.textContent = item.available ? 'Tersedia' : 'Tidak tersedia';
+    }
 
     if (availabilityEl) {
       availabilityEl.textContent = item.available
-        ? 'Status produk tercatat tersedia. Konfirmasi akhir jumlah dan jadwal dilakukan lewat WhatsApp toko.'
+        ? 'Jumlah dan jadwal pengambilan dikonfirmasi lewat WhatsApp toko.'
         : 'Produk ini sedang tidak tersedia dan tidak dapat dipilih pada pemesanan saat ini.';
+    }
+
+    if (statusPanelEl) {
+      statusPanelEl.dataset.available = String(item.available);
+    }
+    if (allergensPanelEl) {
+      allergensPanelEl.dataset.hasAllergens = String(
+        Boolean(item.allergens && item.allergens.length > 0),
+      );
     }
 
     renderIngredients(ingredientsEl, item, ingredientsCountEl);
     renderAllergens(allergensEl, item, allergensCountEl);
     setModelButtonEnabled(false, item.name);
 
-    // Reset & perbarui 4 stempel ringkasan jujur sesuai data produk.
+    // Reset & perbarui 3 stempel ringkasan jujur sesuai data produk.
     stampButtons.forEach((btn) => {
       btn.setAttribute('aria-pressed', 'false');
       const valueEl = btn.querySelector<HTMLElement>('[data-stamp-value]');
@@ -1344,9 +1434,7 @@ export function initMenuCatalog(): void {
         return;
       }
       const key = btn.dataset.stampKey;
-      if (key === 'code') {
-        valueEl.textContent = code;
-      } else if (key === 'price') {
+      if (key === 'price') {
         valueEl.textContent = item.priceIdr === null ? 'Menyusul' : priceText;
       } else if (key === 'status') {
         valueEl.textContent = item.available ? 'Tersedia' : 'Kosong';
@@ -1400,6 +1488,10 @@ export function initMenuCatalog(): void {
     const waUrl = buildMenuWhatsAppUrl(item, payload.whatsappE164);
     syncWaCta(waLink, waLabel, noteEl, waUrl);
     syncWaCta(waCardLink, waCardLabel, waCardNote, waUrl);
+
+    if (!waUrl && item.available && availabilityEl) {
+      availabilityEl.textContent = 'Nomor WhatsApp toko belum dikonfirmasi.';
+    }
 
     syncDialogScroll();
   };
