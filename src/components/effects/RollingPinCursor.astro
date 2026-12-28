@@ -2,7 +2,7 @@
   <svg overflow="visible" width="32" height="32" viewBox="0 0 32 32" focusable="false">
     <g class="sway" stroke-linejoin="round" stroke-linecap="round">
       <g class="pin">
-        <g transform="translate(1 10) rotate(-45 1 16)">
+        <g transform="translate(16 16) rotate(-120) translate(-32.031 -17.75)">
           <rect x="1" y="14" width="30" height="4" rx="2" fill="#b53d25" stroke="#fffdf7" stroke-width="3" />
           <rect x="1" y="14" width="30" height="4" rx="2" fill="#b53d25" stroke="#3a2213" stroke-width="1.5" />
           <rect x="7" y="10" width="18" height="12" rx="3" fill="#e59a38" stroke="#fffdf7" stroke-width="3" />
@@ -33,8 +33,8 @@
     const enabled = matchMedia(
       '(pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference)',
     );
-    const native = 'input, textarea, select, [contenteditable], iframe, :disabled, [aria-disabled="true"]';
-    const interactive = 'a[href], button, summary, [role="button"], [role="link"]';
+    const native = 'input:not([type="checkbox"], [type="radio"]), textarea, select, [contenteditable], iframe, :disabled, [aria-disabled="true"]';
+    const interactive = 'a[href], button, summary, [role="button"], [role="link"], input[type="checkbox"], input[type="radio"], label:has(input[type="checkbox"], input[type="radio"])';
     let target: Element | null = null;
     let frame = 0;
     let idleTimer = 0;
@@ -45,6 +45,9 @@
     let lastTime = 0;
     let tilt = 0;
     let roll = 0;
+    // Penggulung condong kiri dan lebih tegak; titik paling atas penggulung
+    // dijadikan hotspot di (16, 16) agar klik tepat di ujung penunjuk.
+    const pinAngle = (-120 * Math.PI) / 180;
 
     function hide() {
       if (!target) return;
@@ -62,7 +65,9 @@
       frame = 0;
       if (!target?.isConnected) return hide();
       // Only movement perpendicular to the resting axis turns the barrel.
-      const travel = cursor.hidden ? 0 : ((y - lastY) - (x - lastX)) * Math.SQRT1_2;
+      const travel = cursor.hidden
+        ? 0
+        : (x - lastX) * Math.sin(pinAngle) - (y - lastY) * Math.cos(pinAngle);
       const dt = Math.max(1, Math.min(now - lastTime, 32));
       lastX = x;
       lastY = y;
@@ -77,8 +82,8 @@
       }
       if (tilt) frame = requestAnimationFrame(paint);
 
-      // Keep the lower-right handle at the click point, aligned with the rotation origin.
-      cursor.style.transform = `translate3d(${x - 2}px, ${y - 26}px, 0)`;
+      // Keep the topmost tip at the click point, aligned with the rotation origin.
+      cursor.style.transform = `translate3d(${x - 16}px, ${y - 16}px, 0)`;
       if (cursor.hidden) cursor.hidden = false;
       target.toggleAttribute('data-pin-target', true);
     }
@@ -137,11 +142,7 @@
   }
 
   .rolling-pin svg, .sway, .pin {
-    transform-origin: 2px 26px;
-  }
-
-  .rolling-pin svg {
-    transform: scaleX(-1);
+    transform-origin: 16px 16px;
   }
 
   @property --rb-pin-roll {
