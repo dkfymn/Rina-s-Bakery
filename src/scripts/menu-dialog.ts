@@ -1520,6 +1520,14 @@ export function initMenuCatalog(): void {
     });
   };
 
+  const scheduleOrderProductReveal = (productId: string) => {
+    // history.back() memulihkan scroll/fokus setelah popstate; tunggu dua frame
+    // agar pengalihan ke form dan fokus produk tidak ditimpa pemulihan browser.
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => revealOrderProduct(productId));
+    });
+  };
+
   const finishClose = (fromPopstate: boolean, orderProductId: string | null = null) => {
     reset3DState();
     hideRelatedCursor();
@@ -1549,6 +1557,11 @@ export function initMenuCatalog(): void {
       currentState.rbOrderForm = true;
 
       if (returnToOrderEntry) {
+        document.dispatchEvent(
+          new CustomEvent(SELECT_PRODUCT_EVENT, {
+            detail: { productId: orderProductId, focus: false },
+          }),
+        );
         ignoringNextPopstate = true;
         pendingOrderProductId = orderProductId;
         window.history.back();
@@ -1723,7 +1736,7 @@ export function initMenuCatalog(): void {
       if (pendingOrderProductId) {
         const productId = pendingOrderProductId;
         pendingOrderProductId = null;
-        revealOrderProduct(productId);
+        scheduleOrderProductReveal(productId);
       }
       return;
     }
