@@ -62,7 +62,7 @@
       frame = 0;
       if (!target?.isConnected) return hide();
       // Only movement perpendicular to the resting axis turns the barrel.
-      const travel = cursor.hidden ? 0 : ((x - lastX) + (y - lastY)) * Math.SQRT1_2;
+      const travel = cursor.hidden ? 0 : ((y - lastY) - (x - lastX)) * Math.SQRT1_2;
       const dt = Math.max(1, Math.min(now - lastTime, 32));
       lastX = x;
       lastY = y;
@@ -77,7 +77,7 @@
       }
       if (tilt) frame = requestAnimationFrame(paint);
 
-      // Keep the left handle at the click point, aligned with the rotation origin.
+      // Keep the lower-right handle at the click point, aligned with the rotation origin.
       cursor.style.transform = `translate3d(${x - 2}px, ${y - 26}px, 0)`;
       if (cursor.hidden) cursor.hidden = false;
       target.toggleAttribute('data-pin-target', true);
@@ -136,8 +136,12 @@
     visibility: hidden;
   }
 
-  .sway, .pin {
+  .rolling-pin svg, .sway, .pin {
     transform-origin: 2px 26px;
+  }
+
+  .rolling-pin svg {
+    transform: scaleX(-1);
   }
 
   @property --rb-pin-roll {
@@ -189,7 +193,8 @@
   }
 
   .interactive .pin {
-    transform: rotate(24deg);
+    /* Leave room for the idle swing and movement tilt, even during hover overshoot. */
+    transform: rotate(16deg);
     scale: 1.06;
   }
 
