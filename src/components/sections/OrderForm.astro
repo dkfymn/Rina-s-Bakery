@@ -42,8 +42,20 @@ const chat = whatsappUrl(store.whatsappE164);
           {items.map(({ id, name }) => (
             <div hidden data-quantity={id}>
               <label for={`qty-${id}`}>Jumlah {name}</label>
-              <input id={`qty-${id}`} name={`qty-${id}`} type="number" inputmode="numeric"
-                min="1" step="1" value="1" required disabled aria-describedby={`qty-${id}-error`} />
+              <div class="qty-field">
+                <input id={`qty-${id}`} name={`qty-${id}`} type="number" inputmode="numeric"
+                  min="1" step="1" value="1" required disabled aria-describedby={`qty-${id}-error`} />
+                <span class="qty-stepper">
+                  <button type="button" class="qty-step" tabindex="-1" data-qty-step="1"
+                    data-qty-target={`qty-${id}`} aria-label={`Tambah jumlah ${name}`} aria-controls={`qty-${id}`}>
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4" /></svg>
+                  </button>
+                  <button type="button" class="qty-step" tabindex="-1" data-qty-step="-1"
+                    data-qty-target={`qty-${id}`} aria-label={`Kurangi jumlah ${name}`} aria-controls={`qty-${id}`}>
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+                  </button>
+                </span>
+              </div>
               <p class="error" id={`qty-${id}-error`} aria-live="polite"></p>
             </div>
           ))}
@@ -191,7 +203,7 @@ const chat = whatsappUrl(store.whatsappE164);
     padding: 10px 14px;
     transition: background 180ms, border-color 180ms;
   }
-  textarea { display: block; resize: vertical; }
+  textarea { display: block; resize: none; }
   textarea::placeholder { color: #795f4c; }
   .choices, .pair, .quantities {
     display: grid;
@@ -223,6 +235,30 @@ const chat = whatsappUrl(store.whatsappE164);
     accent-color: var(--accent);
     cursor: pointer;
   }
+  .choice input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    display: grid;
+    place-content: center;
+    border: 2px solid #9b846c;
+    border-radius: 5px;
+    background: var(--paper);
+    transition: background 150ms, border-color 150ms;
+  }
+  .choice input[type="checkbox"]::before {
+    content: '';
+    width: 11px;
+    height: 11px;
+    background: var(--paper);
+    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+    transform: scale(0);
+    transition: transform 120ms ease-out;
+  }
+  .choice input[type="checkbox"]:checked {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  .choice input[type="checkbox"]:checked::before { transform: scale(1); }
   .choices input { order: 1; margin-left: auto; }
   .choice:has(:checked) {
     background: #ffe3bb;
@@ -231,13 +267,61 @@ const chat = whatsappUrl(store.whatsappE164);
   }
   .quantities > div:not([hidden]) {
     display: grid;
-    grid-template-columns: 1fr 84px;
+    grid-template-columns: 1fr 96px;
     align-items: center;
     gap: 6px;
     margin-top: 12px;
   }
   .quantities label { margin: 0; font-size: 0.875rem; }
   .quantities p { grid-column: 1 / -1; }
+  .qty-field { position: relative; }
+  .qty-field input {
+    padding: 10px 40px 10px 12px;
+    text-align: center;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  .qty-field input::-webkit-outer-spin-button,
+  .qty-field input::-webkit-inner-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+  }
+  .qty-stepper {
+    position: absolute;
+    inset-block: 4px;
+    inset-inline-end: 4px;
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    width: 30px;
+    border-inline-start: 1px solid #e4d4bd;
+    padding-inline-start: 3px;
+  }
+  .qty-step {
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--accent);
+    cursor: pointer;
+    transition: background 150ms, color 150ms, transform 150ms;
+  }
+  .qty-step svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .qty-step:not(:disabled):hover { background: #ffe3bb; color: var(--ink); }
+  .qty-step:not(:disabled):active { transform: scale(0.88); }
+  .qty-step:disabled { color: #c8b6a4; cursor: default; }
   .details [aria-invalid="true"] { border-color: var(--accent); }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   .choice:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -331,7 +415,7 @@ const chat = whatsappUrl(store.whatsappE164);
     .choice img { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ticket button, .choice, .choice img, input:not([type="checkbox"], [type="radio"]), textarea { transition: none; }
-    .choice:hover img, .ticket button:enabled:active { transform: none; }
+    .ticket button, .choice, .choice img, .qty-step, .choice input[type="checkbox"], .choice input[type="checkbox"]::before, input:not([type="checkbox"], [type="radio"]), textarea { transition: none; }
+    .choice:hover img, .ticket button:enabled:active, .qty-step:not(:disabled):active { transform: none; }
   }
 </style>

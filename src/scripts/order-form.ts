@@ -24,6 +24,8 @@ export function initOrderForm(form: HTMLFormElement) {
     check: form.querySelector<HTMLInputElement>(`[name="product"][value="${id}"]`)!,
     group: form.querySelector<HTMLElement>(`[data-quantity="${id}"]`)!,
     qty: input(`qty-${id}`),
+    decrement: form.querySelector<HTMLButtonElement>(`[data-qty-step="-1"][data-qty-target="qty-${id}"]`)!,
+    increment: form.querySelector<HTMLButtonElement>(`[data-qty-step="1"][data-qty-target="qty-${id}"]`)!,
   }));
   const controls = [customer, date, time, address, notes, ...products.map(({ qty }) => qty)];
   let submitted = false;
@@ -82,9 +84,11 @@ export function initOrderForm(form: HTMLFormElement) {
     if (products.length) {
       validate(products[0].check, 'products-error', selected.length ? '' : 'Pilih minimal satu jajanan.');
     }
-    for (const { check, qty, group } of products) {
+    for (const { check, qty, group, decrement, increment } of products) {
       group.hidden = !check.checked;
       qty.disabled = !check.checked;
+      decrement.disabled = !check.checked || !validQuantity(qty.value) || Number(qty.value) <= 1;
+      increment.disabled = !check.checked;
       validate(qty, `${qty.id}-error`, check.checked && !validQuantity(qty.value)
         ? 'Isi jumlah dengan bilangan bulat minimal 1.' : '');
     }
@@ -148,6 +152,17 @@ export function initOrderForm(form: HTMLFormElement) {
 
   restore();
   update();
+  form.addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-qty-step]');
+    if (!button || button.disabled) return;
+    const qty = form.querySelector<HTMLInputElement>(`#${button.dataset.qtyTarget}`);
+    const step = Number(button.dataset.qtyStep);
+    if (!qty || !Number.isInteger(step) || step === 0) return;
+    const valid = validQuantity(qty.value);
+    const current = valid ? Number(qty.value) : 1;
+    qty.value = String(valid ? Math.max(1, current + step) : current);
+    qty.dispatchEvent(new Event('input', { bubbles: true }));
+  });
   form.addEventListener('input', () => {
     update();
     save();
@@ -166,5 +181,5 @@ export function initOrderForm(form: HTMLFormElement) {
     if (url) window.open(url, '_blank', 'noopener,noreferrer');
   });
   form.noValidate = true;
-  form.querySelector('button')!.disabled = !products.length || !whatsappUrl(store.whatsappE164);
+  form.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled = !products.length || !whatsappUrl(store.whatsappE164);
 }
