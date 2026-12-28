@@ -155,12 +155,6 @@ const poemPlain = poemLines
         box-sizing: border-box;
     }
 
-    .comment h2,
-    .comment p,
-    .comment figure {
-        margin: 0;
-    }
-
     .comment img {
         display: block;
         max-width: 100%;
@@ -216,6 +210,7 @@ const poemPlain = poemLines
     }
 
     .comment__word {
+        margin: 0;
         font-family:
             "Fraunces Variable", Fraunces, Georgia, "Times New Roman", serif;
         font-size: clamp(54px, 8vw, 120px);
@@ -227,6 +222,7 @@ const poemPlain = poemLines
     }
 
     .comment__phon {
+        margin: 0;
         font-family:
             "Plus Jakarta Sans Variable",
             "Plus Jakarta Sans",
@@ -245,7 +241,7 @@ const poemPlain = poemLines
     }
 
     .comment__text {
-        margin-top: 26px;
+        margin: 26px 0 0;
         color: var(--cocoa-800);
         font-size: clamp(21px, 1.7vw + 8px, 34px);
         font-weight: 600;
@@ -260,7 +256,7 @@ const poemPlain = poemLines
     }
 
     .comment__syn {
-        margin-top: 22px;
+        margin: 22px 0 0;
         font-size: clamp(16px, 0.6vw + 12px, 20px);
         font-weight: 500;
     }
@@ -272,20 +268,22 @@ const poemPlain = poemLines
     .comment__sign {
         width: fit-content;
         max-width: 100%;
-        margin: 24px -10px -12px auto;
+        margin: 28px -10px -12px auto;
         transform: rotate(-6deg);
+        transform-origin: 100% 100%;
     }
 
     .comment__sign-text {
         display: block;
         width: auto;
+        padding-bottom: 0.18em;
         color: var(--terracotta);
         font-family:
             "Fraunces Variable", Fraunces, Georgia, "Times New Roman", serif;
         font-size: clamp(21px, 4.4vw, 38px);
         font-style: italic;
         font-weight: 800;
-        line-height: 1;
+        line-height: 1.25;
         letter-spacing: -0.02em;
         text-align: right;
         white-space: nowrap;
@@ -293,6 +291,7 @@ const poemPlain = poemLines
 
     .comment__photo {
         position: absolute;
+        margin: 0;
         z-index: 1;
         filter: drop-shadow(0 22px 28px rgba(0, 0, 0, 0.35));
         will-change: transform;

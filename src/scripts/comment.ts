@@ -61,28 +61,61 @@ export function enhanceComment(section: HTMLElement) {
     );
   });
 
+  const sign = section.querySelector<HTMLElement>('.comment__sign');
   const wipe = section.querySelector<HTMLElement>('[data-sign-wipe]');
   const wipeInner = wipe?.querySelector<HTMLElement>('.wipe__in');
-  if (wipe && wipeInner) {
-    gsap
-      .timeline({
-        scrollTrigger: {
-          trigger: wipe,
-          start: 'top 85%',
-          once: true,
-        },
-      })
-      .fromTo(
-        wipe,
-        { xPercent: -100 },
-        { xPercent: 0, duration: 1.6, ease: 'power2.inOut' },
-        0,
-      )
-      .fromTo(
-        wipeInner,
-        { xPercent: 100 },
-        { xPercent: 0, duration: 1.6, ease: 'power2.inOut' },
-        0,
-      );
+  if (sign && wipe && wipeInner) {
+    let frame = 0;
+
+    const clamp = (value: number) => Math.min(1, Math.max(0, value));
+    const easeInOut = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const easeOutBack = (t: number) => {
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    };
+    const getDocumentTop = (el: HTMLElement) => {
+      let top = 0;
+      let node: HTMLElement | null = el;
+      while (node) {
+        top += node.offsetTop;
+        node = node.offsetParent as HTMLElement | null;
+      }
+      return top;
+    };
+
+    const updateSign = () => {
+      frame = 0;
+      const vh = window.innerHeight;
+      const top = getDocumentTop(sign);
+      const height = sign.offsetHeight;
+      const start = top - vh * 0.92;
+      const end = top + height - vh * 0.58;
+      const progress =
+        end <= start ? 1 : clamp((window.scrollY - start) / (end - start));
+
+      const wipeProgress = easeInOut(progress);
+      const offset = (1 - wipeProgress) * 105;
+      wipe.style.transform = `translateX(${(-offset).toFixed(2)}%)`;
+      wipeInner.style.transform = `translateX(${offset.toFixed(2)}%)`;
+
+      const signProgress = easeOutBack(progress);
+      const y = (1 - signProgress) * 22;
+      const rotate = -6 - (1 - signProgress) * 8;
+      const scale = 0.92 + 0.08 * signProgress;
+      sign.style.transform = `translateY(${y.toFixed(2)}px) rotate(${rotate.toFixed(
+        2,
+      )}deg) scale(${scale.toFixed(3)})`;
+    };
+
+    const requestSignUpdate = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(updateSign);
+    };
+
+    window.addEventListener('scroll', requestSignUpdate, { passive: true });
+    window.addEventListener('resize', requestSignUpdate);
+    updateSign();
   }
 }
