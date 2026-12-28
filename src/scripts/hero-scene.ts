@@ -55,7 +55,7 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
   let resolution = 1.25;
   const food = hero.querySelector<HTMLElement>('.food')!;
   const tagline = hero.querySelector<HTMLElement>('.tagline')!;
-  const wave = hero.querySelector('.wave')!;
+  const divider = hero.parentElement?.querySelector(':scope > .section-divider') ?? hero.querySelector('.wave')!;
   let timeline: gsap.core.Timeline | undefined;
   let events: AbortController | undefined;
 
@@ -70,7 +70,9 @@ export async function createScene(hero: HTMLElement, canvas: HTMLCanvasElement, 
     const compact = screen.width <= motion.mobile.width;
     canvas.style.setProperty('--text-top', `${text.top - screen.top}px`);
     canvas.style.setProperty('--text-half', `${text.width / 2 + 4}px`);
-    const bottom = wave.getBoundingClientRect().top;
+    // The shared divider sits outside the sticky screen. Its page position
+    // varies with scroll, so reserve its height in the canvas coordinate space.
+    const bottom = screen.bottom - divider.getBoundingClientRect().height;
     stage.resize(resolution, frame.height, frame.top - screen.top);
     view = {
       width: camera.aspect, distance: camera.position.z, unit, compact,
