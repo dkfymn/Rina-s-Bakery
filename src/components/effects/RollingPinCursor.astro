@@ -1,0 +1,105 @@
+<span class="rolling-pin" aria-hidden="true" hidden>
+  <svg width="32" height="32" viewBox="0 0 32 32" focusable="false">
+    <g stroke-linejoin="round" stroke-linecap="round">
+      <g class="pin">
+        <g transform="rotate(-45 16 16)">
+          <rect x="1" y="14" width="30" height="4" rx="2" fill="#b53d25" stroke="#fffdf7" stroke-width="3" />
+          <rect x="1" y="14" width="30" height="4" rx="2" fill="#b53d25" stroke="#3a2213" stroke-width="1.5" />
+          <rect x="7" y="10" width="18" height="12" rx="3" fill="#e59a38" stroke="#fffdf7" stroke-width="3" />
+          <rect x="7" y="10" width="18" height="12" rx="3" fill="#e59a38" stroke="#3a2213" stroke-width="1.5" />
+          <path d="M10 13h12" stroke="#fff1bf" stroke-width="2" />
+          <path d="M10 19h12" stroke="#b75a24" />
+        </g>
+      </g>
+      <path d="M1 1 13 5 8 8 5 13Z" fill="#3a2213" stroke="#fffdf7" stroke-width="1.5" />
+    </g>
+  </svg>
+</span>
+
+<script>
+  const cursor = document.querySelector<HTMLElement>('.rolling-pin');
+  if (cursor?.querySelector('svg')) mountCursor(cursor);
+
+  function mountCursor(cursor: HTMLElement) {
+    const enabled = matchMedia(
+      '(pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference)',
+    );
+    const native = 'input, textarea, select, [contenteditable], iframe, :disabled, [aria-disabled="true"]';
+    const interactive = 'a[href], button, summary, [role="button"], [role="link"]';
+    let target: Element | null = null;
+    let frame = 0;
+    let x = 0;
+    let y = 0;
+
+    function hide() {
+      if (!target) return;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      cursor.hidden = true;
+      target.removeAttribute('data-pin-target');
+      target = null;
+    }
+
+    function paint() {
+      frame = 0;
+      if (!target?.isConnected) return hide();
+      // The pointer tip is at (1, 1) in the SVG and stays still when the pin rotates.
+      cursor.style.transform = `translate3d(${x - 1}px, ${y - 1}px, 0)`;
+      if (cursor.hidden) cursor.hidden = false;
+      target.toggleAttribute('data-pin-target', true);
+    }
+
+    function track(event: PointerEvent) {
+      const el = event.target;
+      if (!enabled.matches || event.pointerType !== 'mouse' || !(el instanceof Element)) return hide();
+      if (el !== target) {
+        if (el.closest(native)) return hide();
+        target?.removeAttribute('data-pin-target');
+        target = el;
+        cursor.classList.toggle('interactive', Boolean(el.closest(interactive)));
+
+        // A modal dialog sits above every z-index outside it.
+        const layer = el.closest('dialog:modal') ?? document.body;
+        if (cursor.parentElement !== layer) layer.append(cursor);
+      }
+      x = event.clientX;
+      y = event.clientY;
+      if (!frame) frame = requestAnimationFrame(paint);
+    }
+
+    document.addEventListener('pointerover', track, true);
+    document.addEventListener('pointermove', track, true);
+    document.addEventListener('pointerout', (event) => {
+      if (!event.relatedTarget) hide();
+    }, true);
+    document.addEventListener('pointercancel', hide, true);
+    window.addEventListener('blur', hide);
+    enabled.addEventListener('change', () => {
+      if (!enabled.matches) hide();
+    });
+  }
+</script>
+
+<style>
+  .rolling-pin {
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: 100;
+    pointer-events: none;
+    user-select: none;
+    line-height: 0;
+  }
+
+  .pin {
+    transform-origin: 16px 16px;
+    transition: transform 180ms ease-out;
+  }
+
+  .interactive .pin {
+    transform: rotate(24deg);
+  }
+
+  :global([data-pin-target]) {
+    cursor: none !important;
+  }
+</style>

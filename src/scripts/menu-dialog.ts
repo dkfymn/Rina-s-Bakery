@@ -453,7 +453,6 @@ function setArchedHeroHeading(
 
 /** Hover kartu hanya dari mouse/pen/Tab, plus badge kursor bulat krem LIHAT via GSAP quickTo. */
 function bindCardHoverAndCursor(
-  section: HTMLElement,
   cards: NodeListOf<HTMLElement>,
   cursorBadge: HTMLElement | null,
   reducedMotion: boolean,
@@ -483,7 +482,6 @@ function bindCardHoverAndCursor(
 
   const hideCursor = () => {
     floatingCursor.hide();
-    delete document.documentElement.dataset.rbCursorOverride;
   };
 
   const resetAllCards = () => {
@@ -491,10 +489,6 @@ function bindCardHoverAndCursor(
       card.dataset.on = 'false';
     });
   };
-
-  if (enableCursorBadge) {
-    section.dataset.cursorReady = 'true';
-  }
 
   cards.forEach((card) => {
     const isUnavailable = card.classList.contains('rb-menu-card--unavailable');
@@ -512,7 +506,6 @@ function bindCardHoverAndCursor(
       if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
         activate();
         if (enableCursorBadge && !isUnavailable) {
-          document.documentElement.dataset.rbCursorOverride = 'menu-card';
           floatingCursor.show(event.clientX, event.clientY);
         }
       }
@@ -784,7 +777,6 @@ export function initMenuCatalog(): void {
     reducedMotionQuery.matches,
   );
   const { hideCursor, resetAllCards } = bindCardHoverAndCursor(
-    section,
     cards,
     cursorBadge,
     reducedMotionQuery.matches,
@@ -1083,10 +1075,6 @@ export function initMenuCatalog(): void {
     enableRelatedCursor,
   );
   let lastDialogKeyTab = false;
-
-  if (enableRelatedCursor) {
-    dialog.dataset.relatedCursorReady = 'true';
-  }
 
   window.addEventListener(
     'keydown',
