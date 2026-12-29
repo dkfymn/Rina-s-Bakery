@@ -5,6 +5,8 @@ import { checkSchedule, orderMessageFrom, orderUrl, todayInJakarta, validQuantit
 
 const draftKey = 'rina-bakery:order:v1';
 const SELECT_PRODUCT_EVENT = 'rina-bakery:order-select-product';
+const REVEAL_SELECTOR = '[data-order-reveal]';
+const FIELD_ENTER_CLASS = 'order-field-enter';
 
 export function initOrderForm(form: HTMLFormElement) {
   const input = (name: string) => form.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
@@ -28,8 +30,49 @@ export function initOrderForm(form: HTMLFormElement) {
     increment: form.querySelector<HTMLButtonElement>(`[data-qty-step="1"][data-qty-target="qty-${id}"]`)!,
   }));
   const controls = [customer, date, time, address, notes, ...products.map(({ qty }) => qty)];
+  const section = form.closest<HTMLElement>('section');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let submitted = false;
+  let initialized = false;
   let generated = '';
+
+  function setupMotion() {
+    if (!section || motion.matches) return;
+    const revealItems = [...section.querySelectorAll<HTMLElement>(REVEAL_SELECTOR)];
+    revealItems.forEach((item, index) =>
+      item.style.setProperty('--order-reveal-index', String(index)),
+    );
+    section.classList.add('order--motion');
+
+    const reveal = () => section.classList.add('is-revealed');
+    if (!('IntersectionObserver' in window)) {
+      reveal();
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        reveal();
+        observer.disconnect();
+      },
+      { rootMargin: '0px 0px -10% 0px' },
+    );
+    observer.observe(section);
+  }
+
+  function animateField(field: HTMLElement) {
+    if (motion.matches || !section?.classList.contains('order--motion')) return;
+    field.classList.remove(FIELD_ENTER_CLASS);
+    void field.offsetWidth;
+    field.classList.add(FIELD_ENTER_CLASS);
+  }
+
+  setupMotion();
+  for (const field of [addressGroup, ...products.map(({ group }) => group)]) {
+    field.addEventListener('animationend', (event) => {
+      if (event.animationName === 'order-field-in') field.classList.remove(FIELD_ENTER_CLASS);
+    });
+  }
 
   function save() {
     try {
@@ -85,7 +128,9 @@ export function initOrderForm(form: HTMLFormElement) {
       validate(products[0].check, 'products-error', selected.length ? '' : 'Pilih minimal satu jajanan.');
     }
     for (const { check, qty, group, decrement, increment } of products) {
+      const wasHidden = group.hidden;
       group.hidden = !check.checked;
+      if (initialized && wasHidden && !group.hidden) animateField(group);
       qty.disabled = !check.checked;
       decrement.disabled = !check.checked || !validQuantity(qty.value) || Number(qty.value) <= 1;
       increment.disabled = !check.checked;
@@ -105,7 +150,9 @@ export function initOrderForm(form: HTMLFormElement) {
     validate(methods[0], 'method-error', method ? '' : 'Pilih cara terima pesanan.');
     const cod = method === 'cod';
     address.required = cod;
+    const wasAddressHidden = addressGroup.hidden;
     addressGroup.hidden = !cod;
+    if (initialized && wasAddressHidden && !addressGroup.hidden) animateField(addressGroup);
     address.disabled = !cod;
     validate(address, 'address-error', cod && !address.value.trim() ? 'Isi alamat lengkap untuk COD.' : '');
 
@@ -152,6 +199,7 @@ export function initOrderForm(form: HTMLFormElement) {
 
   restore();
   update();
+  initialized = true;
   form.addEventListener('click', (event) => {
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-qty-step]');
     if (!button || button.disabled) return;
