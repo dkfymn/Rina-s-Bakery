@@ -119,7 +119,7 @@ export function mountOpeningIntro(overlay: HTMLElement) {
 
       later(() => {
         if (finished) return;
-        root.dataset.openingIntro = 'logo-out';
+        root.dataset.openingIntro = 'logo-grow';
 
         later(() => {
           if (finished) return;
@@ -133,7 +133,7 @@ export function mountOpeningIntro(overlay: HTMLElement) {
           }, OPENING_INTRO_TIMING.exit);
 
           later(finish, OPENING_INTRO_TIMING.revealCleanup);
-        }, OPENING_INTRO_TIMING.logoExit);
+        }, OPENING_INTRO_TIMING.logoGrow);
       }, OPENING_INTRO_TIMING.barHide);
     }, OPENING_INTRO_TIMING.barFill);
   });
