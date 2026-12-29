@@ -1,11 +1,12 @@
 // Timing and progress helpers for the homepage opening intro (Issue #39).
-// The overlay must finish within ~2.5s even when fonts or the hero poster are slow.
+// Keep the intro visible long enough even when the scene has finished rendering,
+// while still bounding the wait when fonts or the hero poster are slow.
 export const OPENING_INTRO_TIMING = {
-  minVisible: 800,
-  maxWait: 1350,
+  minVisible: 1600,
+  maxWait: 1900,
   exit: 1050,
   revealCleanup: 1250,
-  fallback: 3000,
+  fallback: 3500,
 } as const;
 
 export function openingIntroProgress(fontsReady: boolean, posterReady: boolean) {

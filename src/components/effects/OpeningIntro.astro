@@ -1,8 +1,5 @@
 ---
-import poster from '../../assets/images/hero-pastel-fallback.webp';
-import { store } from '../../data/store';
-
-const brand = store.name.replace("'", '’');
+import logo from '../../assets/images/logo-rina.webp';
 ---
 
 <div class="opening-intro" data-opening-intro-overlay aria-hidden="true">
@@ -15,33 +12,15 @@ const brand = store.name.replace("'", '’');
   </div>
 
   <div class="opening-stage">
-    <div class="opening-visual" aria-hidden="true">
-      <img
-        class="opening-pastel"
-        src={poster.src}
-        width={poster.width}
-        height={poster.height}
-        alt=""
-        fetchpriority="high"
-        decoding="async"
-      />
-      <svg class="opening-pin" viewBox="0 0 32 32" overflow="visible" focusable="false">
-        <g class="opening-pin-sway">
-          <g transform="translate(16 16) rotate(-120) translate(-32.031 -17.75)">
-            <rect x="1" y="14" width="30" height="4" rx="2" fill="#b53d25" stroke="#fffdf7" stroke-width="3" />
-            <rect x="1" y="14" width="30" height="4" rx="2" fill="#b53d25" stroke="#3a2213" stroke-width="1.5" />
-            <rect x="7" y="10" width="18" height="12" rx="3" fill="#e59a38" stroke="#fffdf7" stroke-width="3" />
-            <rect x="7" y="10" width="18" height="12" rx="3" fill="#e59a38" stroke="#3a2213" stroke-width="1.5" />
-            <path d="M10 13h12" stroke="#fff1bf" stroke-width="1.6" />
-            <path d="M10 20h12" stroke="#b75a24" />
-            <path class="opening-pin-spark" d="M21 4Q21.5 9 26 9.5Q21.5 10 21 15Q20.5 10 16 9.5Q20.5 9 21 4Z"
-              fill="#fffdf7" stroke="#b75a24" stroke-width="0.9" />
-          </g>
-        </g>
-      </svg>
-    </div>
-
-    <p class="opening-wordmark">{brand}</p>
+    <img
+      class="opening-logo"
+      src={logo.src}
+      width={logo.width}
+      height={logo.height}
+      alt=""
+      fetchpriority="high"
+      decoding="async"
+    />
 
     <div class="opening-progress" aria-hidden="true">
       <span data-opening-progress></span>
@@ -141,7 +120,7 @@ const brand = store.name.replace("'", '’');
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: clamp(14px, 2.4vh, 24px);
+    gap: clamp(24px, 4vh, 40px);
     inline-size: min(90vw, 420px);
     padding: 24px;
     box-sizing: border-box;
@@ -158,67 +137,13 @@ const brand = store.name.replace("'", '’');
     transform: translate3d(0, -14px, 0) scale(0.95);
   }
 
-  .opening-visual {
-    position: relative;
-    display: grid;
-    place-items: center;
-    inline-size: min(84vw, 360px);
-    block-size: clamp(150px, 29vh, 248px);
-  }
-
-  .opening-pastel {
-    position: relative;
-    z-index: 1;
+  .opening-logo {
     display: block;
-    inline-size: clamp(150px, 42vw, 236px);
+    inline-size: clamp(190px, 50vw, 320px);
     block-size: auto;
-    object-fit: contain;
-    transform-origin: 50% 90%;
-    filter: drop-shadow(0 16px 18px rgba(58, 34, 19, 0.36));
-    animation: opening-hop 1s cubic-bezier(0.3, 0, 0.3, 1) infinite;
-  }
-
-  .opening-pin {
-    position: absolute;
-    z-index: 2;
-    inset-block-end: 2%;
-    inset-inline-start: 3%;
-    inline-size: clamp(68px, 19vw, 112px);
-    block-size: auto;
-    overflow: visible;
-    filter: drop-shadow(0 8px 10px rgba(58, 34, 19, 0.34));
-    transform-origin: 50% 50%;
-    animation: opening-pin-rock 1.8s ease-in-out infinite;
-  }
-
-  .opening-pin-sway {
-    transform-origin: 16px 16px;
-  }
-
-  .opening-pin-spark {
-    opacity: 0.9;
-    transform-box: fill-box;
+    filter: drop-shadow(0 14px 22px rgba(58, 34, 19, 0.32));
     transform-origin: center;
-    animation: opening-pin-spark 1.8s ease-in-out infinite;
-  }
-
-  .opening-wordmark {
-    margin: 0;
-    padding: 10px 26px;
-    border: 1px solid rgba(255, 253, 247, 0.26);
-    border-radius: 999px;
-    background-color: var(--opening-ink);
-    color: var(--opening-surface);
-    font-family: 'Fraunces Variable', Fraunces, Georgia, 'Times New Roman', serif;
-    font-size: clamp(1.05rem, 3.4vw, 1.65rem);
-    font-weight: 800;
-    font-variation-settings: 'SOFT' 75;
-    line-height: 1;
-    letter-spacing: 0.035em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    box-shadow: 0 10px 24px rgba(58, 34, 19, 0.28);
-    animation: opening-word-in 620ms cubic-bezier(0.2, 1.35, 0.32, 1) 100ms both;
+    animation: opening-logo-in 700ms cubic-bezier(0.2, 1.35, 0.32, 1) 80ms both;
   }
 
   .opening-progress {
@@ -239,52 +164,14 @@ const brand = store.name.replace("'", '’');
     background-color: var(--opening-surface);
     transform: scaleX(0.08);
     transform-origin: left center;
-    transition: transform 180ms ease-out;
+    transition: transform 520ms var(--opening-ease-out);
     will-change: transform;
   }
 
-  @keyframes opening-hop {
-    0%,
-    100% {
-      transform: translate3d(0, 0, 0) scale(1.08, 0.9);
-    }
-    18% {
-      transform: translate3d(0, 0, 0) scale(0.95, 1.06);
-    }
-    50% {
-      transform: translate3d(0, -24px, 0) rotate(-6deg) scale(1.02, 1.02);
-    }
-    82% {
-      transform: translate3d(0, 0, 0) scale(1.06, 0.92);
-    }
-  }
-
-  @keyframes opening-pin-rock {
-    0%,
-    100% {
-      transform: rotate(-10deg) translateY(0);
-    }
-    50% {
-      transform: rotate(12deg) translateY(-5px);
-    }
-  }
-
-  @keyframes opening-pin-spark {
-    0%,
-    100% {
-      opacity: 0.25;
-      transform: scale(0.65);
-    }
-    50% {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  @keyframes opening-word-in {
+  @keyframes opening-logo-in {
     from {
       opacity: 0;
-      transform: translate3d(0, -14px, 0) scale(0.9);
+      transform: translate3d(0, 10px, 0) scale(0.88);
     }
     to {
       opacity: 1;
@@ -294,17 +181,11 @@ const brand = store.name.replace("'", '’');
 
   @media (max-height: 520px) {
     .opening-stage {
-      gap: 10px;
+      gap: 14px;
       padding: 12px;
     }
-    .opening-visual {
-      block-size: clamp(120px, 34vh, 170px);
-    }
-    .opening-pastel {
-      inline-size: clamp(120px, 28vh, 170px);
-    }
-    .opening-pin {
-      inline-size: clamp(56px, 14vh, 84px);
+    .opening-logo {
+      inline-size: clamp(140px, 34vh, 200px);
     }
   }
 
@@ -312,10 +193,7 @@ const brand = store.name.replace("'", '’');
     .opening-intro {
       display: none !important;
     }
-    .opening-pastel,
-    .opening-pin,
-    .opening-pin-spark,
-    .opening-wordmark,
+    .opening-logo,
     .opening-stripe,
     .opening-stage,
     .opening-progress span {
