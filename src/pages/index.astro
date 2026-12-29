@@ -4,10 +4,10 @@ import SiteHeader from "../components/SiteHeader.astro";
 import CommentSection from "../components/sections/CommentSection.astro";
 import ContactSection from "../components/sections/ContactSection.astro";
 import HeroSection from "../components/sections/HeroSection.astro";
-import OpeningIntro from "../components/effects/OpeningIntro.astro";
 import HistorySection from "../components/sections/HistorySection.astro";
 import ProcessSection from "../components/sections/ProcessSection.astro";
 import OrderForm from "../components/sections/OrderForm.astro";
+import SiteFooter from "../components/SiteFooter.astro";
 import Layout from "../layouts/Layout.astro";
 import SectionDivider from "../components/sections/SectionDivider.astro";
 ---
@@ -31,7 +31,6 @@ import SectionDivider from "../components/sections/SectionDivider.astro";
             }, 5500);
         })();
     </script>
-    <OpeningIntro />
     <SiteHeader />
     <main id="top">
         <div class="hero-boundary">
@@ -57,8 +56,12 @@ import SectionDivider from "../components/sections/SectionDivider.astro";
             </div>
         </div>
         <ContactSection />
-        <OrderForm />
+        <div class="order-boundary">
+            <OrderForm />
+            <SectionDivider color="#4a2e1b" />
+        </div>
     </main>
+    <SiteFooter />
 </Layout>
 
 <style>
@@ -66,7 +69,8 @@ import SectionDivider from "../components/sections/SectionDivider.astro";
     .comment-boundary,
     .process-boundary,
     .menu-boundary,
-    .history-boundary {
+    .history-boundary,
+    .order-boundary {
         position: relative;
     }
 

@@ -1,27 +1,29 @@
 ---
-import RollingPinCursor from '../components/effects/RollingPinCursor.astro';
+import OpeningIntro from "../components/effects/OpeningIntro.astro";
+import RollingPinCursor from "../components/effects/RollingPinCursor.astro";
 ---
 
 <!doctype html>
 <html lang="id">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Rina’s Bakery | Roti dan jajanan di Tulungagung</title>
-	</head>
-	<body>
-		<slot />
-		<RollingPinCursor />
-	</body>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width" />
+        <meta name="generator" content={Astro.generator} />
+        <title>Rina’s Bakery | Roti dan jajanan di Tulungagung</title>
+    </head>
+    <body>
+        <OpeningIntro />
+        <slot />
+        <RollingPinCursor />
+    </body>
 </html>
 
 <style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-		background: #fffdf7;
-	}
+    html,
+    body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        background: #fffdf7;
+    }
 </style>

@@ -2,6 +2,7 @@ import { getAvailableMenuItems } from '../data/menu';
 import { store } from '../data/store';
 import { whatsappUrl } from '../lib/contact-links';
 import { checkSchedule, orderMessageFrom, orderUrl, todayInJakarta, validQuantity } from '../lib/order-message';
+import { navigateWithTransition } from './page-transition';
 
 const draftKey = 'rina-bakery:order:v1';
 const SELECT_PRODUCT_EVENT = 'rina-bakery:order-select-product';
@@ -226,7 +227,7 @@ export function initOrderForm(form: HTMLFormElement) {
       return;
     }
     const url = orderUrl(store.whatsappE164, preview.value);
-    if (url) window.open(url, '_blank', 'noopener,noreferrer');
+    if (url) navigateWithTransition(url, { newTab: true });
   });
   form.noValidate = true;
   form.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled = !products.length || !whatsappUrl(store.whatsappE164);

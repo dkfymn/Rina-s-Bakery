@@ -20,6 +20,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { formatMenuPrice, type MenuItem } from '../data/menu';
 import { createFloatingCursor } from './floating-cursor';
 import type { DetailSceneController } from './menu-detail-scene';
+import { runDialogCoveredAction } from './page-transition';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -1484,7 +1485,10 @@ export function initMenuCatalog(): void {
     }
   };
 
-  const closeDialog = (fromPopstate = false, orderProductId: string | null = null) => {
+  const closeDialogNow = (
+    fromPopstate = false,
+    orderProductId: string | null = null,
+  ) => {
     if (!dialog.open || isClosing) {
       return;
     }
@@ -1519,6 +1523,27 @@ export function initMenuCatalog(): void {
 
     const timer = window.setTimeout(onDone, CLOSE_FALLBACK_MS);
     shell.addEventListener('transitionend', onTransitionEnd);
+  };
+
+  const closeDialog = (
+    fromPopstate = false,
+    orderProductId: string | null = null,
+  ) => {
+    if (!dialog.open || isClosing) {
+      return;
+    }
+    if (reducedMotionQuery.matches) {
+      closeDialogNow(fromPopstate, orderProductId);
+      return;
+    }
+    isClosing = true;
+    void runDialogCoveredAction(dialog, () => {
+      reset3DState();
+      if (fromPopstate) {
+        hasHistoryEntry = false;
+      }
+      finishClose(fromPopstate, orderProductId);
+    });
   };
 
   const openDialog = (item: MenuPayloadItem, trigger: HTMLButtonElement) => {
@@ -1604,6 +1629,19 @@ export function initMenuCatalog(): void {
     });
   });
 
+  const dialogFooterLinks = dialog.querySelectorAll<HTMLAnchorElement>(
+    '.site-footer a[href^="#"]:not([data-footer-menu-link])',
+  );
+  dialogFooterLinks.forEach((link) => {
+    link.addEventListener('click', (event) => {
+      const href = link.getAttribute('href');
+      if (!href || href === '#') return;
+      event.preventDefault();
+      pendingSectionHref = href;
+      closeDialog(false);
+    });
+  });
+
   dialog.addEventListener('close', () => {
     if (!pendingSectionHref) return;
     const href = pendingSectionHref;
@@ -1641,6 +1679,22 @@ export function initMenuCatalog(): void {
     if (item?.available) {
       closeDialog(false, item.id);
     }
+  });
+
+  document.addEventListener('rina-bakery:menu-switch-product', (event) => {
+    const detail = (event as CustomEvent<{ productId?: unknown }>).detail;
+    const productId = detail?.productId;
+    if (typeof productId !== 'string') return;
+    const item = itemsById.get(productId);
+    if (!item) return;
+    if (dialog.open) {
+      switchProduct(item);
+      return;
+    }
+    const trigger = section.querySelector<HTMLButtonElement>(
+      `[data-menu-trigger][data-product-id="${CSS.escape(productId)}"]`,
+    );
+    if (trigger) openDialog(item, trigger);
   });
 
   window.addEventListener('popstate', () => {

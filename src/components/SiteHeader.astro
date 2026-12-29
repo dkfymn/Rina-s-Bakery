@@ -3,6 +3,7 @@ import "@fontsource-variable/fraunces";
 import "@fontsource-variable/plus-jakarta-sans";
 import logo from "../assets/images/logo-rina.webp";
 import donut from "../assets/images/donut-header.webp";
+import donutMapUrl from "../assets/images/donut_for_maps.svg?url";
 import { store } from "../data/store";
 
 interface Props {
@@ -15,74 +16,181 @@ const menuId = isDialog ? "dialog-site-header-menu" : "site-header-menu";
 
 const sections = [
     { href: "#top", label: "Beranda" },
+    { href: "#komentar", label: "Komentar" },
     { href: "#proses", label: "Proses" },
     { href: "#menu", label: "Menu" },
-    { href: "#kontak", label: "Kontak" },
+    { href: "#kontak", label: "Info Kontak" },
+    { href: "#pesan", label: "Pesan" },
 ];
 ---
 
 <header
     class:list={["site-header", isDialog && "site-header--dialog"]}
     data-site-header
+    data-header-open="false"
 >
+    <div
+        class="site-header__backdrop"
+        data-header-backdrop
+        aria-hidden="true"
+    ></div>
+
     <a
         class="site-header__logo"
         href="#top"
         aria-label={`${store.name}, kembali ke atas`}
         data-dialog-logo={isDialog ? "" : undefined}
     >
-        <img
-            src={logo.src}
-            width={logo.width}
-            height={logo.height}
-            alt=""
-            decoding="async"
-        />
-    </a>
-
-    <div class="site-header__order">
-        <button
-            type="button"
-            class="site-header__donut"
-            aria-expanded="false"
-            aria-controls={menuId}
-            aria-label="Buka menu navigasi"
-            data-header-toggle
-        >
+        <span class="site-header__tag" data-header-tag>
             <img
-                src={donut.src}
-                width={donut.width}
-                height={donut.height}
+                src={logo.src}
+                width={logo.width}
+                height={logo.height}
                 alt=""
-                aria-hidden="true"
                 decoding="async"
             />
-        </button>
-        <span class="site-header__tip" aria-hidden="true">
-            Menu
+        </span>
+    </a>
+
+    <div class="site-header__roll" data-header-roll>
+        <span class="site-header__roll-inner">
+            <button
+                type="button"
+                class="site-header__toggle"
+                aria-expanded="false"
+                aria-controls={menuId}
+                aria-label="Buka navigasi halaman"
+                data-header-toggle
+            >
+                <span class="site-header__toggle-icon" aria-hidden="true">
+                    <img
+                        class="site-header__toggle-img"
+                        src={donut.src}
+                        width={donut.width}
+                        height={donut.height}
+                        alt=""
+                        decoding="async"
+                    />
+                    <svg
+                        class="site-header__toggle-x"
+                        viewBox="0 0 100 100"
+                        aria-hidden="true"
+                        focusable="false"
+                    >
+                        <g transform="rotate(45 50 50)">
+                            <g
+                                class="site-header__toggle-bar"
+                                style="--bar-delay: 0.15s"
+                            >
+                                <polygon
+                                    points="-12,50 4,45.8 96,45.8 112,50 96,54.2 4,54.2"
+                                    fill="#ecca92"
+                                    stroke="#9c7437"
+                                    stroke-width="0.9"
+                                ></polygon>
+                                <line
+                                    x1="6"
+                                    y1="48.4"
+                                    x2="94"
+                                    y2="48.4"
+                                    stroke="#fbe6bd"
+                                    stroke-width="1.5"
+                                ></line>
+                            </g>
+                        </g>
+                        <g transform="rotate(-45 50 50)">
+                            <g
+                                class="site-header__toggle-bar"
+                                style="--bar-delay: 0.27s"
+                            >
+                                <polygon
+                                    points="-12,50 4,45.8 96,45.8 112,50 96,54.2 4,54.2"
+                                    fill="#ecca92"
+                                    stroke="#9c7437"
+                                    stroke-width="0.9"
+                                ></polygon>
+                                <line
+                                    x1="6"
+                                    y1="48.4"
+                                    x2="94"
+                                    y2="48.4"
+                                    stroke="#fbe6bd"
+                                    stroke-width="1.5"
+                                ></line>
+                            </g>
+                        </g>
+                    </svg>
+                </span>
+            </button>
         </span>
     </div>
 
-    <nav
-        class="site-header__menu"
+    <div
+        class="site-header__panel"
         id={menuId}
-        aria-label="Navigasi bagian halaman"
+        role="dialog"
+        aria-label="Navigasi halaman"
         data-header-menu
-        hidden
+        inert
     >
-        <p class="site-header__menu-label" aria-hidden="true">
-            Loncat ke
-        </p>
-        <ul class="site-header__menu-list">
-            {sections.map((section) => (
-                <li>
-                    <a class="site-header__menu-link" href={section.href}>
-                        {section.label}
-                    </a>
-                </li>
-            ))}
-        </ul>
-    </nav>
+        <nav class="site-header__nav" aria-label="Halaman">
+            <ul class="site-header__menu-list">
+                {sections.map((section) => (
+                    <li>
+                        <a
+                            class="site-header__menu-link"
+                            href={section.href}
+                            aria-label={section.label}
+                        >
+                            <span
+                                class="site-header__menu-link-inner"
+                                data-rise
+                                aria-hidden="true"
+                            >
+                                <span class="site-header__menu-icon">
+                                    <img
+                                        src={donutMapUrl}
+                                        width="1024"
+                                        height="1024"
+                                        alt=""
+                                        loading="lazy"
+                                        decoding="async"
+                                    />
+                                </span>
+                                <span class="site-header__menu-word">
+                                    {Array.from(section.label).map(
+                                        (char, index) => (
+                                            <span
+                                                class:list={[
+                                                    "site-header__menu-char",
+                                                    {
+                                                        "site-header__menu-char--space":
+                                                            char === " ",
+                                                    },
+                                                ]}
+                                                style={`--i:${index}`}
+                                            >
+                                                <span class="site-header__menu-char-base">
+                                                    {char === " "
+                                                        ? "\u00A0"
+                                                        : char}
+                                                </span>
+                                                <span class="site-header__menu-char-roll">
+                                                    {char === " "
+                                                        ? "\u00A0"
+                                                        : char}
+                                                </span>
+                                            </span>
+                                        ),
+                                    )}
+                                </span>
+                            </span>
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        </nav>
+    </div>
 </header>
 
 <script>
@@ -96,45 +204,77 @@ const sections = [
     .site-header {
         --header-cream: #fffdf7;
         --header-cocoa: #3a2213;
+        --header-gold: #e59a38;
         position: fixed;
         inset-block-start: 0;
         inset-inline: 0;
-        z-index: 30;
-        block-size: 84px;
+        z-index: 40;
         pointer-events: none;
         color: var(--header-cocoa);
+    }
+
+    .site-header__backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        background: rgba(58, 34, 19, 0.45);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 500ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .site-header[data-header-open="true"] .site-header__backdrop {
+        opacity: 1;
+        pointer-events: auto;
     }
 
     .site-header__logo {
         position: absolute;
         inset-block-start: 8px;
         inset-inline-start: clamp(16px, 3vw, 36px);
-        inline-size: clamp(104px, 11vw, 140px);
+        z-index: 3;
         display: block;
+        inline-size: clamp(104px, 11vw, 140px);
         pointer-events: auto;
+        text-decoration: none;
         transform-origin: 50% 0;
-        transform: rotate(var(--logo-tilt, 0deg));
-        filter: drop-shadow(0 6px 10px rgba(58, 34, 19, 0.3));
         transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
         -webkit-tap-highlight-color: transparent;
+    }
+
+    .site-header__tag {
+        display: block;
+        transform-origin: 50% 0;
     }
 
     .site-header__logo img {
         display: block;
         inline-size: 100%;
         block-size: auto;
+        filter: drop-shadow(0 6px 10px rgba(58, 34, 19, 0.3));
+        transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .site-header__order {
+    .site-header__roll {
         position: absolute;
-        inset-block-start: 16px;
-        inset-inline-end: clamp(18px, 2.2vw, 28px);
+        inset-block-start: 18px;
+        inset-inline-end: 18px;
+        z-index: 5;
         inline-size: 52px;
         block-size: 52px;
-        pointer-events: none;
+        pointer-events: auto;
+        transform-origin: 50% 50%;
     }
 
-    .site-header__donut {
+    .site-header__roll-inner {
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        transform-origin: 50% 50%;
+        transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .site-header__toggle {
         appearance: none;
         display: block;
         inline-size: 100%;
@@ -145,203 +285,294 @@ const sections = [
         background: transparent;
         cursor: pointer;
         pointer-events: auto;
-        filter: drop-shadow(0 8px 10px rgba(58, 34, 19, 0.32));
+        filter: drop-shadow(0 8px 10px rgba(58, 34, 19, 0.3));
         transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
         -webkit-tap-highlight-color: transparent;
     }
 
-    .site-header__donut img {
+    .site-header__toggle-icon {
+        position: relative;
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+    }
+
+    .site-header__toggle-img {
+        position: absolute;
+        inset: 0;
         display: block;
         inline-size: 100%;
         block-size: 100%;
         object-fit: contain;
+        transform: rotate(73.5deg);
+        filter: contrast(1.22) saturate(1.12);
+        transition:
+            transform 0.7s cubic-bezier(0.76, 0, 0.24, 1),
+            filter 0.7s cubic-bezier(0.76, 0, 0.24, 1),
+            opacity 0.4s cubic-bezier(0.76, 0, 0.24, 1);
     }
 
-    .site-header__tip {
+    .site-header[data-header-open="true"] .site-header__toggle-img {
+        transform: rotate(253.5deg);
+        filter: brightness(0.8) saturate(1.1);
+    }
+
+    .site-header__toggle-x {
         position: absolute;
-        inset-block-start: 50%;
-        inset-inline-end: calc(100% + 12px);
-        padding: 9px 14px;
-        border-radius: 999px;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        overflow: visible;
+        filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4));
+        pointer-events: none;
+    }
+
+    .site-header__toggle-bar {
+        transform: translateX(-135px);
+        opacity: 0;
+        transition:
+            transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0s,
+            opacity 0.2s linear 0.1s;
+    }
+
+    .site-header[data-header-open="true"] .site-header__toggle-bar {
+        transform: translateX(0);
+        opacity: 1;
+        transition-delay: var(--bar-delay), var(--bar-delay);
+    }
+
+    .site-header__panel {
+        position: fixed;
+        inset-block-start: 8px;
+        inset-inline-end: 8px;
+        inset-block-end: 8px;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        inline-size: min(calc(100vw - 1rem), max(34vw, 27rem));
+        padding: 28px 24px 24px;
+        border-radius: 34px;
         background: var(--header-cocoa);
         color: var(--header-cream);
-        font-family: "Plus Jakarta Sans Variable", system-ui, sans-serif;
-        font-size: 0.78rem;
-        font-weight: 700;
-        line-height: 1;
-        letter-spacing: 0.01em;
-        white-space: nowrap;
-        opacity: 0;
-        transform: translate(6px, -50%);
-        pointer-events: none;
-        transition:
-            opacity 200ms ease,
-            transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .site-header__order:hover .site-header__tip,
-    .site-header__order:focus-within .site-header__tip {
-        opacity: 1;
-        transform: translate(0, -50%);
-    }
-
-    .site-header__donut[aria-expanded="true"] + .site-header__tip {
-        opacity: 0;
-    }
-
-    .site-header__menu {
+        box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35);
+        overflow: clip;
         box-sizing: border-box;
-        position: absolute;
-        inset-block-start: 76px;
-        inset-inline-end: clamp(18px, 2.2vw, 28px);
-        inline-size: min(220px, calc(100vw - 32px));
-        padding: 10px;
-        border: 2px solid var(--header-cocoa);
-        border-radius: 18px;
-        background: var(--header-cream);
-        color: var(--header-cocoa);
-        box-shadow: 0 4px 0 var(--header-cocoa);
+        visibility: hidden;
+        clip-path: circle(0px at 100% 0%);
         pointer-events: auto;
-        transform-origin: top right;
-        animation: site-header-menu-in 320ms cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .site-header__menu[hidden] {
-        display: none;
-    }
-
-    @keyframes site-header-menu-in {
-        from {
-            opacity: 0;
-            transform: translateY(-8px) scale(0.96);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
-    }
-
-    .site-header__menu-label {
-        margin: 4px 8px 6px;
-        color: #4a2e1b;
-        font-family: "Plus Jakarta Sans Variable", system-ui, sans-serif;
-        font-size: 0.68rem;
-        font-weight: 700;
-        line-height: 1;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+    .site-header__nav {
+        margin-block-start: min(6.5rem, 10svh);
+        flex: none;
     }
 
     .site-header__menu-list {
-        display: grid;
-        gap: 2px;
+        display: flex;
+        flex-direction: column;
         margin: 0;
         padding: 0;
         list-style: none;
     }
 
     .site-header__menu-link {
-        display: flex;
-        align-items: center;
-        min-block-size: 44px;
-        padding: 10px 12px;
-        border-radius: 12px;
-        color: var(--header-cocoa);
-        font-family: "Fraunces Variable", Georgia, serif;
-        font-size: 1.1rem;
-        font-weight: 800;
-        line-height: 1;
-        letter-spacing: -0.015em;
-        text-transform: uppercase;
+        display: block;
+        overflow: clip;
+        padding-block: 0.06em;
+        color: var(--header-cream);
+        font-family:
+            "Fraunces Variable", Fraunces, Georgia, "Times New Roman", serif;
+        font-size: min(4.8rem, 7.6svh);
+        font-weight: 700;
+        line-height: 1.02;
+        letter-spacing: -0.03em;
         text-decoration: none;
         transition:
-            background-color 200ms ease,
-            transform 200ms ease;
+            opacity 500ms cubic-bezier(0.16, 1, 0.3, 1),
+            transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .site-header__menu-link:active {
-        transform: scale(0.98);
+        transform: scale(0.97);
     }
 
     .site-header__menu-link:focus-visible {
-        outline: 3px solid var(--header-cocoa);
-        outline-offset: 2px;
-        background: #f6efe0;
+        opacity: 1;
+        outline: 2px solid var(--header-gold);
+        outline-offset: 4px;
+        border-radius: 4px;
+    }
+
+    .site-header__menu-link-inner {
+        display: flex;
+        align-items: center;
+        will-change: transform;
+    }
+
+    .site-header__menu-icon {
+        display: block;
+        flex: none;
+        inline-size: 0;
+        overflow: hidden;
+        transition: width 500ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .site-header__menu-icon img {
+        display: block;
+        inline-size: 0.72em;
+        block-size: 0.72em;
+        max-inline-size: none;
+        object-fit: contain;
+        transform: scale(0) rotate(-200deg);
+        transform-origin: 50% 50%;
+        transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .site-header__menu-link:focus-visible .site-header__menu-icon {
+        inline-size: 0.92em;
+    }
+
+    .site-header__menu-link:focus-visible .site-header__menu-icon img {
+        transform: scale(1) rotate(73.5deg);
+    }
+
+    .site-header__menu-word {
+        display: inline-block;
+        overflow: clip;
+        margin-block: -0.12em;
+        padding-block: 0.12em;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    .site-header__menu-char {
+        position: relative;
+        display: inline-block;
+        vertical-align: top;
+    }
+
+    .site-header__menu-char-base,
+    .site-header__menu-char-roll {
+        display: block;
+        transition: transform 500ms cubic-bezier(0.76, 0, 0.24, 1);
+        transition-delay: calc(var(--i) * 28ms);
+    }
+
+    .site-header__menu-char-roll {
+        position: absolute;
+        inset: 0;
+        color: var(--header-gold);
+        transform: translateY(105%);
+    }
+
+    .site-header__menu-char--space {
+        pointer-events: none;
+    }
+
+    .site-header__menu-link:focus-visible .site-header__menu-char-base {
+        transform: translateY(-105%);
+    }
+
+    .site-header__menu-link:focus-visible .site-header__menu-char-roll {
+        transform: translateY(0);
     }
 
     @media (hover: hover) and (pointer: fine) {
-        .site-header__menu-link:hover {
-            background: #f6efe0;
+        .site-header__menu-list:hover .site-header__menu-link {
+            opacity: 0.4;
         }
 
-        .site-header__donut:hover {
-            transform: scale(1.08) rotate(14deg);
+        .site-header__menu-list .site-header__menu-link:hover {
+            opacity: 1;
+        }
+
+        .site-header__menu-link:hover .site-header__menu-icon {
+            inline-size: 0.92em;
+        }
+
+        .site-header__menu-link:hover .site-header__menu-icon img {
+            transform: scale(1) rotate(73.5deg);
+        }
+
+        .site-header__menu-link:hover .site-header__menu-char-base {
+            transform: translateY(-105%);
+        }
+
+        .site-header__menu-link:hover .site-header__menu-char-roll {
+            transform: translateY(0);
+        }
+
+        .site-header__logo:hover img {
+            transform: scale(1.05);
+        }
+
+        .site-header__toggle:hover {
+            transform: scale(1.1) rotate(14deg);
         }
     }
 
-    .site-header__donut:focus-visible,
-    .site-header__donut[aria-expanded="true"] {
-        transform: scale(1.08) rotate(14deg);
+    .site-header__toggle:focus-visible {
+        outline: 2px solid var(--header-cocoa);
+        outline-offset: 4px;
     }
 
-    .site-header__donut:active {
-        transform: scale(0.94);
-    }
-
-    .site-header__logo:focus-visible,
-    .site-header__donut:focus-visible {
-        outline: 3px solid var(--header-cocoa);
-        outline-offset: 3px;
+    .site-header__toggle:active {
+        transform: scale(0.95);
     }
 
     .site-header__logo:focus-visible {
+        outline: 2px solid var(--header-cocoa);
+        outline-offset: 3px;
         border-radius: 999px;
     }
 
-    @media (hover: none), (pointer: coarse) {
-        .site-header__tip {
-            display: none;
-        }
-    }
-
     @media (min-width: 768px) {
-        .site-header {
-            block-size: 104px;
-        }
-
-        .site-header__logo {
-            inset-block-start: 10px;
-        }
-
-        .site-header__order {
-            inset-block-start: 22px;
+        .site-header__roll {
+            inset-block-start: 24px;
+            inset-inline-end: 28px;
             inline-size: 60px;
             block-size: 60px;
         }
 
-        .site-header__menu {
-            inset-block-start: 90px;
+        .site-header__panel {
+            inset-block-start: 12px;
+            inset-inline-end: 12px;
+            inset-block-end: 12px;
+            padding: 28px 32px 24px;
+        }
+    }
+
+    @media (max-width: 767px) {
+        .site-header[data-header-scrolled="down"]:not([data-header-open="true"])
+            .site-header__logo {
+            transform: translateY(-130%);
+        }
+
+        .site-header[data-header-scrolled="down"]:not([data-header-open="true"])
+            .site-header__roll-inner {
+            transform: scale(0.82);
         }
     }
 
     @media (prefers-reduced-motion: reduce) {
         .site-header__logo,
-        .site-header__donut,
-        .site-header__tip,
-        .site-header__menu-link {
+        .site-header__logo img,
+        .site-header__roll-inner,
+        .site-header__toggle,
+        .site-header__toggle-img,
+        .site-header__toggle-bar,
+        .site-header__backdrop,
+        .site-header__menu-link,
+        .site-header__menu-icon,
+        .site-header__menu-icon img,
+        .site-header__menu-char-base,
+        .site-header__menu-char-roll {
             transition: none;
         }
 
-        .site-header__logo,
-        .site-header__donut:hover,
-        .site-header__donut:focus-visible,
-        .site-header__donut[aria-expanded="true"],
-        .site-header__donut:active {
+        .site-header__toggle:hover,
+        .site-header__toggle:active {
             transform: none;
-        }
-
-        .site-header__menu {
-            animation: none;
         }
     }
 </style>
