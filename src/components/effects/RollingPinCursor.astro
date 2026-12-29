@@ -35,6 +35,7 @@
     );
     const native = 'input:not([type="checkbox"], [type="radio"]), textarea, select, [contenteditable], iframe, :disabled, [aria-disabled="true"]';
     const interactive = 'a[href], button, summary, [role="button"], [role="link"], input[type="checkbox"], input[type="radio"], label:has(input[type="checkbox"], input[type="radio"])';
+    let hovered: Element | null = null;
     let target: Element | null = null;
     let frame = 0;
     let idleTimer = 0;
@@ -58,6 +59,7 @@
       tilt = 0;
       cursor.classList.remove('pressed', 'idle');
       target.removeAttribute('data-pin-target');
+      hovered = null;
       target = null;
     }
 
@@ -84,18 +86,29 @@
 
       // Keep the topmost tip at the click point, aligned with the rotation origin.
       cursor.style.transform = `translate3d(${x - 16}px, ${y - 16}px, 0)`;
-      if (cursor.hidden) cursor.hidden = false;
-      target.toggleAttribute('data-pin-target', true);
+      if (cursor.hidden) {
+        cursor.hidden = false;
+        target.toggleAttribute('data-pin-target', true);
+      }
     }
 
     function track(event: PointerEvent) {
       const el = event.target;
       if (!enabled.matches || event.pointerType !== 'mouse' || !(el instanceof Element)) return hide();
-      if (el !== target) {
-        if (el.closest(native)) return hide();
-        target?.removeAttribute('data-pin-target');
-        target = el;
-        cursor.classList.toggle('interactive', Boolean(el.closest(interactive)));
+      if (el !== hovered) {
+        // Keep one cursor surface across the order form, even while selecting text.
+        const form = el.closest('#order-form');
+        if (!form && el.closest(native)) return hide();
+        hovered = el;
+        const nextTarget = form ?? el;
+        if (target !== nextTarget) {
+          target?.removeAttribute('data-pin-target');
+          target = nextTarget;
+          // Once the pin is visible, switch targets without waiting for the next frame.
+          if (!cursor.hidden) target.toggleAttribute('data-pin-target', true);
+        }
+        const disabled = el.closest(':disabled, [aria-disabled="true"]');
+        cursor.classList.toggle('interactive', !disabled && Boolean(el.closest(interactive)));
 
         // A modal dialog sits above every z-index outside it.
         const layer = el.closest('dialog:modal') ?? document.body;
@@ -204,7 +217,12 @@
     transition: scale 75ms ease-out, transform 180ms ease-out;
   }
 
-  :global([data-pin-target]) {
+  :global([data-pin-target]),
+  :global(#order-form[data-pin-target] *) {
+    cursor: none !important;
+  }
+
+  :global(#order-form[data-pin-target] input::-webkit-calendar-picker-indicator) {
     cursor: none !important;
   }
 </style>
