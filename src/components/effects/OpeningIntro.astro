@@ -164,13 +164,13 @@ import logo from '../../assets/images/logo-rina.webp';
   }
 
   :global(html[data-opening-intro='logo-out']) .opening-logo {
-    animation: opening-logo-out 560ms cubic-bezier(0.4, 0, 0.8, 0.4) forwards;
+    animation: opening-logo-out 1000ms cubic-bezier(0.33, 0, 0.2, 1) forwards;
   }
 
   :global(html[data-opening-intro='exiting']) .opening-logo {
     animation: none;
     opacity: 0;
-    transform: translate3d(0, -64px, 0) scale(1.14);
+    transform: translate3d(0, -220px, 0) scale(1.16);
   }
 
   .opening-progress span {
@@ -200,13 +200,13 @@ import logo from '../../assets/images/logo-rina.webp';
       opacity: 1;
       transform: translate3d(0, 0, 0) scale(1);
     }
-    38% {
+    55% {
       opacity: 1;
-      transform: translate3d(0, -4px, 0) scale(1.1);
+      transform: translate3d(0, -14px, 0) scale(1.12);
     }
     100% {
       opacity: 0;
-      transform: translate3d(0, -64px, 0) scale(1.14);
+      transform: translate3d(0, -220px, 0) scale(1.16);
     }
   }
 
