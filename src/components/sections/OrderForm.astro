@@ -13,12 +13,12 @@ const chat = whatsappUrl(store.whatsappE164);
 
 <section id="pesan" aria-labelledby="order-title">
   <SectionDivider edge="top" color="#4a2e1b" />
-  <h2 id="order-title" data-order-reveal>Pesan <em>jajanan</em></h2>
-  <p class="intro" data-order-reveal>Pilih jajanan favoritmu, lalu cek pesannya sebelum lanjut ke WhatsApp.</p>
+  <h2 id="order-title">Pesan <em>jajanan</em></h2>
+  <p class="intro">Pilih jajanan favoritmu, lalu cek pesannya sebelum lanjut ke WhatsApp.</p>
 
   <!-- Prevent native GET/POST of customer details if the client script fails. -->
   <form id="order-form" method="dialog" aria-labelledby="order-title">
-    <div class="details" data-order-reveal>
+    <div class="details">
       <div>
         <label for="order-name">Nama pemesan</label>
         <input id="order-name" name="customer" required autocomplete="name" aria-describedby="name-error" />
@@ -106,7 +106,7 @@ const chat = whatsappUrl(store.whatsappE164);
       </div>
     </div>
 
-    <div class="ticket" data-order-reveal="ticket">
+    <div class="ticket">
       <Image src={logo} width={160} alt="Rina’s Bakery" loading="lazy" />
       <label for="order-preview">Pratinjau pesan</label>
       <p id="preview-hint" role="status"></p>
@@ -252,7 +252,7 @@ const chat = whatsappUrl(store.whatsappE164);
     background: var(--paper);
     clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
     transform: scale(0);
-    transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: transform 120ms ease-out;
   }
   .choice input[type="checkbox"]:checked {
     border-color: var(--accent);
@@ -390,33 +390,6 @@ const chat = whatsappUrl(store.whatsappE164);
   .ticket button:enabled:is(:hover, :focus-visible, :active) { background: var(--ink); }
   .ticket button:enabled:active { transform: scale(0.98); }
   .choice:active { border-color: var(--accent); }
-
-  .order--motion [data-order-reveal] { opacity: 0; }
-  .order--motion.is-revealed [data-order-reveal] {
-    opacity: 1;
-    animation: order-reveal 600ms cubic-bezier(0.22, 1, 0.36, 1)
-      calc(var(--order-reveal-index, 0) * 60ms) backwards;
-  }
-  .order--motion.is-revealed [data-order-reveal="ticket"] {
-    animation-name: order-ticket-in;
-    animation-duration: 700ms;
-  }
-  .order-field-enter {
-    animation: order-field-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  @keyframes order-reveal {
-    from { opacity: 0; transform: translateY(24px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes order-ticket-in {
-    from { opacity: 0; transform: translateX(28px) rotate(-1.5deg); }
-    to { opacity: 1; transform: translateX(0) rotate(0deg); }
-  }
-  @keyframes order-field-in {
-    from { opacity: 0; transform: translateY(-8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
   @media (hover: hover) {
     .choice:hover { border-color: var(--ink); }
     .choice:hover img { transform: rotate(-6deg) scale(1.08); }
@@ -444,12 +417,5 @@ const chat = whatsappUrl(store.whatsappE164);
   @media (prefers-reduced-motion: reduce) {
     .ticket button, .choice, .choice img, .qty-step, .choice input[type="checkbox"], .choice input[type="checkbox"]::before, input:not([type="checkbox"], [type="radio"]), textarea { transition: none; }
     .choice:hover img, .ticket button:enabled:active, .qty-step:not(:disabled):active { transform: none; }
-    .order--motion [data-order-reveal],
-    .order--motion.is-revealed [data-order-reveal],
-    .order--motion .order-field-enter {
-      opacity: 1;
-      transform: none;
-      animation: none;
-    }
   }
 </style>
