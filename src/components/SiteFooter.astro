@@ -630,7 +630,7 @@ const decorItems = donuts.map((donut) => ({
     .site-footer__nav-label,
     .site-footer__menu-label {
         margin-bottom: clamp(4px, 0.5vw, 8px);
-        font-size: clamp(0.55rem, 0.72vw, 0.7rem);
+        font-size: clamp(0.7rem, 0.72vw, 0.75rem);
         font-weight: 700;
         letter-spacing: 0.12em;
         text-transform: uppercase;
@@ -671,8 +671,8 @@ const decorItems = donuts.map((donut) => ({
         gap: 6px clamp(12px, 2vw, 28px);
         margin-top: clamp(16px, 2.4vw, 34px);
         color: rgba(255, 253, 247, 0.58);
-        font-size: clamp(0.625rem, 0.72vw, 0.72rem);
-        line-height: 1.4;
+        font-size: clamp(0.75rem, 0.72vw, 0.78rem);
+        line-height: 1.5;
     }
 
     .site-footer__bottom p {
@@ -685,6 +685,13 @@ const decorItems = donuts.map((donut) => ({
 
     .site-footer__bottom p:last-child {
         text-align: right;
+    }
+
+    @media (max-width: 1023px), (pointer: coarse) {
+        .site-footer__nav-link {
+            min-width: 44px;
+            min-height: 44px;
+        }
     }
 
     @media (max-width: 640px) {
