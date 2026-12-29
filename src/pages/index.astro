@@ -4,6 +4,7 @@ import SiteHeader from "../components/SiteHeader.astro";
 import CommentSection from "../components/sections/CommentSection.astro";
 import ContactSection from "../components/sections/ContactSection.astro";
 import HeroSection from "../components/sections/HeroSection.astro";
+import OpeningIntro from "../components/effects/OpeningIntro.astro";
 import HistorySection from "../components/sections/HistorySection.astro";
 import ProcessSection from "../components/sections/ProcessSection.astro";
 import OrderForm from "../components/sections/OrderForm.astro";
@@ -12,6 +13,25 @@ import SectionDivider from "../components/sections/SectionDivider.astro";
 ---
 
 <Layout>
+    <script is:inline>
+        (() => {
+            const root = document.documentElement;
+            if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+            root.dataset.openingIntro = 'pending';
+            root.dataset.openingIntroStarted = String(performance.now());
+            window.setTimeout(() => {
+                if (!root.dataset.openingIntro) return;
+                delete root.dataset.openingIntro;
+                delete root.dataset.openingIntroStarted;
+                const intro = document.querySelector('[data-opening-intro-overlay]');
+                if (intro) intro.hidden = true;
+                window.setTimeout(() => {
+                    document.querySelector('.hero')?.removeAttribute('data-opening-reveal');
+                }, 1400);
+            }, 5500);
+        })();
+    </script>
+    <OpeningIntro />
     <SiteHeader />
     <main id="top">
         <div class="hero-boundary">
