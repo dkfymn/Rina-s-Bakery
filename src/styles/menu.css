@@ -426,9 +426,9 @@ html.rb-dialog-lock {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
-  gap: 18px;
+  gap: 12px;
 }
 
 .rb-menu-item {
@@ -454,15 +454,15 @@ html.rb-dialog-lock {
   container-type: inline-size;
   inline-size: 100%;
   block-size: 100%;
-  aspect-ratio: 4 / 5;
-  min-block-size: 360px;
+  aspect-ratio: 3 / 4;
+  min-block-size: 196px;
   display: grid;
   grid-template-rows: auto 1fr auto;
   justify-items: center;
   align-items: center;
-  row-gap: 12px;
-  padding: 18px 20px 22px;
-  border-radius: 20px;
+  row-gap: 5px;
+  padding: 10px 8px 12px;
+  border-radius: 16px;
   background-color: transparent;
   color: var(--card-ink);
   text-align: center;
@@ -510,14 +510,14 @@ html.rb-dialog-lock {
   display: block;
   overflow: clip;
   background-color: var(--card-bg);
-  clip-path: inset(0 round 20px);
+  clip-path: inset(0 round 16px);
   transition: clip-path 700ms var(--rb-menu-ease-expo);
   pointer-events: none;
   user-select: none;
 }
 
 .rb-menu-card[data-on='true'] .rb-menu-backdrop {
-  clip-path: inset(4% round 24px);
+  clip-path: inset(4% round 18px);
 }
 
 @keyframes rb-words-up {
@@ -595,7 +595,7 @@ html.rb-dialog-lock {
   position: relative;
   z-index: 1;
   inline-size: 100%;
-  min-block-size: 24px;
+  min-block-size: 0;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -611,12 +611,12 @@ html.rb-dialog-lock {
 .rb-menu-status {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
+  padding: 3px 7px;
   border-radius: 999px;
   background-color: var(--rb-menu-ink);
   color: var(--rb-menu-surface);
   border: 1.5px solid rgba(255, 253, 247, 0.55);
-  font-size: 0.7rem;
+  font-size: 0.6rem;
   font-weight: 700;
   line-height: 1.1;
 }
@@ -625,8 +625,8 @@ html.rb-dialog-lock {
 .rb-menu-stage {
   position: relative;
   z-index: 2;
-  inline-size: 74%;
-  max-inline-size: 270px;
+  inline-size: 78%;
+  max-inline-size: none;
   aspect-ratio: 1 / 1;
   display: grid;
   place-items: center;
@@ -739,7 +739,7 @@ html.rb-dialog-lock {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   text-align: center;
   transition: opacity 300ms var(--rb-menu-ease-out);
 }
@@ -747,7 +747,7 @@ html.rb-dialog-lock {
 .rb-menu-card-name {
   margin: 0;
   font-family: var(--rb-menu-font-display);
-  font-size: clamp(1.25rem, 1.65vw, 1.5rem);
+  font-size: clamp(0.95rem, 4.2vw, 1.2rem);
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.18;
@@ -756,7 +756,7 @@ html.rb-dialog-lock {
 
 .rb-menu-card-price {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: 0.8rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 1.35;
@@ -764,8 +764,8 @@ html.rb-dialog-lock {
 }
 
 .rb-menu-card-link {
-  margin-block-start: 4px;
-  font-size: 0.875rem;
+  margin-block-start: 1px;
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.25;
   color: var(--card-ink);
@@ -2506,6 +2506,53 @@ html.rb-dialog-lock {
   .rb-menu-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
+  }
+
+  .rb-menu-card {
+    aspect-ratio: 4 / 5;
+    min-block-size: 360px;
+    row-gap: 12px;
+    padding: 18px 20px 22px;
+    border-radius: 20px;
+  }
+
+  .rb-menu-backdrop {
+    clip-path: inset(0 round 20px);
+  }
+
+  .rb-menu-card[data-on='true'] .rb-menu-backdrop {
+    clip-path: inset(4% round 24px);
+  }
+
+  .rb-menu-card-top {
+    min-block-size: 24px;
+  }
+
+  .rb-menu-status {
+    padding: 4px 10px;
+    font-size: 0.7rem;
+  }
+
+  .rb-menu-stage {
+    inline-size: 74%;
+    max-inline-size: 270px;
+  }
+
+  .rb-menu-card-info {
+    gap: 4px;
+  }
+
+  .rb-menu-card-name {
+    font-size: clamp(1.25rem, 1.65vw, 1.5rem);
+  }
+
+  .rb-menu-card-price {
+    font-size: 0.9375rem;
+  }
+
+  .rb-menu-card-link {
+    margin-block-start: 4px;
+    font-size: 0.875rem;
   }
 }
 

@@ -730,6 +730,28 @@ const frames: Record<string, PhotoFrame[]> = {
         color: rgba(74, 46, 27, 0.85);
     }
 
+    /* Jaga teks lini masa tetap terbaca di ponsel tanpa mengubah proporsi peta */
+    @media (max-width: 767px) {
+        .history__body,
+        .history__intro-copy {
+            font-size: clamp(10px, calc(var(--u) * 1.95), 19px);
+        }
+    }
+
+    @media (min-width: 360px) and (max-width: 767px) {
+        .history__body,
+        .history__intro-copy {
+            font-size: clamp(11px, calc(var(--u) * 1.95), 19px);
+        }
+    }
+
+    @media (min-width: 390px) and (min-height: 740px) and (max-width: 767px) {
+        .history__body,
+        .history__intro-copy {
+            font-size: clamp(12px, calc(var(--u) * 1.95), 19px);
+        }
+    }
+
     .history__photo {
         top: calc(var(--u) * var(--t));
         left: calc(var(--u) * var(--l));
