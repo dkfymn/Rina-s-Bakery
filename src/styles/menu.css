@@ -1113,43 +1113,6 @@ html.rb-dialog-lock {
   animation: rb-loader-sweep 1.2s ease-in-out infinite;
 }
 
-.rb-dialog-skip {
-  --btn-bg: var(--rb-menu-surface);
-  --btn-ink: var(--rb-menu-ink);
-  min-block-size: 44px;
-  padding: 10px 24px;
-  margin-block-start: 4px;
-  font-size: 0.9rem;
-  box-shadow: 0 3px 0 rgba(58, 34, 19, 0.28);
-}
-
-.rb-dialog-skip .rb-bite-fill {
-  border: 2px solid var(--rb-menu-ink);
-}
-
-.rb-dialog-skip:focus-visible {
-  outline: 3px solid var(--rb-menu-surface);
-  outline-offset: 4px;
-}
-
-.rb-loader-corner {
-  position: absolute;
-  inset-block-end: clamp(16px, 3vw, 28px);
-  inset-inline-start: clamp(16px, 3vw, 32px);
-  z-index: 2;
-  margin: 0;
-  font-family: var(--rb-menu-font-display);
-  font-size: clamp(0.95rem, 1.6vw, 1.15rem);
-  font-weight: 700;
-  color: var(--rb-menu-surface);
-  opacity: 0.96;
-  transition: opacity 240ms var(--rb-menu-ease-out);
-}
-
-.rb-dialog-loader[data-state='exiting'] .rb-loader-corner {
-  opacity: 0;
-}
-
 .rb-dialog-scroll {
   flex: 1 1 auto;
   overflow-y: auto;
@@ -2658,9 +2621,7 @@ html.rb-dialog-lock {
   .rb-loader-stripe,
   .rb-loader-stage,
   .rb-loader-photo,
-  .rb-loader-corner,
   .rb-dialog-loader-bar,
-  .rb-dialog-skip,
   .rb-order-ticket-btn,
   .rb-detail-all-btn,
   .rb-bite-btn,

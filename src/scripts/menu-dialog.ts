@@ -6,7 +6,7 @@
  * - State hover kartu dikendalikan `data-on="true"` hanya dari mouse/pen/Tab.
  * - Badge kursor bulat "LIHAT" mengikuti pointer di atas kartu aktif desktop (`pointer: fine`).
  * - Dialog `<dialog>` full-viewport bergaya editorial 3-band dengan:
- *   - Loading overlay penuh berprogres nyata / indeterminate jujur + tombol Lewati.
+ *   - Indikator pemuatan penuh dengan progres jika ukuran model diketahui.
  *   - Tanpa cache semu: loader tampil setiap kali model 3D benar-benar dimuat.
  *   - Viewer 3D lazy lebih besar dengan auto-fit sudut tanpa terpotong, rotasi scroll & putar 360°.
  *   - Judul animasi (masked line reveal bolak-balik + hover hop per karakter) dan parallax dekorasi 2D.
@@ -743,7 +743,6 @@ export function initMenuCatalog(): void {
   const loaderPhotoEl = dialog.querySelector<HTMLImageElement>('[data-loader-photo]');
   const loaderTextEl = dialog.querySelector<HTMLElement>('[data-loader-text]');
   const loaderBarEl = dialog.querySelector<HTMLElement>('[data-loader-bar]');
-  const skipButton = dialog.querySelector<HTMLButtonElement>('[data-dialog-skip]');
   const modelNoteEl = dialog.querySelector<HTMLElement>('[data-dialog-3d-note]');
   const statusBadge = dialog.querySelector<HTMLElement>('[data-dialog-status]');
   const titleEl = dialog.querySelector<HTMLElement>('[data-dialog-title]');
@@ -963,6 +962,7 @@ export function initMenuCatalog(): void {
 
   const mountProduct3D = async (item: MenuPayloadItem) => {
     reset3DState(item.name);
+    scrollEl.focus({ preventScroll: true });
     const token = loadToken;
 
     if (!canvasEl || !item.modelUrl || reducedMotionQuery.matches) {
@@ -987,7 +987,6 @@ export function initMenuCatalog(): void {
         loaderBarEl.dataset.indeterminate = 'true';
         loaderBarEl.style.removeProperty('--rb-load-pct');
       }
-      skipButton?.focus({ preventScroll: true });
     }
 
     try {
@@ -1073,12 +1072,6 @@ export function initMenuCatalog(): void {
     if (is3DActive && activeScene) {
       activeScene.triggerSpin();
     }
-  });
-
-  skipButton?.addEventListener('click', () => {
-    const itemName = titleEl.textContent ?? 'produk';
-    reset3DState(itemName);
-    scrollEl.focus({ preventScroll: true });
   });
 
   const canHoverFineDialog = window.matchMedia('(pointer: fine)').matches;
@@ -1590,7 +1583,6 @@ export function initMenuCatalog(): void {
     );
     hasHistoryEntry = true;
 
-    scrollEl.focus({ preventScroll: true });
     void mountProduct3D(item);
   };
 
