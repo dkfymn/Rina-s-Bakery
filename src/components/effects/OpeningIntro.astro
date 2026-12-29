@@ -1,236 +1,337 @@
 ---
-import logo from '../../assets/images/logo-rina.webp';
+import logo from "../../assets/images/logo-rina.webp";
 ---
 
 <div class="opening-intro" data-opening-intro-overlay aria-hidden="true">
-  <div class="opening-stripes" aria-hidden="true">
-    <span class="opening-stripe opening-stripe--1"></span>
-    <span class="opening-stripe opening-stripe--2"></span>
-    <span class="opening-stripe opening-stripe--3"></span>
-    <span class="opening-stripe opening-stripe--4"></span>
-    <span class="opening-stripe opening-stripe--5"></span>
-  </div>
-
-  <div class="opening-stage">
-    <img
-      class="opening-logo"
-      src={logo.src}
-      width={logo.width}
-      height={logo.height}
-      alt=""
-      fetchpriority="high"
-      decoding="async"
-    />
-
-    <div class="opening-progress" aria-hidden="true">
-      <span data-opening-progress></span>
+    <div class="opening-stripes" aria-hidden="true">
+        <span class="opening-stripe opening-stripe--1"></span>
+        <span class="opening-stripe opening-stripe--2"></span>
+        <span class="opening-stripe opening-stripe--3"></span>
+        <span class="opening-stripe opening-stripe--4"></span>
+        <span class="opening-stripe opening-stripe--5"></span>
     </div>
-  </div>
+
+    <div class="opening-stage">
+        <img
+            class="opening-logo"
+            src={logo.src}
+            width={logo.width}
+            height={logo.height}
+            alt=""
+            fetchpriority="high"
+            decoding="async"
+        />
+
+        <div class="opening-progress" aria-hidden="true">
+            <span data-opening-progress></span>
+        </div>
+    </div>
 </div>
 
 <script>
-  import { mountOpeningIntro } from '../../scripts/opening-intro';
+    import { mountOpeningIntro } from "../../scripts/opening-intro";
+    import { initPageTransitions } from "../../scripts/page-transition";
 
-  const intro = document.querySelector<HTMLElement>('[data-opening-intro-overlay]');
-  if (intro) mountOpeningIntro(intro);
+    const intro = document.querySelector<HTMLElement>(
+        "[data-opening-intro-overlay]",
+    );
+    if (intro) {
+        mountOpeningIntro(intro);
+        initPageTransitions();
+    }
 </script>
 
 <style>
-  .opening-intro {
-    --opening-surface: #fffdf7;
-    --opening-ink: #3a2213;
-    --opening-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    display: none;
-    place-items: center;
-    overflow: clip;
-    background-color: var(--opening-ink);
-    color: var(--opening-surface);
-    pointer-events: auto;
-    isolation: isolate;
-  }
-
-  :global(html[data-opening-intro]) .opening-intro {
-    display: grid;
-  }
-
-  .opening-intro[hidden] {
-    display: none !important;
-  }
-
-  :global(html[data-opening-intro='exiting']) .opening-intro {
-    background-color: transparent;
-    pointer-events: none;
-  }
-
-  .opening-stripes {
-    position: absolute;
-    inset: -2px;
-    z-index: 0;
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    pointer-events: none;
-  }
-
-  .opening-stripe {
-    display: block;
-    inline-size: calc(100% + 2px);
-    margin-inline-start: -1px;
-    block-size: calc(100% + 4px);
-    transform: translate3d(0, 0, 0);
-    transition: transform 780ms cubic-bezier(0.76, 0, 0.24, 1);
-    will-change: transform;
-  }
-
-  .opening-stripe--1 {
-    background-color: #3a2213;
-    transition-delay: 0ms;
-  }
-
-  .opening-stripe--2 {
-    background-color: #7d2511;
-    transition-delay: 45ms;
-  }
-
-  .opening-stripe--3 {
-    background-color: #b53d25;
-    transition-delay: 90ms;
-  }
-
-  .opening-stripe--4 {
-    background-color: #e59a38;
-    transition-delay: 135ms;
-  }
-
-  .opening-stripe--5 {
-    background-color: #f5e6c8;
-    transition-delay: 180ms;
-  }
-
-  :global(html[data-opening-intro='exiting']) .opening-stripe {
-    transform: translate3d(0, -104%, 0);
-  }
-
-  .opening-stage {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: clamp(24px, 4vh, 40px);
-    inline-size: min(90vw, 420px);
-    padding: 24px;
-    box-sizing: border-box;
-    text-align: center;
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    transition:
-      opacity 260ms var(--opening-ease-out),
-      transform 260ms var(--opening-ease-out);
-  }
-
-  .opening-logo {
-    display: block;
-    inline-size: clamp(190px, 50vw, 320px);
-    block-size: auto;
-    filter: drop-shadow(0 14px 22px rgba(58, 34, 19, 0.32));
-    transform-origin: center;
-    animation: opening-logo-in 700ms cubic-bezier(0.2, 1.35, 0.32, 1) 80ms both;
-  }
-
-  .opening-progress {
-    position: relative;
-    inline-size: min(68vw, 280px);
-    block-size: 6px;
-    border: 1px solid rgba(255, 253, 247, 0.28);
-    border-radius: 999px;
-    background-color: rgba(58, 34, 19, 0.42);
-    overflow: hidden;
-    transition: opacity 180ms var(--opening-ease-out);
-  }
-
-  :global(html[data-opening-intro='bar-out']) .opening-progress,
-  :global(html[data-opening-intro='logo-grow']) .opening-progress,
-  :global(html[data-opening-intro='exiting']) .opening-progress {
-    opacity: 0;
-  }
-
-  :global(html[data-opening-intro='logo-grow']) .opening-logo {
-    animation: opening-logo-grow 600ms cubic-bezier(0.33, 0, 0.2, 1) forwards;
-  }
-
-  :global(html[data-opening-intro='exiting']) .opening-logo {
-    animation: opening-logo-up 1000ms cubic-bezier(0.33, 0, 0.2, 1) forwards;
-  }
-
-  .opening-progress span {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    border-radius: inherit;
-    background-color: var(--opening-surface);
-    transform: scaleX(0);
-    transform-origin: left center;
-    will-change: transform;
-  }
-
-  @keyframes opening-logo-in {
-    from {
-      opacity: 0;
-      transform: translate3d(0, 10px, 0) scale(0.88);
-    }
-    to {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
-    }
-  }
-
-  @keyframes opening-logo-grow {
-    0% {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
-    }
-    100% {
-      opacity: 1;
-      transform: translate3d(0, -16px, 0) scale(1.22);
-    }
-  }
-
-  @keyframes opening-logo-up {
-    0% {
-      opacity: 1;
-      transform: translate3d(0, -16px, 0) scale(1.22);
-    }
-    100% {
-      opacity: 0;
-      transform: translate3d(0, -70vh, 0) scale(1.32);
-    }
-  }
-
-  @media (max-height: 520px) {
-    .opening-stage {
-      gap: 14px;
-      padding: 12px;
-    }
-    .opening-logo {
-      inline-size: clamp(140px, 34vh, 200px);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
     .opening-intro {
-      display: none !important;
+        --opening-surface: #fffdf7;
+        --opening-ink: #3a2213;
+        --opening-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: none;
+        place-items: center;
+        overflow: clip;
+        background-color: var(--opening-ink);
+        color: var(--opening-surface);
+        pointer-events: auto;
+        isolation: isolate;
     }
-    .opening-logo,
-    .opening-stripe,
-    .opening-stage,
-    .opening-progress,
+
+    :global(html[data-opening-intro]) .opening-intro {
+        display: grid;
+    }
+
+    .opening-intro[hidden] {
+        display: none !important;
+    }
+
+    :global(html[data-opening-intro="exiting"]) .opening-intro {
+        background-color: transparent;
+        pointer-events: none;
+    }
+
+    .opening-stripes {
+        position: absolute;
+        inset: -2px;
+        z-index: 0;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        pointer-events: none;
+    }
+
+    .opening-stripe {
+        display: block;
+        inline-size: calc(100% + 2px);
+        margin-inline-start: -1px;
+        block-size: calc(100% + 4px);
+        transform: translate3d(0, 0, 0);
+        transition: transform 780ms cubic-bezier(0.76, 0, 0.24, 1);
+        will-change: transform;
+    }
+
+    .opening-stripe--1 {
+        background-color: #3a2213;
+        transition-delay: 0ms;
+    }
+
+    .opening-stripe--2 {
+        background-color: #7d2511;
+        transition-delay: 45ms;
+    }
+
+    .opening-stripe--3 {
+        background-color: #b53d25;
+        transition-delay: 90ms;
+    }
+
+    .opening-stripe--4 {
+        background-color: #e59a38;
+        transition-delay: 135ms;
+    }
+
+    .opening-stripe--5 {
+        background-color: #f5e6c8;
+        transition-delay: 180ms;
+    }
+
+    :global(html[data-opening-intro="exiting"]) .opening-stripe {
+        transform: translate3d(0, -104%, 0);
+    }
+
+    :global(html[data-opening-intro="cover"]) .opening-intro,
+    :global(html[data-opening-intro="covered"]) .opening-intro {
+        background-color: transparent;
+    }
+
+    :global(html[data-opening-intro="cover"]) .opening-logo,
+    :global(html[data-opening-intro="covered"]) .opening-logo {
+        animation-duration: 360ms;
+        animation-delay: 0ms;
+    }
+
+    :global(html[data-opening-intro="cover"]) .opening-stripe {
+        transform: translate3d(0, -104%, 0);
+    }
+
+    :global(html[data-opening-intro="covered"]) .opening-stripe {
+        transform: translate3d(0, 0, 0);
+    }
+
+    :global(html[data-opening-intro="covered"]) .opening-stripe {
+        transition-duration: 420ms;
+    }
+
+    :global(html[data-opening-intro="page-exit"]) .opening-stripe {
+        transition-duration: 560ms;
+    }
+
+    :global(html[data-opening-intro="covered"]) .opening-stripe--1 {
+        transition-delay: 0ms;
+    }
+
+    :global(html[data-opening-intro="covered"]) .opening-stripe--2 {
+        transition-delay: 25ms;
+    }
+
+    :global(html[data-opening-intro="covered"]) .opening-stripe--3 {
+        transition-delay: 50ms;
+    }
+
+    :global(html[data-opening-intro="covered"]) .opening-stripe--4 {
+        transition-delay: 75ms;
+    }
+
+    :global(html[data-opening-intro="covered"]) .opening-stripe--5 {
+        transition-delay: 100ms;
+    }
+
+    :global(html[data-opening-intro="page-exit"]) .opening-stripe--1 {
+        transition-delay: 0ms;
+    }
+
+    :global(html[data-opening-intro="page-exit"]) .opening-stripe--2 {
+        transition-delay: 30ms;
+    }
+
+    :global(html[data-opening-intro="page-exit"]) .opening-stripe--3 {
+        transition-delay: 60ms;
+    }
+
+    :global(html[data-opening-intro="page-exit"]) .opening-stripe--4 {
+        transition-delay: 90ms;
+    }
+
+    :global(html[data-opening-intro="page-exit"]) .opening-stripe--5 {
+        transition-delay: 120ms;
+    }
+
+    :global(html[data-opening-intro="page-exit"]) .opening-intro {
+        background-color: transparent;
+        pointer-events: none;
+    }
+
+    :global(html[data-opening-intro="page-exit"]) .opening-stripe {
+        transform: translate3d(0, -104%, 0);
+    }
+
+    .opening-stage {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(24px, 4vh, 40px);
+        inline-size: min(90vw, 420px);
+        padding: 24px;
+        box-sizing: border-box;
+        text-align: center;
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        transition:
+            opacity 260ms var(--opening-ease-out),
+            transform 260ms var(--opening-ease-out);
+    }
+
+    .opening-logo {
+        display: block;
+        inline-size: clamp(190px, 50vw, 320px);
+        block-size: auto;
+        filter: drop-shadow(0 14px 22px rgba(58, 34, 19, 0.32));
+        transform-origin: center;
+        animation: opening-logo-in 700ms cubic-bezier(0.2, 1.35, 0.32, 1) 80ms
+            both;
+    }
+
+    .opening-progress {
+        position: relative;
+        inline-size: min(68vw, 280px);
+        block-size: 6px;
+        border: 1px solid rgba(255, 253, 247, 0.28);
+        border-radius: 999px;
+        background-color: rgba(58, 34, 19, 0.42);
+        overflow: hidden;
+        transition: opacity 180ms var(--opening-ease-out);
+    }
+
+    :global(html[data-opening-intro="bar-out"]) .opening-progress,
+    :global(html[data-opening-intro="logo-grow"]) .opening-progress,
+    :global(html[data-opening-intro="exiting"]) .opening-progress,
+    :global(html[data-opening-intro="page-exit"]) .opening-progress {
+        opacity: 0;
+    }
+
+    :global(html[data-opening-intro="logo-grow"]) .opening-logo {
+        animation: opening-logo-grow 600ms cubic-bezier(0.33, 0, 0.2, 1)
+            forwards;
+    }
+
+    :global(html[data-opening-intro="exiting"]) .opening-logo {
+        animation: opening-logo-up 1000ms cubic-bezier(0.33, 0, 0.2, 1) forwards;
+    }
+
+    :global(html[data-opening-intro="page-exit"]) .opening-logo {
+        animation: opening-logo-page-exit 700ms cubic-bezier(0.33, 0, 0.2, 1)
+            forwards;
+    }
+
     .opening-progress span {
-      animation: none;
-      transition: none;
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        border-radius: inherit;
+        background-color: var(--opening-surface);
+        transform: scaleX(0);
+        transform-origin: left center;
+        will-change: transform;
     }
-  }
+
+    @keyframes opening-logo-in {
+        from {
+            opacity: 0;
+            transform: translate3d(0, 10px, 0) scale(0.88);
+        }
+        to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+    }
+
+    @keyframes opening-logo-grow {
+        0% {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+        100% {
+            opacity: 1;
+            transform: translate3d(0, -16px, 0) scale(1.22);
+        }
+    }
+
+    @keyframes opening-logo-up {
+        0% {
+            opacity: 1;
+            transform: translate3d(0, -16px, 0) scale(1.22);
+        }
+        100% {
+            opacity: 0;
+            transform: translate3d(0, -70vh, 0) scale(1.32);
+        }
+    }
+
+    @keyframes opening-logo-page-exit {
+        0% {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+        100% {
+            opacity: 0;
+            transform: translate3d(0, -70vh, 0) scale(1.32);
+        }
+    }
+
+    @media (max-height: 520px) {
+        .opening-stage {
+            gap: 14px;
+            padding: 12px;
+        }
+        .opening-logo {
+            inline-size: clamp(140px, 34vh, 200px);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .opening-intro {
+            display: none !important;
+        }
+        .opening-logo,
+        .opening-stripe,
+        .opening-stage,
+        .opening-progress,
+        .opening-progress span {
+            animation: none;
+            transition: none;
+        }
+    }
 </style>

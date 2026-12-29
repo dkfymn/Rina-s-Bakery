@@ -9,6 +9,7 @@ import { MENU_PHOTOS } from "../data/menu-images";
 import { MENU_MODELS } from "../data/menu-models";
 import { store } from "../data/store";
 import SiteHeader from "./SiteHeader.astro";
+import SiteFooter from "./SiteFooter.astro";
 
 import decoPastelImg from "../assets/images/deco-pastel.webp";
 import decoRisolImg from "../assets/images/deco-risol.webp";
@@ -852,7 +853,10 @@ const payloadJson = JSON.stringify({
                                         id="rb-dialog-allergen-title"
                                         class="rb-allergen-title"
                                     >
-                                        Informasi <em class="rb-allergen-title-accent">Alergen</em>
+                                        Informasi{" "}
+                                        <em class="rb-allergen-title-accent">
+                                            Alergen
+                                        </em>
                                     </h5>
                                 </div>
                                 <span
@@ -1025,6 +1029,8 @@ const payloadJson = JSON.stringify({
                     ></ul>
                 </div>
             </section>
+
+            <SiteFooter wave />
         </div>
     </div>
     {/* Badge kursor bulat "LIHAT" di top layer dialog untuk kartu Pilihan Menu Lainnya */}

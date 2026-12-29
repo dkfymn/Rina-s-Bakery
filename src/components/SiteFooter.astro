@@ -1,0 +1,791 @@
+---
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/fraunces/wght-italic.css";
+import "@fontsource-variable/plus-jakarta-sans";
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import decoDonat from "../assets/images/deco-donat.webp";
+import decoKueLumpur from "../assets/images/deco-kue-lumpur.webp";
+import decoPastel from "../assets/images/deco-pastel.webp";
+import decoRisol from "../assets/images/deco-risol.webp";
+import decoSosisSolo from "../assets/images/deco-sosis-solo.webp";
+import donutUrl from "../assets/images/donut_for_maps.svg?url";
+import logo from "../assets/images/logo-rina.webp";
+import { MENU_ITEMS } from "../data/menu";
+import { MENU_PHOTOS } from "../data/menu-images";
+import { store } from "../data/store";
+import { getDaySchedule, weekdays } from "../lib/opening-hours";
+import SectionDivider from "./sections/SectionDivider.astro";
+
+interface Props {
+    wave?: boolean;
+}
+
+const { wave = false } = Astro.props;
+
+const year = new Date().getFullYear();
+const menuItems = MENU_ITEMS.map((item) => ({
+    ...item,
+    photo: MENU_PHOTOS[item.id] ?? null,
+}));
+
+const schedules = weekdays
+    .map((day) => getDaySchedule(store, day))
+    .map((schedule) => (schedule.state === "open" ? schedule : null))
+    .filter(
+        (
+            schedule,
+        ): schedule is { state: "open"; open: string; close: string } =>
+            schedule !== null,
+    );
+const firstOpen = schedules[0];
+const uniformHours =
+    schedules.length === weekdays.length &&
+    firstOpen !== undefined &&
+    schedules.every(
+        (schedule) =>
+            schedule.open === firstOpen.open &&
+            schedule.close === firstOpen.close,
+    );
+const hoursSummary =
+    uniformHours && firstOpen
+        ? `Senin – Minggu · ${firstOpen.open}–${firstOpen.close} WIB`
+        : "Lihat jadwal lengkap di bagian Kontak";
+
+const navItems = [
+    { href: "#komentar", label: "Tentang" },
+    { href: "#menu", label: "Menu" },
+    { href: "#cerita", label: "Cerita" },
+    { href: "#kontak", label: "Kontak" },
+];
+
+const donuts = [
+    {
+        className: "site-footer__donut--a site-footer__donut--keep",
+        model: "pastel",
+        left: "3%",
+        top: "63%",
+        width: "7.5%",
+        turn: -12,
+        from: "-0.5,0.5",
+        duration: 2.8,
+        delay: 0,
+    },
+    {
+        className: "site-footer__donut--b site-footer__donut--keep",
+        model: "risol",
+        left: "24%",
+        top: "66%",
+        width: "19%",
+        turn: -16,
+        from: "-0.6,0.2",
+        duration: 3.4,
+        delay: -0.45,
+    },
+    {
+        className: "site-footer__donut--c",
+        model: "sosis-solo",
+        left: "24.5%",
+        top: "3%",
+        width: "6.5%",
+        turn: 14,
+        from: "-0.2,-0.7",
+        duration: 4,
+        delay: -0.9,
+    },
+    {
+        className: "site-footer__donut--d",
+        model: "kue-lumpur",
+        left: "55%",
+        top: "60%",
+        width: "10%",
+        turn: 8,
+        from: "0.1,0.8",
+        duration: 2.8,
+        delay: -1.35,
+    },
+    {
+        className: "site-footer__donut--e",
+        model: "donat",
+        left: "68.5%",
+        top: "2%",
+        width: "4.6%",
+        turn: 18,
+        from: "0.3,-0.8",
+        duration: 3.4,
+        delay: -1.8,
+    },
+    {
+        className: "site-footer__donut--f",
+        model: "pastel",
+        left: "86%",
+        top: "64%",
+        width: "9%",
+        turn: -10,
+        from: "0.6,0.4",
+        duration: 4,
+        delay: -2.25,
+    },
+];
+
+const fallbackImages: Record<string, ImageMetadata> = {
+    donat: decoDonat,
+    "kue-lumpur": decoKueLumpur,
+    pastel: decoPastel,
+    risol: decoRisol,
+    "sosis-solo": decoSosisSolo,
+};
+const decorItems = donuts.map((donut) => ({
+    ...donut,
+    fallback: fallbackImages[donut.model ?? "donat"] ?? decoDonat,
+}));
+---
+
+<footer
+    class:list={["site-footer", wave && "site-footer--wave"]}
+    data-footer
+    aria-label={store.name}
+>
+    {wave && <SectionDivider edge="top" color="#f6efe0" />}
+    <div class="site-footer__decor" aria-hidden="true">
+        <canvas
+            class="site-footer__scene"
+            data-footer-scene
+            data-donuts={JSON.stringify(donuts)}
+        ></canvas>
+        {decorItems.map((donut) => (
+            <div
+                class:list={["site-footer__donut", donut.className]}
+                data-footer-float
+                style={`--x:${donut.left};--y:${donut.top};--w:${donut.width};--turn:${donut.turn}deg;--dur:${donut.duration}s;--delay:${donut.delay}s;`}
+            >
+                <div data-footer-fly data-from={donut.from}>
+                    <div class="site-footer__donut-bob">
+                        <img
+                            src={donut.fallback.src}
+                            width={donut.fallback.width}
+                            height={donut.fallback.height}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    </div>
+                </div>
+            </div>
+        ))}
+    </div>
+
+    <div class="site-footer__inner">
+        <div class="site-footer__grid">
+            <div class="site-footer__pitch">
+                <a
+                    class="site-footer__brand"
+                    href="#top"
+                    aria-label={`${store.name}, kembali ke atas`}
+                    data-footer-rise
+                >
+                    <span class="site-footer__logo-swing" data-footer-swing>
+                        <img
+                            src={logo.src}
+                            width={logo.width}
+                            height={logo.height}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    </span>
+                </a>
+            </div>
+
+            <nav class="site-footer__nav" aria-label="Navigasi footer">
+                <p class="site-footer__nav-label" data-footer-rise>
+                    Navigasi
+                </p>
+                <ul class="site-footer__nav-list">
+                    {navItems.map((item) => (
+                        <li data-footer-rise>
+                            <a
+                                class="site-footer__nav-link"
+                                href={item.href}
+                                aria-label={item.label}
+                            >
+                                <span
+                                    class="site-footer__nav-icon"
+                                    aria-hidden="true"
+                                >
+                                    <img
+                                        src={donutUrl}
+                                        width="1024"
+                                        height="1024"
+                                        alt=""
+                                        loading="lazy"
+                                        decoding="async"
+                                    />
+                                </span>
+                                <span
+                                    class="site-footer__nav-word"
+                                    aria-hidden="true"
+                                >
+                                    {Array.from(item.label).map(
+                                        (char, index) => (
+                                            <span
+                                                class="site-footer__nav-char"
+                                                style={`--i:${index}`}
+                                            >
+                                                <span class="site-footer__nav-char-base">
+                                                    {char}
+                                                </span>
+                                                <span class="site-footer__nav-char-roll">
+                                                    {char}
+                                                </span>
+                                            </span>
+                                        ),
+                                    )}
+                                </span>
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </nav>
+
+            <div class="site-footer__menu">
+                <h3 class="site-footer__menu-label" data-footer-rise>
+                    Menu
+                </h3>
+                <ul class="site-footer__menu-list site-footer__nav-list">
+                    {menuItems.map((item) => (
+                        <li data-footer-rise>
+                            <a
+                                class="site-footer__nav-link site-footer__nav-link--menu"
+                                href={`#menu-${item.id}`}
+                                aria-label={item.name}
+                                data-footer-menu-link
+                                data-product-id={item.id}
+                            >
+                                <span
+                                    class="site-footer__nav-icon"
+                                    aria-hidden="true"
+                                >
+                                    {item.photo && (
+                                        <Image
+                                            src={item.photo.image}
+                                            width={96}
+                                            height={96}
+                                            format="webp"
+                                            quality={70}
+                                            alt=""
+                                            loading="lazy"
+                                            decoding="async"
+                                        />
+                                    )}
+                                </span>
+                                <span
+                                    class="site-footer__nav-word"
+                                    aria-hidden="true"
+                                >
+                                    {Array.from(item.name).map(
+                                        (char, index) => (
+                                            <span
+                                                class:list={[
+                                                    "site-footer__nav-char",
+                                                    {
+                                                        "site-footer__nav-char--space":
+                                                            char === " ",
+                                                    },
+                                                ]}
+                                                style={`--i:${index}`}
+                                            >
+                                                <span class="site-footer__nav-char-base">
+                                                    {char === " "
+                                                        ? "\u00A0"
+                                                        : char}
+                                                </span>
+                                                <span class="site-footer__nav-char-roll">
+                                                    {char === " "
+                                                        ? "\u00A0"
+                                                        : char}
+                                                </span>
+                                            </span>
+                                        ),
+                                    )}
+                                </span>
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </div>
+
+        <div class="site-footer__bottom" data-footer-rise>
+            <p>{hoursSummary}</p>
+            <p>{store.address ?? "Alamat menunggu konfirmasi."}</p>
+            <p>
+                © {year} {store.name} · Tulungagung
+            </p>
+        </div>
+    </div>
+</footer>
+
+<script>
+    import { enhanceFooter } from "../scripts/footer";
+
+    document
+        .querySelectorAll<HTMLElement>("[data-footer]")
+        .forEach((footer) => enhanceFooter(footer));
+</script>
+
+<style>
+    .site-footer {
+        --footer-cocoa: #4a2e1b;
+        --footer-cream: #fffdf7;
+        --footer-gold: #e59a38;
+        --footer-display:
+            "Fraunces Variable", Fraunces, Georgia, "Times New Roman", serif;
+        --footer-body:
+            "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui,
+            -apple-system, sans-serif;
+        position: relative;
+        isolation: isolate;
+        overflow: clip;
+        padding: clamp(20px, 3.6vw, 52px) clamp(16px, 5.7vw, 82px)
+            clamp(10px, 1.1vw, 16px);
+        background: var(--footer-cocoa);
+        color: var(--footer-cream);
+        font: 500 1rem/1.5 var(--footer-body);
+    }
+
+    .site-footer--wave {
+        padding-top: clamp(64px, 7vw, 96px);
+    }
+
+    .site-footer *,
+    .site-footer *::before,
+    .site-footer *::after {
+        box-sizing: border-box;
+    }
+
+    .site-footer h2,
+    .site-footer h3,
+    .site-footer p,
+    .site-footer ul {
+        margin: 0;
+        padding: 0;
+    }
+
+    .site-footer ul {
+        list-style: none;
+    }
+
+    .site-footer__decor {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        overflow: clip;
+        pointer-events: none;
+    }
+
+    .site-footer__scene {
+        position: absolute;
+        inset: 0;
+        display: none;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+
+    .site-footer[data-footer-3d="on"] .site-footer__scene {
+        display: block;
+    }
+
+    .site-footer[data-footer-3d="on"] .site-footer__donut {
+        display: none;
+    }
+
+    .site-footer__donut {
+        position: absolute;
+        top: var(--y);
+        left: var(--x);
+        width: var(--w);
+        will-change: transform;
+    }
+
+    .site-footer__donut-bob {
+        animation: footer-bob var(--dur) ease-in-out infinite alternate;
+        animation-delay: var(--delay);
+    }
+
+    .site-footer__donut img {
+        display: block;
+        width: 100%;
+        height: auto;
+        transform: rotate(var(--turn));
+        filter: drop-shadow(0 18px 18px rgba(0, 0, 0, 0.35));
+    }
+
+    @keyframes footer-bob {
+        from {
+            transform: translate3d(0, -10px, 0) rotate(-2deg);
+        }
+        to {
+            transform: translate3d(0, 10px, 0) rotate(2deg);
+        }
+    }
+
+    .site-footer__inner {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 1280px;
+        margin-inline: auto;
+    }
+
+    .site-footer__grid {
+        display: grid;
+        grid-template-columns:
+            minmax(0, 1.05fr) minmax(0, 1.3fr)
+            minmax(0, 0.95fr);
+        align-items: start;
+        gap: clamp(14px, 5.5vw, 80px);
+    }
+
+    .site-footer__pitch {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        align-self: stretch;
+        min-width: 0;
+        text-align: center;
+    }
+
+    .site-footer__brand {
+        display: block;
+        width: 100%;
+        max-width: clamp(120px, 12vw, 180px);
+        margin-inline: auto;
+        text-decoration: none;
+    }
+
+    .site-footer__brand:focus-visible {
+        outline: 2px solid var(--footer-gold);
+        outline-offset: 4px;
+        border-radius: 12px;
+    }
+
+    .site-footer__logo-swing {
+        display: block;
+        transform-origin: 50% 0;
+    }
+
+    .site-footer__brand img {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        transform-origin: 50% 50%;
+        transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .site-footer__brand:hover img {
+        transform: scale(1.035) rotate(-1.5deg);
+    }
+
+    .site-footer__brand:active img {
+        transform: scale(0.985);
+    }
+
+    .site-footer__nav {
+        min-width: 0;
+    }
+
+    .site-footer__nav-list {
+        display: grid;
+    }
+
+    .site-footer__nav-list li {
+        min-width: 0;
+    }
+
+    .site-footer__nav-link {
+        display: inline-flex;
+        align-items: center;
+        max-width: 100%;
+        color: var(--footer-cream);
+        font-family: var(--footer-display);
+        font-size: clamp(1.3rem, 2.8vw, 2.6rem);
+        font-weight: 700;
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition:
+            opacity 500ms cubic-bezier(0.16, 1, 0.3, 1),
+            transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .site-footer__nav-link:active {
+        transform: scale(0.97);
+    }
+
+    .site-footer__nav-link:focus-visible {
+        opacity: 1;
+        outline: 2px solid var(--footer-gold);
+        outline-offset: 4px;
+        border-radius: 4px;
+    }
+
+    .site-footer__nav-icon {
+        display: block;
+        flex: none;
+        width: 0;
+        overflow: hidden;
+        transition: width 500ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .site-footer__nav-icon img {
+        display: block;
+        width: 0.72em;
+        height: 0.72em;
+        max-width: none;
+        transform: scale(0) rotate(-200deg);
+        transform-origin: 50% 50%;
+        transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .site-footer__nav-link:focus-visible .site-footer__nav-icon {
+        width: 0.92em;
+    }
+
+    .site-footer__nav-link:focus-visible .site-footer__nav-icon img {
+        transform: scale(1) rotate(73.5deg);
+    }
+
+    .site-footer__nav-word {
+        display: inline-block;
+        overflow: clip;
+        margin-block: -0.12em;
+        padding-block: 0.12em;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    .site-footer__nav-char {
+        position: relative;
+        display: inline-block;
+        vertical-align: top;
+    }
+
+    .site-footer__nav-char-base,
+    .site-footer__nav-char-roll {
+        display: block;
+        transition: transform 500ms cubic-bezier(0.76, 0, 0.24, 1);
+        transition-delay: calc(var(--i) * 28ms);
+    }
+
+    .site-footer__nav-char-roll {
+        position: absolute;
+        inset: 0;
+        color: var(--footer-gold);
+        transform: translateY(105%);
+    }
+
+    .site-footer__nav-link:focus-visible .site-footer__nav-char-base {
+        transform: translateY(-105%);
+    }
+
+    .site-footer__nav-link:focus-visible .site-footer__nav-char-roll {
+        transform: translateY(0);
+    }
+
+    @media (hover: hover) {
+        .site-footer__nav-list:hover .site-footer__nav-link {
+            opacity: 0.4;
+        }
+
+        .site-footer__nav-list .site-footer__nav-link:hover {
+            opacity: 1;
+        }
+
+        .site-footer__nav-link:hover .site-footer__nav-icon {
+            width: 0.92em;
+        }
+
+        .site-footer__nav-link:hover .site-footer__nav-icon img {
+            transform: scale(1) rotate(73.5deg);
+        }
+
+        .site-footer__nav-link:hover .site-footer__nav-char-base {
+            transform: translateY(-105%);
+        }
+
+        .site-footer__nav-link:hover .site-footer__nav-char-roll {
+            transform: translateY(0);
+        }
+    }
+
+    .site-footer__menu {
+        min-width: 0;
+    }
+
+    .site-footer__nav-label,
+    .site-footer__menu-label {
+        margin-bottom: clamp(4px, 0.5vw, 8px);
+        font-size: clamp(0.55rem, 0.72vw, 0.7rem);
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--footer-gold);
+    }
+
+    .site-footer__menu-list {
+        display: grid;
+        gap: 0;
+    }
+
+    .site-footer__nav-link--menu {
+        font-size: clamp(0.8rem, 1.55vw, 1.35rem);
+        font-weight: 650;
+        line-height: 1.18;
+        letter-spacing: 0.005em;
+    }
+
+    .site-footer__nav-link--menu .site-footer__nav-icon img {
+        object-fit: contain;
+        transform: scale(0) rotate(-24deg);
+    }
+
+    .site-footer__nav-link--menu:focus-visible .site-footer__nav-icon img {
+        transform: scale(1) rotate(0deg);
+    }
+
+    @media (hover: hover) {
+        .site-footer__nav-link--menu:hover .site-footer__nav-icon img {
+            transform: scale(1) rotate(0deg);
+        }
+    }
+
+    .site-footer__bottom {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        gap: 6px clamp(12px, 2vw, 28px);
+        margin-top: clamp(16px, 2.4vw, 34px);
+        color: rgba(255, 253, 247, 0.58);
+        font-size: clamp(0.625rem, 0.72vw, 0.72rem);
+        line-height: 1.4;
+    }
+
+    .site-footer__bottom p {
+        margin: 0;
+    }
+
+    .site-footer__bottom p:nth-child(2) {
+        text-align: center;
+    }
+
+    .site-footer__bottom p:last-child {
+        text-align: right;
+    }
+
+    @media (max-width: 640px) {
+        .site-footer__grid {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 18px;
+        }
+
+        .site-footer__pitch {
+            align-items: center;
+            text-align: center;
+        }
+
+        .site-footer__nav {
+            padding-top: 0;
+            justify-self: center;
+            text-align: center;
+        }
+
+        .site-footer__nav-link {
+            font-size: clamp(1.3rem, 6.4vw, 1.8rem);
+        }
+
+        .site-footer__nav-link--menu {
+            font-size: clamp(0.85rem, 3.9vw, 1.15rem);
+        }
+
+        .site-footer__menu {
+            justify-self: center;
+            text-align: center;
+        }
+
+        .site-footer__menu-list {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: 18px;
+        }
+
+        .site-footer__bottom {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            text-align: center;
+        }
+
+        .site-footer__bottom p:nth-child(2),
+        .site-footer__bottom p:last-child {
+            text-align: center;
+        }
+
+        .site-footer__donut {
+            display: none;
+        }
+
+        .site-footer__donut--keep {
+            display: block;
+            opacity: 0.55;
+        }
+
+        .site-footer__donut--a {
+            top: 74%;
+            left: 4%;
+            width: 22%;
+        }
+
+        .site-footer__donut--b {
+            top: 66%;
+            left: 76%;
+            width: 20%;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .site-footer__donut-bob {
+            animation: none;
+        }
+
+        .site-footer__brand img,
+        .site-footer__nav-link,
+        .site-footer__nav-icon,
+        .site-footer__nav-icon img,
+        .site-footer__nav-char-base,
+        .site-footer__nav-char-roll {
+            transition: none;
+        }
+
+        .site-footer__nav-link:active {
+            transform: none;
+        }
+
+        .site-footer__nav-char-roll {
+            display: none;
+        }
+
+        .site-footer__nav-link:hover .site-footer__nav-char-base,
+        .site-footer__nav-link:focus-visible .site-footer__nav-char-base {
+            transform: none;
+        }
+
+        .site-footer__nav-icon {
+            display: none;
+        }
+    }
+</style>

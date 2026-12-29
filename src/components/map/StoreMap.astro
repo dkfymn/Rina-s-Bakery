@@ -1,6 +1,6 @@
 ---
 import mapArt from "../../assets/images/map-store.svg?raw";
-import donutMapUrl from "../../assets/images/donut_for_maps.svg?url";
+
 import { store } from "../../data/store";
 import { getMapConfig } from "../../lib/contact-links";
 
@@ -138,17 +138,7 @@ const locationKnown = store.map.lat !== null && store.map.lng !== null;
             aria-label={`Peta lokasi ${store.name}`}
         ></div>
     </div>
-    <div class="store-map__donut-badge" aria-hidden="true">
-        <img
-            class="store-map__donut"
-            src={donutMapUrl}
-            alt=""
-            width="1024"
-            height="1024"
-            loading="lazy"
-            decoding="async"
-        />
-    </div>
+
     <p class="store-map__status" data-map-status role="status"></p>
 </figure>
 
@@ -428,33 +418,6 @@ const locationKnown = store.map.lat !== null && store.map.lng !== null;
         border: 0;
     }
 
-    .store-map__donut-badge {
-        position: absolute;
-        right: -60px;
-        bottom: -60px;
-        z-index: 4;
-        display: grid;
-        place-items: center;
-        width: 200px;
-        height: 200px;
-        pointer-events: none;
-        user-select: none;
-    }
-
-    .store-map__donut {
-        display: block;
-        width: 100%;
-        height: auto;
-        animation: store-map-donut-spin 16s linear infinite;
-        will-change: transform;
-    }
-
-    @keyframes store-map-donut-spin {
-        to {
-            transform: rotate(360deg);
-        }
-    }
-
     .store-map__credit {
         position: absolute;
         left: 10px;
@@ -628,12 +591,6 @@ const locationKnown = store.map.lat !== null && store.map.lng !== null;
         }
     }
 
-    @media (min-width: 1024px) and (max-width: 1399px) {
-        .store-map__donut-badge {
-            right: -24px;
-        }
-    }
-
     @media (max-width: 1023px) {
         .store-map {
             padding: 4px;
@@ -698,13 +655,6 @@ const locationKnown = store.map.lat !== null && store.map.lng !== null;
             right: auto;
             bottom: 6px;
         }
-
-        .store-map__donut-badge {
-            right: -15px;
-            bottom: -41px;
-            width: 138px;
-            height: 138px;
-        }
     }
 
     @media (max-width: 600px), (min-width: 1024px) and (max-width: 1365px) {
@@ -750,10 +700,6 @@ const locationKnown = store.map.lat !== null && store.map.lng !== null;
         .store-map__fallback,
         .store-map__canvas {
             transition: none;
-        }
-
-        .store-map__donut {
-            animation: none;
         }
 
         .store-map--motion .store-map__art :global(svg) {
@@ -883,13 +829,6 @@ const locationKnown = store.map.lat !== null && store.map.lng !== null;
 
         .store-map__fallback-text {
             font-size: clamp(10px, 2cqw, 12px);
-        }
-
-        .store-map__donut-badge {
-            right: clamp(-60px, -10cqw, -15px);
-            bottom: clamp(-60px, -10cqw, -15px);
-            width: clamp(100px, 33.33cqw, 200px);
-            height: clamp(100px, 33.33cqw, 200px);
         }
 
         .store-map__credit {
