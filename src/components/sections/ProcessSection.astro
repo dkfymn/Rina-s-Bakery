@@ -43,7 +43,7 @@ const finishChars = Array.from(finishLabel).map((char, index) => ({
                     style={`--char-tilt:${tilt}`}
                     data-title-char={index}
                     aria-hidden="true"
-                  >{space ? '\u00A0' : char}</span>
+                  >{space ? '\u00A0' : <span class="title-glyph">{char}</span>}</span>
                 ))}
               </span>
               {lineIndex < titleChars.length - 1 && <><br />{' '}</>}
@@ -100,6 +100,26 @@ const finishChars = Array.from(finishLabel).map((char, index) => ({
   import { enhanceProcess } from '../../scripts/process';
   const section = document.getElementById('proses');
   if (section) enhanceProcess(section);
+
+  // Keep hover independent of WebGL and the scroll transform on the outer character.
+  const letters = document.querySelectorAll<HTMLElement>(
+    '#process-heading [data-title-char]:not(.title-char--space)',
+  );
+  letters.forEach(letter => {
+    let reset: number;
+    letter.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'touch') return;
+      if (letter.classList.contains('is-lit')) {
+        window.clearTimeout(reset);
+        // Restart the bounce only when revisiting a highlighted letter.
+        letter.querySelector('.title-glyph')!.getAnimations().forEach(hop => {
+          hop.currentTime = 0;
+        });
+      }
+      letter.classList.add('is-lit');
+      reset = window.setTimeout(() => letter.classList.remove('is-lit'), 800 + 500);
+    });
+  });
 </script>
 
 <style>
@@ -165,6 +185,21 @@ const finishChars = Array.from(finishLabel).map((char, index) => ({
   }
   .title-char { display: inline-block; transform-origin: 50% 85%; }
   .title-char--space { pointer-events: none; }
+  .title-glyph { display: inline-block; pointer-events: none; }
+  .title-char.is-lit { color: #e59a38; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-title-char] { transition: color 360ms ease; }
+    .is-lit .title-glyph { animation: title-hop 800ms cubic-bezier(.37, 0, .63, 1) both; }
+  }
+
+  @keyframes title-hop {
+    0%, 100% { transform: translateY(0); }
+    32% { transform: translateY(-.18em); }
+    60% { transform: translateY(.015em); }
+    80% { transform: translateY(-.02em); }
+  }
+
   .steps { grid-area: steps; position: relative; }
   ol {
     list-style: none;
