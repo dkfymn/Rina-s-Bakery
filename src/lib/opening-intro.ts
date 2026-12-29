@@ -6,7 +6,7 @@ export const OPENING_INTRO_TIMING = {
   maxWait: 1900,
   barFill: 180,
   barHide: 200,
-  logoExit: 1000,
+  logoExit: 1200,
   exit: 1050,
   revealCleanup: 1250,
   fallback: 5500,
