@@ -9,7 +9,12 @@ export const OPENING_INTRO_TIMING = {
   fallback: 3500,
 } as const;
 
-export function openingIntroProgress(fontsReady: boolean, posterReady: boolean) {
-  const value = (fontsReady ? 0.5 : 0) + (posterReady ? 0.5 : 0);
-  return Math.max(0.08, value);
+export function openingIntroProgress(
+  elapsed: number,
+  duration: number,
+  assetsReady: boolean,
+) {
+  const timeRatio = duration > 0 ? Math.min(1, Math.max(0, elapsed / duration)) : 1;
+  const cap = assetsReady ? 1 : 0.9;
+  return Math.min(cap, timeRatio);
 }

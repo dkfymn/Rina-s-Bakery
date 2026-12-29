@@ -1,4 +1,4 @@
-import { OPENING_INTRO_TIMING, openingIntroProgress } from '../lib/opening-intro';
+import { OPENING_INTRO_TIMING } from '../lib/opening-intro';
 
 const STATE_ATTRIBUTE = 'data-opening-intro';
 
@@ -17,6 +17,7 @@ export function mountOpeningIntro(overlay: HTMLElement) {
   let fontsReady = false;
   let posterReady = false;
   let finished = false;
+  let progressDuration = OPENING_INTRO_TIMING.minVisible;
 
   function later(callback: () => void, delay: number) {
     const timer = window.setTimeout(() => {
@@ -31,10 +32,19 @@ export function mountOpeningIntro(overlay: HTMLElement) {
     return new Promise<void>((resolve) => later(resolve, delay));
   }
 
-  function paintProgress(value = openingIntroProgress(fontsReady, posterReady)) {
-    if (bar) {
-      bar.style.transform = `scaleX(${value.toFixed(3)})`;
-    }
+  function startProgress() {
+    if (!bar) return;
+    bar.style.transition = 'none';
+    bar.style.transform = 'scaleX(0)';
+    void bar.offsetWidth;
+    bar.style.transition = `transform ${progressDuration}ms linear`;
+    bar.style.transform = 'scaleX(0.9)';
+  }
+
+  function finishProgress() {
+    if (!bar) return;
+    bar.style.transition = 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)';
+    bar.style.transform = 'scaleX(1)';
   }
 
   function finish() {
@@ -59,17 +69,20 @@ export function mountOpeningIntro(overlay: HTMLElement) {
   }
 
   root.dataset.openingIntro = 'running';
-  paintProgress();
+  const elapsed = performance.now() - startedAt;
+  progressDuration = Math.max(
+    600,
+    Math.min(OPENING_INTRO_TIMING.minVisible, OPENING_INTRO_TIMING.minVisible - elapsed),
+  );
+  startProgress();
 
   const fonts = (document.fonts?.ready ?? Promise.resolve())
     .then(() => {
       fontsReady = true;
-      paintProgress();
     })
     .catch(() => {
       // A failed font request should not keep the intro waiting.
       fontsReady = true;
-      paintProgress();
     });
 
   const poster = hero?.querySelector<HTMLImageElement>('.food img');
@@ -88,17 +101,17 @@ export function mountOpeningIntro(overlay: HTMLElement) {
       }
     }
     posterReady = true;
-    paintProgress();
   })();
 
   const assets = Promise.all([fonts, posterDecoded]);
-  const elapsed = performance.now() - startedAt;
-  const minimum = wait(Math.max(0, OPENING_INTRO_TIMING.minVisible - elapsed));
-  const maximum = wait(Math.max(0, OPENING_INTRO_TIMING.maxWait - elapsed));
+  const minimum = wait(progressDuration);
+  const maximum = wait(
+    Math.max(0, OPENING_INTRO_TIMING.maxWait - elapsed, progressDuration),
+  );
 
   void Promise.race([Promise.all([assets, minimum]), maximum]).then(() => {
     if (finished || !root.hasAttribute(STATE_ATTRIBUTE)) return;
-    paintProgress(1);
+    finishProgress();
     root.dataset.openingIntro = 'exiting';
     hero?.setAttribute('data-opening-reveal', '');
 
