@@ -22,6 +22,10 @@ test('opening intro finishes within the 3 second budget', () => {
   expect(OPENING_INTRO_TIMING.maxWait).toBeGreaterThanOrEqual(OPENING_INTRO_TIMING.minVisible);
   expect(OPENING_INTRO_TIMING.maxWait + OPENING_INTRO_TIMING.exit).toBeLessThanOrEqual(3000);
   expect(OPENING_INTRO_TIMING.fallback).toBeGreaterThan(
-    OPENING_INTRO_TIMING.maxWait + OPENING_INTRO_TIMING.exit,
+    OPENING_INTRO_TIMING.maxWait +
+      OPENING_INTRO_TIMING.barFill +
+      OPENING_INTRO_TIMING.barHide +
+      OPENING_INTRO_TIMING.logoExit +
+      OPENING_INTRO_TIMING.exit,
   );
 });

@@ -112,16 +112,30 @@ export function mountOpeningIntro(overlay: HTMLElement) {
   void Promise.race([Promise.all([assets, minimum]), maximum]).then(() => {
     if (finished || !root.hasAttribute(STATE_ATTRIBUTE)) return;
     finishProgress();
-    root.dataset.openingIntro = 'exiting';
-    hero?.setAttribute('data-opening-reveal', '');
 
     later(() => {
-      overlay.hidden = true;
-      delete root.dataset.openingIntro;
-      delete root.dataset.openingIntroStarted;
-    }, OPENING_INTRO_TIMING.exit);
+      if (finished) return;
+      root.dataset.openingIntro = 'bar-out';
 
-    later(finish, OPENING_INTRO_TIMING.revealCleanup);
+      later(() => {
+        if (finished) return;
+        root.dataset.openingIntro = 'logo-out';
+
+        later(() => {
+          if (finished) return;
+          root.dataset.openingIntro = 'exiting';
+          hero?.setAttribute('data-opening-reveal', '');
+
+          later(() => {
+            overlay.hidden = true;
+            delete root.dataset.openingIntro;
+            delete root.dataset.openingIntroStarted;
+          }, OPENING_INTRO_TIMING.exit);
+
+          later(finish, OPENING_INTRO_TIMING.revealCleanup);
+        }, OPENING_INTRO_TIMING.logoExit);
+      }, OPENING_INTRO_TIMING.barHide);
+    }, OPENING_INTRO_TIMING.barFill);
   });
 
   reducedMotion.addEventListener('change', onMotionChange);

@@ -4,9 +4,12 @@
 export const OPENING_INTRO_TIMING = {
   minVisible: 1600,
   maxWait: 1900,
+  barFill: 180,
+  barHide: 200,
+  logoExit: 560,
   exit: 1050,
   revealCleanup: 1250,
-  fallback: 3500,
+  fallback: 5000,
 } as const;
 
 export function openingIntroProgress(
