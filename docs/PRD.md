@@ -218,7 +218,7 @@ Referensi visual: [bar-topas.ch](https://bar-topas.ch/). Gunakan sebagai inspira
 - AC9.9: Di komputer, kursor diganti dengan kursor custom berbentuk penggulung adonan.
 - AC9.10: Kursor bereaksi (misalnya berputar) saat berada di atas elemen yang bisa ditekan.
 - AC9.11: Ujung penunjuk kursor tetap jelas, ukurannya tidak menutupi teks atau tombol.
-- AC9.12: Di isian form, kursor kembali menjadi kursor teks biasa supaya mudah mengetik. Di HP, kursor custom tidak tampil.
+- AC9.12: Di desktop, kursor penggulung tetap terlihat di seluruh form pesanan, termasuk saat mengetik. Garis sisip dan seleksi teks tetap berfungsi. Di HP, kursor custom tidak tampil.
 
 ## 6. Di luar cakupan (out of scope)
 
