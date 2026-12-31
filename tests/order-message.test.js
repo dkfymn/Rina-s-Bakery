@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import {
-  checkSchedule, orderMessage, orderMessageFrom, orderUrl, todayInJakarta, validQuantity,
+  checkSchedule, orderMessage, orderMessageFrom, orderTotal, orderUrl, todayInJakarta, validQuantity,
 } from '../src/lib/order-message';
 
 // Test fixtures only. Friday has no published schedule.
@@ -63,6 +63,27 @@ test('formats all products, Jakarta date, COD address and optional notes', () =>
     'Alamat: Alamat uji',
     'Catatan: Sertakan cabai',
   ].join('\n'));
+});
+
+test('estimated total helper sums known prices without adding it to the message preview', () => {
+  const priced = {
+    ...order,
+    products: [
+      { name: 'Pastel', quantity: 20, priceIdr: 2500 },
+      { name: 'Donat', quantity: 10, priceIdr: 2000 },
+    ],
+  };
+  const message = orderMessage(priced);
+  expect(message).toContain('Pesanan: Pastel 20, Donat 10');
+  expect(message).not.toContain('Estimasi total');
+  expect(orderTotal([{ quantity: 20, priceIdr: 2500 }, { quantity: 10, priceIdr: 2000 }])).toBe(70000);
+  expect(orderTotal([{ quantity: 1, priceIdr: null }])).toBeNull();
+  expect(orderTotal([{ quantity: 1, priceIdr: 2500 }, { quantity: 2 }])).toBeNull();
+  expect(orderTotal([])).toBeNull();
+  expect(orderMessageFrom({
+    ...emptyDraft,
+    products: [{ name: 'Pastel', quantity: 2, priceIdr: 2500 }],
+  })).not.toContain('Estimasi total');
 });
 
 test('pickup omits old COD address and empty notes', () => {

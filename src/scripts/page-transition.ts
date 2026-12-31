@@ -184,6 +184,113 @@ export async function runDialogCoveredAction(
   }
 }
 
+export async function runDialogOpenTransition(
+  dialog: HTMLDialogElement,
+  action: () => void | Promise<void>,
+  waitForReady?: () => Promise<void>,
+): Promise<void> {
+  const runDirect = async () => {
+    await action();
+    if (waitForReady) {
+      await waitForReady();
+    }
+  };
+  if (busy || prefersReducedMotion()) {
+    await runDirect();
+    return;
+  }
+  const root = document.documentElement;
+  if (root.hasAttribute(STATE_ATTRIBUTE)) {
+    await runDirect();
+    return;
+  }
+  const overlay = getOverlay();
+  if (!overlay) {
+    await runDirect();
+    return;
+  }
+
+  busy = true;
+  const parent = overlay.parentElement;
+  const next = overlay.nextSibling;
+  try {
+    dialog.dataset.covering = '';
+    await action();
+    dialog.appendChild(overlay);
+    const ready = waitForReady?.();
+    await cover(overlay);
+    if (ready) {
+      let timer = 0;
+      await Promise.race([
+        ready,
+        new Promise<void>((resolve) => {
+          timer = window.setTimeout(resolve, 8000);
+        }),
+      ]);
+      window.clearTimeout(timer);
+    }
+    delete dialog.dataset.covering;
+    await reveal(overlay);
+  } finally {
+    busy = false;
+    delete dialog.dataset.covering;
+    if (parent) {
+      parent.insertBefore(overlay, next);
+    } else {
+      document.body.appendChild(overlay);
+    }
+  }
+}
+
+export async function runDialogSwapTransition(
+  dialog: HTMLDialogElement,
+  action: () => Promise<void> | void,
+): Promise<void> {
+  if (busy || prefersReducedMotion()) {
+    await action();
+    return;
+  }
+  const root = document.documentElement;
+  if (root.hasAttribute(STATE_ATTRIBUTE)) {
+    await action();
+    return;
+  }
+  const overlay = getOverlay();
+  if (!overlay || !dialog.open) {
+    await action();
+    return;
+  }
+
+  busy = true;
+  const parent = overlay.parentElement;
+  const next = overlay.nextSibling;
+  try {
+    dialog.appendChild(overlay);
+    await cover(overlay);
+    let timer = 0;
+    try {
+      await Promise.race([
+        Promise.resolve().then(() => action()),
+        new Promise<void>((resolve) => {
+          timer = window.setTimeout(resolve, 8000);
+        }),
+      ]);
+    } catch {
+      // Keep the reveal running even if the swap itself fails.
+    } finally {
+      window.clearTimeout(timer);
+    }
+    await reveal(overlay);
+  } finally {
+    busy = false;
+    if (parent) {
+      parent.insertBefore(overlay, next);
+    } else {
+      document.body.appendChild(overlay);
+    }
+  }
+}
+
 export async function runCoveredAction(
   action: () => void | Promise<void>,
 ): Promise<void> {

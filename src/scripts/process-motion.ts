@@ -39,6 +39,19 @@ export function easeOutBack(value: number) {
 
 const DROP_END = .2;
 const TITLE_CHAR_WIDTH = .45;
+// Scroll progress that shows each step clearly for the prev/next controls.
+const STEP_PROGRESS = [.2, .375, .65, 1];
+
+export const PROCESS_STEPS = STEP_PROGRESS.length;
+
+export function processStep(progress: number) {
+  return progress < .25 ? 0 : progress < .5 ? 1 : progress < .8 ? 2 : 3;
+}
+
+export function processStepProgress(step: number) {
+  const index = Math.min(PROCESS_STEPS - 1, Math.max(0, step));
+  return STEP_PROGRESS[index];
+}
 
 export function processTitleReveal(sectionTop: number, viewport: number) {
   return 1 - interval(sectionTop, viewport * .35, viewport * .85);
@@ -59,7 +72,7 @@ export function processPose(progress: number) {
     .12 * pulse(progress, .175, .2),
   );
   return {
-    step: progress < .25 ? 0 : progress < .5 ? 1 : progress < .8 ? 2 : 3,
+    step: processStep(progress),
     lift: .47 * (1 - easeOutBounce(fall)),
     wobble: wobbleT <= 0 || wobbleT >= 1 ? 0 : Math.sin(wobbleT * Math.PI * 5) * (1 - wobbleT) ** 2 * .055,
     impact,

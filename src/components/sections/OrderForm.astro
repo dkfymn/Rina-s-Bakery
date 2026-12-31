@@ -1,456 +1,1191 @@
 ---
-import { Image } from 'astro:assets';
-import { getAvailableMenuItems } from '../../data/menu';
-import { MENU_PHOTOS } from '../../data/menu-images';
-import { store } from '../../data/store';
-import { whatsappUrl } from '../../lib/contact-links';
-import logo from '../../assets/images/logo-rina.webp';
-import SectionDivider from './SectionDivider.astro';
+import { Image } from "astro:assets";
+import { getAvailableMenuItems } from "../../data/menu";
+import { MENU_PHOTOS } from "../../data/menu-images";
+import { store } from "../../data/store";
+import { whatsappUrl } from "../../lib/contact-links";
+import logo from "../../assets/images/logo-rina.webp";
+import SectionDivider from "./SectionDivider.astro";
 
 const items = getAvailableMenuItems();
 const chat = whatsappUrl(store.whatsappE164);
 ---
 
 <section id="pesan" aria-labelledby="order-title">
-  <SectionDivider edge="top" color="#4a2e1b" />
-  <h2 id="order-title" data-order-reveal>Pesan <em>jajanan</em></h2>
-  <p class="intro" data-order-reveal>Pilih jajanan favoritmu, lalu cek pesannya sebelum lanjut ke WhatsApp.</p>
+    <SectionDivider edge="top" color="#4a2e1b" />
+    <h2 id="order-title" data-order-reveal>
+        Pesan <em>jajanan</em>
+    </h2>
+    <p class="intro" data-order-reveal>
+        Pilih jajanan favoritmu, lalu cek pesannya sebelum lanjut ke WhatsApp.
+    </p>
 
-  <!-- Prevent native GET/POST of customer details if the client script fails. -->
-  <form id="order-form" method="dialog" aria-labelledby="order-title">
-    <div class="details" data-order-reveal>
-      <div>
-        <label for="order-name">Nama pemesan</label>
-        <input id="order-name" name="customer" required autocomplete="name" aria-describedby="name-error" />
-        <p class="error" id="name-error"></p>
-      </div>
-
-      <fieldset aria-describedby="products-error">
-        <legend>Pilih jajanan <span>Boleh lebih dari satu</span></legend>
-        <div class="choices">
-          {items.map(({ id, name }) => (
-            <label class="choice">
-              <input type="checkbox" name="product" value={id} aria-describedby="products-error" />
-              {MENU_PHOTOS[id] && <Image src={MENU_PHOTOS[id].image} width={88} alt="" loading="lazy" />}
-              {name}
-            </label>
-          ))}
-        </div>
-        <p id="products-error" class="error"></p>
-        {!items.length && <p>Belum ada jajanan yang tersedia.</p>}
-        <div class="quantities">
-          {items.map(({ id, name }) => (
-            <div hidden data-quantity={id}>
-              <label for={`qty-${id}`}>Jumlah {name}</label>
-              <div class="qty-field">
-                <input id={`qty-${id}`} name={`qty-${id}`} type="number" inputmode="numeric"
-                  min="1" step="1" value="1" required disabled aria-describedby={`qty-${id}-error`} />
-                <span class="qty-stepper">
-                  <button type="button" class="qty-step" tabindex="-1" data-qty-step="1"
-                    data-qty-target={`qty-${id}`} aria-label={`Tambah jumlah ${name}`} aria-controls={`qty-${id}`}>
-                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4" /></svg>
-                  </button>
-                  <button type="button" class="qty-step" tabindex="-1" data-qty-step="-1"
-                    data-qty-target={`qty-${id}`} aria-label={`Kurangi jumlah ${name}`} aria-controls={`qty-${id}`}>
-                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
-                  </button>
-                </span>
-              </div>
-              <p class="error" id={`qty-${id}-error`} aria-live="polite"></p>
+    <!-- Prevent native GET/POST of customer details if the client script fails. -->
+    <form id="order-form" method="dialog" aria-labelledby="order-title">
+        <div class="details" data-order-reveal>
+            <div>
+                <label for="order-name">Nama pemesan</label>
+                <input
+                    id="order-name"
+                    name="customer"
+                    required
+                    autocomplete="name"
+                    aria-describedby="name-error"
+                />
+                <p class="error" id="name-error"></p>
             </div>
-          ))}
+
+            <fieldset aria-describedby="products-error">
+                <legend>
+                    Pilih jajanan <span>Boleh lebih dari satu</span>
+                </legend>
+                <div class="choices">
+                    {items.map(({ id, name }) => (
+                        <label class="choice">
+                            <input
+                                type="checkbox"
+                                name="product"
+                                value={id}
+                                aria-describedby="products-error"
+                            />
+                            {MENU_PHOTOS[id] && (
+                                <Image
+                                    src={MENU_PHOTOS[id].image}
+                                    width={88}
+                                    alt=""
+                                    loading="lazy"
+                                />
+                            )}
+                            {name}
+                        </label>
+                    ))}
+                </div>
+                <p id="products-error" class="error"></p>
+                {!items.length && <p>Belum ada jajanan yang tersedia.</p>}
+                <div class="quantities">
+                    {items.map(({ id, name }) => (
+                        <div hidden data-quantity={id}>
+                            <label for={`qty-${id}`}>Jumlah {name}</label>
+                            <div class="qty-field">
+                                <input
+                                    id={`qty-${id}`}
+                                    name={`qty-${id}`}
+                                    type="number"
+                                    inputmode="numeric"
+                                    min="1"
+                                    step="1"
+                                    value="1"
+                                    required
+                                    disabled
+                                    aria-describedby={`qty-${id}-error`}
+                                />
+                                <span class="qty-stepper">
+                                    <button
+                                        type="button"
+                                        class="qty-step"
+                                        tabindex="-1"
+                                        data-qty-step="1"
+                                        data-qty-target={`qty-${id}`}
+                                        aria-label={`Tambah jumlah ${name}`}
+                                        aria-controls={`qty-${id}`}
+                                    >
+                                        <svg
+                                            viewBox="0 0 16 16"
+                                            aria-hidden="true"
+                                        >
+                                            <path d="m4 10 4-4 4 4" />
+                                        </svg>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="qty-step"
+                                        tabindex="-1"
+                                        data-qty-step="-1"
+                                        data-qty-target={`qty-${id}`}
+                                        aria-label={`Kurangi jumlah ${name}`}
+                                        aria-controls={`qty-${id}`}
+                                    >
+                                        <svg
+                                            viewBox="0 0 16 16"
+                                            aria-hidden="true"
+                                        >
+                                            <path d="m4 6 4 4 4-4" />
+                                        </svg>
+                                    </button>
+                                </span>
+                            </div>
+                            <p
+                                class="error"
+                                id={`qty-${id}-error`}
+                                aria-live="polite"
+                            ></p>
+                        </div>
+                    ))}
+                </div>
+            </fieldset>
+
+            <div>
+                <div class="pair">
+                    <div class="picker-field">
+                        <label for="order-date">Tanggal dibutuhkan</label>
+                        <button
+                            type="button"
+                            id="order-date"
+                            class="picker-trigger"
+                            data-date-trigger
+                            aria-haspopup="dialog"
+                            aria-expanded="false"
+                            aria-controls="order-date-panel"
+                            aria-required="true"
+                            aria-describedby="date-error hours-hint"
+                        >
+                            <span data-date-label>Pilih tanggal</span>
+                            <svg
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
+                                focusable="false"
+                            >
+                                <rect
+                                    x="3.5"
+                                    y="5"
+                                    width="17"
+                                    height="15"
+                                    rx="3"
+                                />
+                                <path d="M3.5 10h17M8 3v4M16 3v4" />
+                            </svg>
+                        </button>
+                        <input type="hidden" name="date" />
+                        <div
+                            class="picker-panel picker-panel--date"
+                            id="order-date-panel"
+                            data-date-panel
+                            role="dialog"
+                            aria-label="Pilih tanggal"
+                            hidden
+                        ></div>
+                        <p class="error" id="date-error" aria-live="polite"></p>
+                    </div>
+                    <div class="picker-field">
+                        <label for="order-time">Jam (WIB)</label>
+                        <button
+                            type="button"
+                            id="order-time"
+                            class="picker-trigger"
+                            data-time-trigger
+                            aria-haspopup="dialog"
+                            aria-expanded="false"
+                            aria-controls="order-time-panel"
+                            aria-required="true"
+                            aria-describedby="time-error hours-hint"
+                        >
+                            <span data-time-label>Pilih jam</span>
+                            <svg
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
+                                focusable="false"
+                            >
+                                <circle cx="12" cy="12" r="8.5" />
+                                <path d="M12 7.5V12l3 2" />
+                            </svg>
+                        </button>
+                        <input type="hidden" name="time" />
+                        <div
+                            class="picker-panel picker-panel--time"
+                            id="order-time-panel"
+                            data-time-panel
+                            role="dialog"
+                            aria-label="Pilih jam"
+                            hidden
+                        ></div>
+                        <p class="error" id="time-error" aria-live="polite"></p>
+                    </div>
+                </div>
+                <p id="hours-hint" role="status"></p>
+            </div>
+
+            <fieldset aria-describedby="method-error">
+                <legend>Cara terima</legend>
+                <div class="pair">
+                    <label class="choice">
+                        <input
+                            type="radio"
+                            name="method"
+                            value="pickup"
+                            required
+                            aria-describedby="method-error"
+                        />
+                        Ambil sendiri
+                    </label>
+                    <label class="choice">
+                        <input
+                            type="radio"
+                            name="method"
+                            value="cod"
+                            required
+                            aria-describedby="method-error"
+                        />
+                        COD area {store.codArea}
+                    </label>
+                </div>
+                <p class="error" id="method-error"></p>
+            </fieldset>
+
+            <div hidden data-address>
+                <label for="order-address">
+                    Alamat lengkap di {store.codArea}
+                </label>
+                <textarea
+                    id="order-address"
+                    name="address"
+                    rows="2"
+                    autocomplete="street-address"
+                    disabled
+                    aria-describedby="address-error"
+                ></textarea>
+                <p class="error" id="address-error"></p>
+            </div>
+
+            <div>
+                <label for="order-notes">
+                    Catatan <span>Opsional</span>
+                </label>
+                <textarea
+                    id="order-notes"
+                    name="notes"
+                    rows="2"
+                    placeholder="Misalnya, tolong sertakan cabai"
+                ></textarea>
+            </div>
         </div>
-      </fieldset>
 
-      <div>
-        <div class="pair">
-          <div>
-            <label for="order-date">Tanggal dibutuhkan</label>
-            <input id="order-date" name="date" type="date" required aria-describedby="date-error hours-hint" />
-            <p class="error" id="date-error" aria-live="polite"></p>
-          </div>
-          <div>
-            <label for="order-time">Jam (WIB)</label>
-            <input id="order-time" name="time" type="time" required aria-describedby="time-error hours-hint" />
-            <p class="error" id="time-error" aria-live="polite"></p>
-          </div>
+        <div class="ticket" data-order-reveal="ticket">
+            <Image src={logo} width={160} alt="Rina’s Bakery" loading="lazy" />
+            <label for="order-preview">Pratinjau pesan</label>
+            <p id="preview-hint" role="status"></p>
+            <textarea
+                id="order-preview"
+                name="preview"
+                rows="8"
+                required
+                aria-describedby="preview-hint preview-error"
+            ></textarea>
+            <p class="error" id="preview-error"></p>
+            <p class="total" data-order-total hidden aria-live="polite">
+                Estimasi total <strong data-order-total-value></strong>
+            </p>
+            <p class="error" role="alert" data-errors></p>
+            <button type="submit" disabled>
+                Kirim via WhatsApp
+                <svg
+                    viewBox="0 0 24 24"
+                    width="22"
+                    height="22"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                >
+                    <path d="M5 19 19 5M5 5h14v14" />
+                </svg>
+            </button>
+            {!chat && <p>Nomor WhatsApp toko belum dikonfirmasi.</p>}
+            <p>Pesanan baru masuk setelah toko mengonfirmasi lewat chat.</p>
+            <noscript>
+                {chat && (
+                    <a href={chat} rel="noreferrer">
+                        Hubungi toko langsung lewat WhatsApp
+                    </a>
+                )}
+            </noscript>
         </div>
-        <p id="hours-hint" role="status"></p>
-      </div>
-
-      <fieldset aria-describedby="method-error">
-        <legend>Cara terima</legend>
-        <div class="pair">
-          <label class="choice">
-            <input type="radio" name="method" value="pickup" required aria-describedby="method-error" />
-            Ambil sendiri
-          </label>
-          <label class="choice">
-            <input type="radio" name="method" value="cod" required aria-describedby="method-error" />
-            COD area {store.codArea}
-          </label>
-        </div>
-        <p class="error" id="method-error"></p>
-      </fieldset>
-
-      <div hidden data-address>
-        <label for="order-address">Alamat lengkap di {store.codArea}</label>
-        <textarea id="order-address" name="address" rows="2" autocomplete="street-address"
-          disabled aria-describedby="address-error"></textarea>
-        <p class="error" id="address-error"></p>
-      </div>
-
-      <div>
-        <label for="order-notes">Catatan <span>Opsional</span></label>
-        <textarea id="order-notes" name="notes" rows="2" placeholder="Misalnya, tolong sertakan cabai"></textarea>
-      </div>
-    </div>
-
-    <div class="ticket" data-order-reveal="ticket">
-      <Image src={logo} width={160} alt="Rina’s Bakery" loading="lazy" />
-      <label for="order-preview">Pratinjau pesan</label>
-      <p id="preview-hint" role="status"></p>
-      <textarea id="order-preview" name="preview" rows="8" required
-        aria-describedby="preview-hint preview-error"></textarea>
-      <p class="error" id="preview-error"></p>
-      <p class="error" role="alert" data-errors></p>
-      <button type="submit" disabled>
-        Kirim via WhatsApp
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
-          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M5 19 19 5M5 5h14v14" />
-        </svg>
-      </button>
-      {!chat && <p>Nomor WhatsApp toko belum dikonfirmasi.</p>}
-      <p>Pesanan baru masuk setelah toko mengonfirmasi lewat chat.</p>
-      <noscript>
-        {chat && <a href={chat} rel="noreferrer">Hubungi toko langsung lewat WhatsApp</a>}
-      </noscript>
-    </div>
-  </form>
+    </form>
 </section>
 
 <script>
-  import { initOrderForm } from '../../scripts/order-form';
-  const form = document.querySelector<HTMLFormElement>('#order-form');
-  if (form) initOrderForm(form);
+    import { initOrderForm } from "../../scripts/order-form";
+    const form = document.querySelector<HTMLFormElement>("#order-form");
+    if (form) initOrderForm(form);
 </script>
 
 <style>
-  section {
-    --ink: #3a2213;
-    --accent: #ae3823;
-    --paper: #fffdf7;
-    --display: 'Fraunces Variable', Georgia, serif;
-    container: order / inline-size;
-    position: relative;
-    padding: clamp(105px, 10vw, 148px) max(16px, 5vw) clamp(64px, 8vw, 112px);
-    background: #f6efe0;
-    color: var(--ink);
-    font: 500 1rem/1.5 'Plus Jakarta Sans Variable', system-ui, sans-serif;
-  }
-
-  *, *::before, *::after { box-sizing: border-box; }
-  h2, p, fieldset, legend { margin: 0; padding: 0; }
-  h2 {
-    text-align: center;
-    font: 750 clamp(2.3rem, 6.4vw, 5.75rem)/1 var(--display);
-    letter-spacing: -0.05em;
-  }
-  em { color: var(--accent); }
-  .intro {
-    margin: 16px auto clamp(32px, 4vw, 56px);
-    text-align: center;
-    text-wrap: balance;
-  }
-
-  form {
-    display: grid;
-    max-width: 1130px;
-    margin: auto;
-    align-items: start;
-    grid-template-columns: minmax(0, 1.45fr) minmax(330px, 1fr);
-    gap: clamp(36px, 6vw, 90px);
-  }
-  .details { display: grid; gap: 22px; }
-  fieldset { border: 0; min-width: 0; }
-  label, legend {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: 750;
-  }
-  label span, legend span, #hours-hint {
-    color: #694c36;
-    font-size: 0.875rem;
-    font-weight: 500;
-  }
-  label span, legend span { display: inline-block; margin-left: 6px; }
-  #hours-hint:not(:empty), .error:not(:empty) { margin-top: 6px; }
-  .error { color: #a32316; font-weight: 700; font-size: 0.875rem; }
-
-  input, textarea, button {
-    font: inherit;
-    color: inherit;
-    scroll-margin-block: 110px;
-  }
-  input:not([type="checkbox"], [type="radio"]), textarea, .choice {
-    width: 100%;
-    min-width: 0;
-    min-height: 48px;
-    border: 1px solid #9b846c;
-    border-radius: 14px;
-    background: var(--paper);
-    padding: 10px 14px;
-    transition: background 180ms, border-color 180ms;
-  }
-  textarea { display: block; resize: none; }
-  textarea::placeholder { color: #795f4c; }
-  .choices, .pair, .quantities {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .choice {
-    display: flex;
-    align-items: center;
-    margin: 0;
-    gap: 9px;
-    font-size: 0.91rem;
-    font-weight: 650;
-    cursor: pointer;
-  }
-  .choices .choice { padding: 6px 10px; gap: 6px; }
-  .choice img {
-    width: 40px;
-    height: 40px;
-    object-fit: contain;
-    transition: transform 180ms;
-  }
-  .choice input {
-    flex: none;
-    width: 18px;
-    height: 18px;
-    margin: 0;
-    accent-color: var(--accent);
-    cursor: pointer;
-  }
-  .choice input[type="checkbox"] {
-    appearance: none;
-    -webkit-appearance: none;
-    display: grid;
-    place-content: center;
-    border: 2px solid #9b846c;
-    border-radius: 5px;
-    background: var(--paper);
-    transition: background 150ms, border-color 150ms;
-  }
-  .choice input[type="checkbox"]::before {
-    content: '';
-    width: 11px;
-    height: 11px;
-    background: var(--paper);
-    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
-    transform: scale(0);
-    transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-  .choice input[type="checkbox"]:checked {
-    border-color: var(--accent);
-    background: var(--accent);
-  }
-  .choice input[type="checkbox"]:checked::before { transform: scale(1); }
-  .choices input { order: 1; margin-left: auto; }
-  .choice:has(:checked) {
-    background: #ffe3bb;
-    border-color: var(--accent);
-    box-shadow: inset 0 0 0 1px var(--accent);
-  }
-  .quantities > div:not([hidden]) {
-    display: grid;
-    grid-template-columns: 1fr 96px;
-    align-items: center;
-    gap: 6px;
-    margin-top: 12px;
-  }
-  .quantities label { margin: 0; font-size: 0.875rem; }
-  .quantities p { grid-column: 1 / -1; }
-  .qty-field { position: relative; }
-  .qty-field input {
-    min-height: 56px;
-    padding: 10px 50px 10px 10px;
-    text-align: center;
-    font-weight: 750;
-    font-variant-numeric: tabular-nums;
-    appearance: textfield;
-    -moz-appearance: textfield;
-  }
-  .qty-field input::-webkit-outer-spin-button,
-  .qty-field input::-webkit-inner-spin-button {
-    margin: 0;
-    -webkit-appearance: none;
-  }
-  .qty-stepper {
-    position: absolute;
-    inset-block: 4px;
-    inset-inline-end: 4px;
-    display: grid;
-    grid-template-rows: 1fr 1fr;
-    width: 40px;
-    border-inline-start: 1px solid #e4d4bd;
-    padding-inline-start: 3px;
-  }
-  .qty-step {
-    display: grid;
-    place-items: center;
-    min-height: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 7px;
-    background: transparent;
-    color: var(--accent);
-    cursor: pointer;
-    transition: background 150ms, color 150ms, transform 150ms;
-  }
-  .qty-step svg {
-    width: 14px;
-    height: 14px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .qty-step:not(:disabled):hover { background: #ffe3bb; color: var(--ink); }
-  .qty-step:not(:disabled):active { transform: scale(0.88); }
-  .qty-step:disabled { color: #c8b6a4; cursor: default; }
-  .details [aria-invalid="true"] { border-color: var(--accent); }
-  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-  .choice:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
-
-  .ticket {
-    --padding: clamp(20px, 2.7vw, 40px);
-    position: relative;
-    padding: var(--padding);
-    text-align: center;
-    background: var(--paper);
-    box-shadow: 0 12px 32px #4a2e1b14;
-    font-size: 0.9rem;
-  }
-  .ticket::before, .ticket::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    height: 12px;
-    background: radial-gradient(circle at 50% 100%, var(--paper) 10px, transparent 11px) 50% 0 / 22px 12px;
-  }
-  .ticket::before { top: -11px; }
-  .ticket::after { bottom: -11px; transform: rotate(180deg); }
-  .ticket img { width: 108px; height: auto; }
-  .ticket label {
-    margin: 18px 0 8px;
-    padding-top: 20px;
-    border-top: 2px dashed #ddc9ad;
-    font: 720 clamp(1.6rem, 2.5vw, 2rem)/1.1 var(--display);
-    letter-spacing: -0.03em;
-  }
-  .ticket textarea {
-    margin-top: 20px;
-    background: #fcf8ef;
-    font-size: 1rem;
-    line-height: 1.6;
-  }
-  .ticket textarea:read-write {
-    field-sizing: content;
-    min-height: 14rem;
-    max-height: 55vh;
-  }
-  .ticket textarea:read-only {
-    border-color: transparent;
-    background: repeating-linear-gradient(transparent 0 29px, #ede1cc 29px 30px);
-    resize: none;
-  }
-  .ticket button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    width: 100%;
-    margin: 22px 0 12px;
-    border: 0;
-    border-radius: 999px;
-    padding: 16px 12px;
-    cursor: pointer;
-    color: var(--paper);
-    background: var(--accent);
-    font-weight: 750;
-    font-size: 1rem;
-    transition: background 200ms, transform 200ms;
-  }
-  button svg { flex: none; }
-  .ticket button:disabled { background: #735b48; cursor: not-allowed; }
-  .ticket button:enabled:is(:hover, :focus-visible, :active) { background: var(--ink); }
-  .ticket button:enabled:active { transform: scale(0.98); }
-  .choice:active { border-color: var(--accent); }
-
-  .order--motion [data-order-reveal] { opacity: 0; }
-  .order--motion.is-revealed [data-order-reveal] {
-    opacity: 1;
-    animation: order-reveal 600ms cubic-bezier(0.22, 1, 0.36, 1)
-      calc(var(--order-reveal-index, 0) * 60ms) backwards;
-  }
-  .order--motion.is-revealed [data-order-reveal="ticket"] {
-    animation-name: order-ticket-in;
-    animation-duration: 700ms;
-  }
-  .order-field-enter {
-    animation: order-field-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  @keyframes order-reveal {
-    from { opacity: 0; transform: translateY(24px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes order-ticket-in {
-    from { opacity: 0; transform: translateX(28px) rotate(-1.5deg); }
-    to { opacity: 1; transform: translateX(0) rotate(0deg); }
-  }
-  @keyframes order-field-in {
-    from { opacity: 0; transform: translateY(-8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @media (hover: hover) {
-    .choice:hover { border-color: var(--ink); }
-    .choice:hover img { transform: rotate(-6deg) scale(1.08); }
-  }
-  @media (min-height: 791px) {
-    @container order (width > 51rem) {
-      .ticket { position: sticky; top: 94px; }
+    section {
+        --ink: #3a2213;
+        --accent: #ae3823;
+        --paper: #fffdf7;
+        --display: "Fraunces Variable", Georgia, serif;
+        container: order / inline-size;
+        position: relative;
+        padding: clamp(105px, 10vw, 148px) max(16px, 5vw)
+            clamp(64px, 8vw, 112px);
+        background: #f6efe0;
+        color: var(--ink);
+        font:
+            500 1rem/1.5 "Plus Jakarta Sans Variable",
+            system-ui,
+            sans-serif;
     }
-  }
-  @container order (max-width: 63rem) {
-    .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @container order (max-width: 51rem) {
-    form { max-width: 640px; grid-template-columns: minmax(0, 1fr); }
-  }
-  @container order (max-width: 31rem) {
-    .quantities, .pair { grid-template-columns: minmax(0, 1fr); }
-    .choices .choice { font-size: 0.825rem; padding: 6px; }
-    .choice img { width: 32px; height: 32px; }
-    .intro { font-size: 0.9375rem; }
-  }
-  @container order (max-width: 21rem) {
-    .choice img { display: none; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .ticket button, .choice, .choice img, .qty-step, .choice input[type="checkbox"], .choice input[type="checkbox"]::before, input:not([type="checkbox"], [type="radio"]), textarea { transition: none; }
-    .choice:hover img, .ticket button:enabled:active, .qty-step:not(:disabled):active { transform: none; }
-    .order--motion [data-order-reveal],
-    .order--motion.is-revealed [data-order-reveal],
-    .order--motion .order-field-enter {
-      opacity: 1;
-      transform: none;
-      animation: none;
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
     }
-  }
+    h2,
+    p,
+    fieldset,
+    legend {
+        margin: 0;
+        padding: 0;
+    }
+    h2 {
+        text-align: center;
+        font: 750 clamp(2.3rem, 6.4vw, 5.75rem)/1 var(--display);
+        letter-spacing: -0.05em;
+    }
+    em {
+        color: var(--accent);
+    }
+    .intro {
+        margin: 16px auto clamp(32px, 4vw, 56px);
+        text-align: center;
+        text-wrap: balance;
+    }
+
+    form {
+        display: grid;
+        max-width: 1130px;
+        margin: auto;
+        align-items: start;
+        grid-template-columns: minmax(0, 1.45fr) minmax(330px, 1fr);
+        gap: clamp(36px, 6vw, 90px);
+    }
+    .details {
+        display: grid;
+        gap: 22px;
+    }
+    fieldset {
+        border: 0;
+        min-width: 0;
+    }
+    label,
+    legend {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 750;
+    }
+    label span,
+    legend span,
+    #hours-hint {
+        color: #694c36;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    label span,
+    legend span {
+        display: inline-block;
+        margin-left: 6px;
+    }
+    #hours-hint:not(:empty),
+    .error:not(:empty) {
+        margin-top: 6px;
+    }
+    .error {
+        color: #a32316;
+        font-weight: 700;
+        font-size: 0.875rem;
+    }
+
+    input,
+    textarea,
+    button {
+        font: inherit;
+        color: inherit;
+        scroll-margin-block: 110px;
+    }
+    input:not([type="checkbox"], [type="radio"]),
+    textarea,
+    .choice {
+        width: 100%;
+        min-width: 0;
+        min-height: 48px;
+        border: 1px solid #9b846c;
+        border-radius: 14px;
+        background: var(--paper);
+        padding: 10px 14px;
+        transition:
+            background 180ms,
+            border-color 180ms;
+    }
+    textarea {
+        display: block;
+        resize: none;
+    }
+    textarea::placeholder {
+        color: #795f4c;
+    }
+    .choices,
+    .pair,
+    .quantities {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+    .choices {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+    .choice {
+        display: flex;
+        align-items: center;
+        margin: 0;
+        gap: 9px;
+        font-size: 0.91rem;
+        font-weight: 650;
+        cursor: pointer;
+    }
+    .choices .choice {
+        padding: 6px 10px;
+        gap: 6px;
+    }
+    .choice img {
+        width: 40px;
+        height: 40px;
+        object-fit: contain;
+        transition: transform 180ms;
+    }
+    .choice input {
+        flex: none;
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        accent-color: var(--accent);
+        cursor: pointer;
+    }
+    .choice input[type="checkbox"] {
+        appearance: none;
+        -webkit-appearance: none;
+        display: grid;
+        place-content: center;
+        border: 2px solid #9b846c;
+        border-radius: 5px;
+        background: var(--paper);
+        transition:
+            background 150ms,
+            border-color 150ms;
+    }
+    .choice input[type="checkbox"]::before {
+        content: "";
+        width: 11px;
+        height: 11px;
+        background: var(--paper);
+        clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        transform: scale(0);
+        transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .choice input[type="checkbox"]:checked {
+        border-color: var(--accent);
+        background: var(--accent);
+    }
+    .choice input[type="checkbox"]:checked::before {
+        transform: scale(1);
+    }
+    .choices input {
+        order: 1;
+        margin-left: auto;
+    }
+    .choice:has(:checked) {
+        background: #ffe3bb;
+        border-color: var(--accent);
+        box-shadow: inset 0 0 0 1px var(--accent);
+    }
+    .quantities > div:not([hidden]) {
+        display: grid;
+        grid-template-columns: 1fr 96px;
+        align-items: center;
+        gap: 6px;
+        margin-top: 12px;
+    }
+    .quantities label {
+        margin: 0;
+        font-size: 0.875rem;
+    }
+    .quantities p {
+        grid-column: 1 / -1;
+    }
+    .qty-field {
+        position: relative;
+    }
+    .qty-field input {
+        min-height: 56px;
+        padding: 10px 50px 10px 10px;
+        text-align: center;
+        font-weight: 750;
+        font-variant-numeric: tabular-nums;
+        appearance: textfield;
+        -moz-appearance: textfield;
+    }
+    .qty-field input::-webkit-outer-spin-button,
+    .qty-field input::-webkit-inner-spin-button {
+        margin: 0;
+        -webkit-appearance: none;
+    }
+    .qty-stepper {
+        position: absolute;
+        inset-block: 4px;
+        inset-inline-end: 4px;
+        display: grid;
+        grid-template-rows: 1fr 1fr;
+        width: 40px;
+        border-inline-start: 1px solid #e4d4bd;
+        padding-inline-start: 3px;
+    }
+    .qty-step {
+        display: grid;
+        place-items: center;
+        min-height: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--accent);
+        cursor: pointer;
+        transition:
+            background 150ms,
+            color 150ms,
+            transform 150ms;
+    }
+    .qty-step svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+    .qty-step:not(:disabled):hover {
+        background: #ffe3bb;
+        color: var(--ink);
+    }
+    .qty-step:not(:disabled):active {
+        transform: scale(0.88);
+    }
+    .qty-step:disabled {
+        color: #c8b6a4;
+        cursor: default;
+    }
+    .details [aria-invalid="true"] {
+        border-color: var(--accent);
+    }
+    :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+    }
+    .choice:has(:focus-visible) {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    .ticket {
+        --padding: clamp(20px, 2.7vw, 40px);
+        position: relative;
+        padding: var(--padding);
+        text-align: center;
+        background: var(--paper);
+        box-shadow: 0 12px 32px #4a2e1b14;
+        font-size: 0.9rem;
+    }
+    .ticket::before,
+    .ticket::after {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        height: 12px;
+        background: radial-gradient(
+                circle at 50% 100%,
+                var(--paper) 10px,
+                transparent 11px
+            )
+            50% 0 / 22px 12px;
+    }
+    .ticket::before {
+        top: -11px;
+    }
+    .ticket::after {
+        bottom: -11px;
+        transform: rotate(180deg);
+    }
+    .ticket img {
+        width: 108px;
+        height: auto;
+    }
+    .ticket label {
+        margin: 18px 0 8px;
+        padding-top: 20px;
+        border-top: 2px dashed #ddc9ad;
+        font: 720 clamp(1.6rem, 2.5vw, 2rem)/1.1 var(--display);
+        letter-spacing: -0.03em;
+    }
+    .ticket textarea {
+        margin-top: 20px;
+        background: #fcf8ef;
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+    .ticket textarea:read-write {
+        field-sizing: content;
+        min-height: 14rem;
+        max-height: 55vh;
+    }
+    .ticket textarea:read-only {
+        border-color: transparent;
+        background: repeating-linear-gradient(
+            transparent 0 29px,
+            #ede1cc 29px 30px
+        );
+        resize: none;
+    }
+    .total {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 18px 0 0;
+        padding-top: 14px;
+        border-top: 2px dashed #ddc9ad;
+        font-weight: 650;
+        text-align: left;
+    }
+    .total strong {
+        font: 750 clamp(1.35rem, 2.2vw, 1.7rem)/1.1 var(--display);
+        letter-spacing: -0.03em;
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+    }
+    .total[hidden] {
+        display: none;
+    }
+    .ticket button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        margin: 22px 0 12px;
+        border: 0;
+        border-radius: 999px;
+        padding: 16px 12px;
+        cursor: pointer;
+        color: var(--paper);
+        background: var(--accent);
+        font-weight: 750;
+        font-size: 1rem;
+        transition:
+            background 200ms,
+            transform 200ms;
+    }
+    button svg {
+        flex: none;
+    }
+    .ticket button:disabled {
+        background: #735b48;
+        cursor: not-allowed;
+    }
+    .ticket button:enabled:is(:hover, :focus-visible, :active) {
+        background: var(--ink);
+    }
+    .ticket button:enabled:active {
+        transform: scale(0.98);
+    }
+    .choice:active {
+        border-color: var(--accent);
+    }
+
+    .order--motion [data-order-reveal] {
+        opacity: 0;
+    }
+    .order--motion.is-revealed [data-order-reveal] {
+        opacity: 1;
+        animation: order-reveal 600ms cubic-bezier(0.22, 1, 0.36, 1)
+            calc(var(--order-reveal-index, 0) * 60ms) backwards;
+    }
+    .order--motion.is-revealed [data-order-reveal="ticket"] {
+        animation-name: order-ticket-in;
+        animation-duration: 700ms;
+    }
+    .order-field-enter {
+        animation: order-field-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes order-reveal {
+        from {
+            opacity: 0;
+            transform: translateY(24px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    @keyframes order-ticket-in {
+        from {
+            opacity: 0;
+            transform: translateX(28px) rotate(-1.5deg);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0) rotate(0deg);
+        }
+    }
+    @keyframes order-field-in {
+        from {
+            opacity: 0;
+            transform: translateY(-8px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (hover: hover) {
+        .choice:hover {
+            border-color: var(--ink);
+        }
+        .choice:hover img {
+            transform: rotate(-6deg) scale(1.08);
+        }
+    }
+    @media (min-height: 791px) {
+        @container order (width > 51rem) {
+            .ticket {
+                position: sticky;
+                top: 94px;
+            }
+        }
+    }
+    @container order (max-width: 63rem) {
+        .choices {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+    @container order (max-width: 51rem) {
+        form {
+            max-width: 640px;
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+    @container order (max-width: 31rem) {
+        .quantities,
+        .pair {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .choices .choice {
+            font-size: 0.825rem;
+            padding: 6px;
+        }
+        .choice img {
+            width: 32px;
+            height: 32px;
+        }
+        .intro {
+            font-size: 0.9375rem;
+        }
+    }
+    @container order (max-width: 21rem) {
+        .choice img {
+            display: none;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .ticket button,
+        .choice,
+        .choice img,
+        .qty-step,
+        .choice input[type="checkbox"],
+        .choice input[type="checkbox"]::before,
+        input:not([type="checkbox"], [type="radio"]),
+        textarea {
+            transition: none;
+        }
+        .choice:hover img,
+        .ticket button:enabled:active,
+        .qty-step:not(:disabled):active {
+            transform: none;
+        }
+        .order--motion [data-order-reveal],
+        .order--motion.is-revealed [data-order-reveal],
+        .order--motion .order-field-enter {
+            opacity: 1;
+            transform: none;
+            animation: none;
+        }
+    }
+</style>
+
+<style is:global>
+    .picker-field {
+        position: relative;
+    }
+    .picker-trigger {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        min-width: 0;
+        min-height: 48px;
+        padding: 10px 12px 10px 14px;
+        border: 1px solid #9b846c;
+        border-radius: 14px;
+        background: var(--paper);
+        text-align: left;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+            background 180ms,
+            border-color 180ms,
+            box-shadow 180ms;
+    }
+    .picker-trigger[data-empty="true"] {
+        color: #795f4c;
+    }
+    .picker-trigger:hover {
+        border-color: var(--ink);
+        background: #fffaf1;
+    }
+    .picker-trigger[aria-expanded="true"] {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px #ae38231f;
+    }
+    .picker-trigger svg {
+        flex: none;
+        box-sizing: content-box;
+        width: 18px;
+        height: 18px;
+        padding: 5px;
+        border-radius: 999px;
+        background: #f6efe0;
+        color: #7d4820;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        transition:
+            background 180ms,
+            color 180ms;
+    }
+    .picker-trigger[aria-expanded="true"] svg {
+        background: var(--accent);
+        color: var(--paper);
+    }
+    .picker-panel {
+        position: absolute;
+        inset-inline: 0;
+        top: calc(100% + 8px);
+        z-index: 20;
+        padding: 14px;
+        border: 1px solid #e6d5ba;
+        border-radius: 18px;
+        background: var(--paper);
+        box-shadow:
+            0 20px 42px #4a2e1b26,
+            0 2px 0 #fff inset;
+        animation: picker-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .picker-panel--up {
+        top: auto;
+        bottom: calc(100% + 8px);
+    }
+    .picker-panel[hidden] {
+        display: none;
+    }
+    .picker-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+    .picker-title {
+        font: 750 1.08rem/1.1 var(--display);
+        letter-spacing: -0.02em;
+        color: var(--ink);
+    }
+    .picker-nav {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: 0;
+        border-radius: 999px;
+        background: #f6efe0;
+        color: var(--ink);
+        cursor: pointer;
+        transition:
+            background 160ms,
+            color 160ms,
+            transform 160ms;
+    }
+    .picker-nav:hover:not(:disabled) {
+        background: var(--accent);
+        color: var(--paper);
+    }
+    .picker-nav:active:not(:disabled) {
+        transform: scale(0.92);
+    }
+    .picker-nav:disabled {
+        opacity: 0.3;
+        cursor: default;
+    }
+    .picker-nav svg {
+        width: 15px;
+        height: 15px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+    .picker-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 5px;
+    }
+    .picker-weekday {
+        padding: 2px 0 6px;
+        text-align: center;
+        font-size: 0.64rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #8a6a52;
+    }
+    .picker-blank {
+        aspect-ratio: 1;
+    }
+    .picker-day {
+        display: grid;
+        place-items: center;
+        aspect-ratio: 1;
+        padding: 0;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        color: var(--ink);
+        font-size: 0.88rem;
+        font-weight: 650;
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+        transition:
+            background 140ms,
+            color 140ms,
+            transform 140ms,
+            box-shadow 140ms;
+    }
+    .picker-day:hover:not(:disabled) {
+        background: #ffe3bb;
+        transform: translateY(-1px);
+    }
+    .picker-day.is-today {
+        box-shadow: inset 0 0 0 1.5px #d8b892;
+    }
+    .picker-day.is-selected {
+        background: var(--accent);
+        color: var(--paper);
+        box-shadow: 0 6px 14px #ae382340;
+    }
+    .picker-day:disabled {
+        opacity: 0.25;
+        cursor: default;
+    }
+    .picker-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid #f0e2cc;
+    }
+    .picker-action {
+        padding: 8px 14px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--accent);
+        font-size: 0.8rem;
+        font-weight: 750;
+        cursor: pointer;
+        transition:
+            background 150ms,
+            color 150ms;
+    }
+    .picker-action:first-child {
+        background: #ffe3bb;
+        color: #7d2511;
+    }
+    .picker-action:hover:not(:disabled) {
+        background: #ffd79e;
+    }
+    .picker-action:disabled {
+        opacity: 0.4;
+        cursor: default;
+    }
+    .picker-note {
+        margin: 4px 0;
+        padding: 10px 0;
+        color: #694c36;
+        font-size: 0.85rem;
+        line-height: 1.45;
+        text-align: center;
+    }
+    .picker-slots {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+        max-height: min(55svh, 260px);
+        overflow: auto;
+        padding-inline-end: 2px;
+    }
+    .picker-slot {
+        padding: 10px 4px;
+        border: 1px solid #eadcc6;
+        border-radius: 12px;
+        background: #fffdf7;
+        color: var(--ink);
+        font-size: 0.86rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+        transition:
+            background 140ms,
+            border-color 140ms,
+            color 140ms,
+            transform 140ms;
+    }
+    .picker-slot:hover:not(:disabled) {
+        background: #ffe3bb;
+        border-color: var(--accent);
+        transform: translateY(-1px);
+    }
+    .picker-slot.is-selected {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--paper);
+        box-shadow: 0 6px 14px #ae382340;
+    }
+    .picker-slot:disabled {
+        opacity: 0.28;
+        cursor: default;
+    }
+    .picker-custom {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid #f0e2cc;
+    }
+    .picker-custom-label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 0.68rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #8a6a52;
+    }
+    .picker-custom-row {
+        display: flex;
+        gap: 8px;
+    }
+    .picker-custom-input {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 40px;
+        padding: 8px 12px;
+        border: 1px solid #eadcc6;
+        border-radius: 12px;
+        background: #fffdf7;
+        color: var(--ink);
+        font: inherit;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.04em;
+        text-align: center;
+    }
+    .picker-custom-input::placeholder {
+        color: #a58b74;
+        font-weight: 600;
+    }
+    .picker-custom-input:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+    }
+    .picker-custom-input[aria-invalid="true"] {
+        border-color: var(--accent);
+    }
+    .picker-custom-apply {
+        flex: none;
+        padding-inline: 16px;
+        background: var(--accent);
+        color: var(--paper);
+        font-size: 0.82rem;
+    }
+    .picker-custom-apply:hover:not(:disabled) {
+        background: #8f2c1b;
+        color: var(--paper);
+    }
+    .picker-custom-error {
+        margin: 6px 0 0;
+        padding: 0;
+        text-align: left;
+        color: #a32316;
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+    @keyframes picker-in {
+        from {
+            opacity: 0;
+            transform: translateY(-6px) scale(0.98);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+    .picker-panel button {
+        font-family: inherit;
+    }
+    .picker-trigger {
+        font-family: inherit;
+        color: var(--ink);
+    }
+    .picker-trigger:focus-visible,
+    .picker-day:focus-visible,
+    .picker-slot:focus-visible,
+    .picker-nav:focus-visible,
+    .picker-action:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .picker-trigger,
+        .picker-day,
+        .picker-slot,
+        .picker-nav,
+        .picker-action {
+            transition: none;
+        }
+        .picker-panel {
+            animation: none;
+        }
+        .picker-day:hover,
+        .picker-slot:hover,
+        .picker-nav:active {
+            transform: none;
+        }
+    }
 </style>

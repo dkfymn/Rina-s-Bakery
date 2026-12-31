@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { canUse3D } from '../lib/device-capabilities';
 import type { FooterDonutConfig } from './footer-scene';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -121,11 +122,18 @@ export function enhanceFooter(footer: HTMLElement): void {
   const sceneCanvas = footer.querySelector<HTMLCanvasElement>(
     '[data-footer-scene]',
   );
-  if (sceneCanvas) {
+  const compactLayout = window.matchMedia(
+    '(max-width: 760px), (max-aspect-ratio: 4/5)',
+  ).matches;
+  if (sceneCanvas && !compactLayout) {
     let sceneStarted = false;
     const startScene = () => {
       if (sceneStarted) return;
       sceneStarted = true;
+      if (!canUse3D()) {
+        footer.removeAttribute('data-footer-3d');
+        return;
+      }
       let parsed: unknown = [];
       try {
         parsed = sceneCanvas.dataset.donuts

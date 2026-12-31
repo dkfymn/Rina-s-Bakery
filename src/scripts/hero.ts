@@ -59,8 +59,16 @@ function mountScrollCursor(hero: HTMLElement) {
 function mountScene(hero: HTMLElement) {
   const canvas = hero.querySelector('canvas')!;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  if (device.connection?.saveData || (device.deviceMemory ?? 8) <= 2 || navigator.hardwareConcurrency <= 2) return;
+  const device = navigator as Navigator & {
+    deviceMemory?: number;
+    connection?: { saveData?: boolean; effectiveType?: string };
+  };
+  if (
+    device.connection?.saveData ||
+    /^(slow-2g|2g|3g)$/.test(device.connection?.effectiveType ?? '') ||
+    (device.deviceMemory ?? 8) <= 2 ||
+    navigator.hardwareConcurrency <= 2
+  ) return;
 
   const controller = new AbortController();
   const { signal } = controller;

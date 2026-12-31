@@ -16,17 +16,22 @@ import SectionDivider from "../components/sections/SectionDivider.astro";
     <script is:inline>
         (() => {
             const root = document.documentElement;
-            if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-            root.dataset.openingIntro = 'pending';
+            if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+                return;
+            root.dataset.openingIntro = "pending";
             root.dataset.openingIntroStarted = String(performance.now());
             window.setTimeout(() => {
                 if (!root.dataset.openingIntro) return;
                 delete root.dataset.openingIntro;
                 delete root.dataset.openingIntroStarted;
-                const intro = document.querySelector('[data-opening-intro-overlay]');
+                const intro = document.querySelector(
+                    "[data-opening-intro-overlay]",
+                );
                 if (intro) intro.hidden = true;
                 window.setTimeout(() => {
-                    document.querySelector('.hero')?.removeAttribute('data-opening-reveal');
+                    document
+                        .querySelector(".hero")
+                        ?.removeAttribute("data-opening-reveal");
                 }, 1400);
             }, 5500);
         })();
@@ -78,6 +83,13 @@ import SectionDivider from "../components/sections/SectionDivider.astro";
         position: relative;
         height: clamp(52px, 5vw, 72px);
         background: #e59a38;
+    }
+
+    /* Reserve room below the process section so the divider wave sits below the
+       sticky panel instead of covering the prev/next controls. */
+    .process-boundary {
+        padding-bottom: clamp(52px, 5vw, 72px);
+        background: #b53d25;
     }
 
     :global(.hero .wave),

@@ -223,6 +223,7 @@ html.rb-dialog-lock {
   line-height: 1.5;
   padding: clamp(56px, 8svh, 96px) clamp(16px, 3vw, 40px) clamp(64px, 9svh, 108px);
   overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .rb-menu *,
@@ -857,6 +858,7 @@ html.rb-dialog-lock {
   overflow: hidden;
   opacity: 0;
   transition: opacity 260ms var(--rb-menu-ease-out);
+  -webkit-tap-highlight-color: transparent;
 }
 
 .rb-dialog[data-theme='terracotta'] {
@@ -922,6 +924,20 @@ html.rb-dialog-lock {
   transform: translate(var(--rb-flip-x, 0px), var(--rb-flip-y, 16px))
     scale(var(--rb-flip-sx, 0.96), var(--rb-flip-sy, 0.96));
   transition-duration: 220ms;
+}
+
+/* Hide the dialog while the striped page-transition overlay covers the page,
+   then reveal the detail dialog as the stripes lift. */
+.rb-dialog[data-covering] {
+  background-color: transparent;
+}
+
+.rb-dialog[data-covering] > :not(.opening-intro) {
+  visibility: hidden;
+}
+
+.rb-dialog[data-covering]::backdrop {
+  background-color: transparent;
 }
 
 
@@ -2614,6 +2630,7 @@ html.rb-dialog-lock {
   .rb-menu-img,
   .rb-menu-cursor,
   .rb-dialog,
+  .rb-dialog::backdrop,
   .rb-dialog-shell,
   .rb-dialog-fallback,
   .rb-dialog-canvas,
@@ -2679,6 +2696,9 @@ html.rb-dialog-lock {
   .rb-menu-card[data-on='true'],
   .rb-menu-card:active,
   .rb-menu-card[data-on='true'] .rb-menu-img,
+  .rb-dialog,
+  .rb-dialog[data-state='open'],
+  .rb-dialog[data-state='closing'],
   .rb-dialog-shell,
   .rb-dialog[data-state='open'] .rb-dialog-shell,
   .rb-dialog[data-state='closing'] .rb-dialog-shell,
@@ -2687,6 +2707,12 @@ html.rb-dialog-lock {
   .rb-detail-deco,
   .rb-related-card:active .rb-related-frame,
   .rb-related-card[data-on='true'] .rb-related-img {
-    transform: none;
-  }
+  transform: none;
+}
+
+.rb-dialog,
+.rb-dialog[data-state='open'],
+.rb-dialog[data-state='closing'] {
+  border-radius: 0;
+}
 }

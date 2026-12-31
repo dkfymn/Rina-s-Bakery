@@ -1,434 +1,838 @@
 ---
-import '@fontsource-variable/dm-sans';
-import '@fontsource-variable/fraunces';
-import bread from '../../assets/images/donat-step-01.webp';
-import glaze from '../../assets/images/donat-step-02.webp';
-import sprinkles from '../../assets/images/donat-step-03.webp';
-import finished from '../../assets/images/donat-step-04.webp';
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/fraunces";
+import bread from "../../assets/images/donat-step-01.webp";
+import glaze from "../../assets/images/donat-step-02.webp";
+import sprinkles from "../../assets/images/donat-step-03.webp";
+import finished from "../../assets/images/donat-step-04.webp";
 
 const steps = [
-  { name: 'Roti', text: 'Adonan dibentuk dan digoreng hingga empuk.', image: bread },
-  { name: 'Selai', text: 'Selai cokelat dioleskan merata di atas donat.', image: glaze },
-  { name: 'Taburan meses', text: 'Meses ditaburkan di atas lapisan cokelat.', image: sprinkles },
-  { name: 'Hasil jadi', text: 'Donat siap disajikan dan dipesan lewat menu.', image: finished },
+    {
+        name: "Roti",
+        text: "Adonan dibentuk dan digoreng hingga empuk.",
+        image: bread,
+    },
+    {
+        name: "Selai",
+        text: "Selai cokelat dioleskan merata di atas donat.",
+        image: glaze,
+    },
+    {
+        name: "Taburan meses",
+        text: "Meses ditaburkan di atas lapisan cokelat.",
+        image: sprinkles,
+    },
+    {
+        name: "Hasil jadi",
+        text: "Donat siap disajikan dan dipesan lewat menu.",
+        image: finished,
+    },
 ];
 
-const titleLines = ['Donat Rina’s,', 'dibuat', 'bertahap.'];
-const finishLabel = 'Donat jadi';
+const titleLines = ["Donat Rina’s,", "dibuat", "bertahap."];
+const finishLabel = "Donat jadi";
 let charIndex = 0;
-const titleChars = titleLines.map((line) => Array.from(line).map((char) => {
-  const index = charIndex++;
-  return { char, space: char === ' ', index, tilt: (index * 17) % 29 - 14 };
-}));
+const titleChars = titleLines.map((line) =>
+    Array.from(line).map((char) => {
+        const index = charIndex++;
+        return {
+            char,
+            space: char === " ",
+            index,
+            tilt: ((index * 17) % 29) - 14,
+        };
+    }),
+);
 const finishChars = Array.from(finishLabel).map((char, index) => ({
-  char, space: char === ' ', index, tilt: (index * 13) % 25 - 12,
+    char,
+    space: char === " ",
+    index,
+    tilt: ((index * 13) % 25) - 12,
 }));
 ---
 
 <section class="process" id="proses" aria-labelledby="process-heading">
-  <div class="panel">
-    <svg class="edge top" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 0H1440V26 Q1340 10 1140 27 T770 27 T390 22 T0 20Z" />
-    </svg>
-    <div class="layout">
-      <div class="intro">
-        <p>Proses pembuatan donat</p>
-        <h2 id="process-heading" aria-label={titleLines.join(' ')}>
-          {titleChars.map((line, lineIndex) => (
-            <>
-              <span class="title-line">
-                {line.map(({ char, space, index, tilt }) => (
-                  <span
-                    class:list={['title-char', { 'title-char--space': space }]}
-                    style={`--char-tilt:${tilt}`}
-                    data-title-char={index}
-                    aria-hidden="true"
-                  >{space ? '\u00A0' : <span class="title-glyph">{char}</span>}</span>
-                ))}
-              </span>
-              {lineIndex < titleChars.length - 1 && <><br />{' '}</>}
-            </>
-          ))}
-        </h2>
-      </div>
-      <div class="steps">
-        <ol>
-          {steps.map(({ name, text, image }, index) => (
-            <li>
-              <span class="number" aria-hidden="true">0{index + 1}</span>
-              <div class="copy">
-                <h3>{name}</h3>
-                <p>{text}</p>
-              </div>
-              <img src={image.src} width="1200" height="900" alt="" loading="lazy" />
-            </li>
-          ))}
-        </ol>
-        <div class="progress" aria-hidden="true"><span></span></div>
-      </div>
-      <div class="stage" aria-hidden="true">
-        <div class="board"></div>
-        <div class="shadow"></div>
-        <img class="poster" src={finished.src} width="1200" height="900" alt="" loading="lazy" />
-        <img class="poster plain" src={bread.src} width="1200" height="900" alt="" loading="lazy" />
-        <canvas></canvas>
-      </div>
-      <div class="finish">
-        <strong>
-          <span class="sr-only">{finishLabel}</span>
-          <span class="title-line title-line--finish" aria-hidden="true">
-            {finishChars.map(({ char, space, index, tilt }) => (
-              <span
-                class:list={['title-char', { 'title-char--space': space }]}
-                style={`--char-tilt:${tilt}`}
-                data-finish-char={index}
-              >{space ? '\u00A0' : char}</span>
-            ))}
-          </span>
-        </strong>
-        <p>Roti empuk, selai cokelat, dan taburan meses.</p>
-        <a href="#menu-donat">Lihat Donat di Menu</a>
-      </div>
+    <div class="panel">
+        <svg
+            class="edge top"
+            viewBox="0 0 1440 48"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+        >
+            <path d="M0 0H1440V26 Q1340 10 1140 27 T770 27 T390 22 T0 20Z" />
+        </svg>
+        <div class="layout">
+            <div class="intro">
+                <p>Proses pembuatan donat</p>
+                <h2 id="process-heading" aria-label={titleLines.join(" ")}>
+                    {titleChars.map((line, lineIndex) => (
+                        <>
+                            <span class="title-line">
+                                {line.map(({ char, space, index, tilt }) => (
+                                    <span
+                                        class:list={[
+                                            "title-char",
+                                            { "title-char--space": space },
+                                        ]}
+                                        style={`--char-tilt:${tilt}`}
+                                        data-title-char={index}
+                                        aria-hidden="true"
+                                    >
+                                        {space ? (
+                                            "\u00A0"
+                                        ) : (
+                                            <span class="title-glyph">
+                                                {char}
+                                            </span>
+                                        )}
+                                    </span>
+                                ))}
+                            </span>
+                            {lineIndex < titleChars.length - 1 && (
+                                <>
+                                    <br />{" "}
+                                </>
+                            )}
+                        </>
+                    ))}
+                </h2>
+            </div>
+            <div class="steps">
+                <ol>
+                    {steps.map(({ name, text, image }, index) => (
+                        <li>
+                            <span class="number" aria-hidden="true">
+                                0{index + 1}
+                            </span>
+                            <div class="copy">
+                                <h3>{name}</h3>
+                                <p>{text}</p>
+                            </div>
+                            <img
+                                src={image.src}
+                                width="1200"
+                                height="900"
+                                alt=""
+                                loading="lazy"
+                            />
+                        </li>
+                    ))}
+                </ol>
+                <div class="progress" aria-hidden="true">
+                    <span></span>
+                </div>
+            </div>
+            <div class="stage" aria-hidden="true">
+                <div class="board"></div>
+                <div class="shadow"></div>
+                <img
+                    class="poster"
+                    src={finished.src}
+                    width="1200"
+                    height="900"
+                    alt=""
+                    loading="lazy"
+                />
+                <img
+                    class="poster plain"
+                    src={bread.src}
+                    width="1200"
+                    height="900"
+                    alt=""
+                    loading="lazy"
+                />
+                <canvas></canvas>
+            </div>
+            <div class="finish">
+                <strong>
+                    <span class="sr-only">{finishLabel}</span>
+                    <span
+                        class="title-line title-line--finish"
+                        aria-hidden="true"
+                    >
+                        {finishChars.map(({ char, space, index, tilt }) => (
+                            <span
+                                class:list={[
+                                    "title-char",
+                                    { "title-char--space": space },
+                                ]}
+                                style={`--char-tilt:${tilt}`}
+                                data-finish-char={index}
+                            >
+                                {space ? "\u00A0" : char}
+                            </span>
+                        ))}
+                    </span>
+                </strong>
+                <p>Roti empuk, selai cokelat, dan taburan meses.</p>
+                <a href="#menu-donat">Lihat Donat di Menu</a>
+            </div>
+        </div>
+        <div class="controls">
+            <button
+                class="arrow"
+                type="button"
+                data-process-prev
+                aria-label="Tahap sebelumnya"
+            >
+                <span aria-hidden="true">←</span>
+            </button>
+            <button
+                class="arrow"
+                type="button"
+                data-process-next
+                aria-label="Tahap berikutnya"
+            >
+                <span aria-hidden="true">→</span>
+            </button>
+        </div>
+        <svg
+            class="edge bottom"
+            viewBox="0 0 1440 48"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+        >
+            <path d="M0 30 Q120 11 360 22 T760 18 T1120 20 T1440 13 V48H0Z" />
+        </svg>
     </div>
-    <svg class="edge bottom" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 30 Q120 11 360 22 T760 18 T1120 20 T1440 13 V48H0Z" />
-    </svg>
-  </div>
 </section>
 
 <script>
-  import { enhanceProcess } from '../../scripts/process';
-  const section = document.getElementById('proses');
-  if (section) enhanceProcess(section);
+    import { enhanceProcess } from "../../scripts/process";
+    const section = document.getElementById("proses");
+    if (section) enhanceProcess(section);
 
-  // Keep hover independent of WebGL and the scroll transform on the outer character.
-  const letters = document.querySelectorAll<HTMLElement>(
-    '#process-heading [data-title-char]:not(.title-char--space)',
-  );
-  letters.forEach(letter => {
-    let reset: number;
-    letter.addEventListener('pointerenter', event => {
-      if (event.pointerType === 'touch') return;
-      if (letter.classList.contains('is-lit')) {
-        window.clearTimeout(reset);
-        // Restart the bounce only when revisiting a highlighted letter.
-        letter.querySelector('.title-glyph')!.getAnimations().forEach(hop => {
-          hop.currentTime = 0;
+    // Keep hover independent of WebGL and the scroll transform on the outer character.
+    const letters = document.querySelectorAll<HTMLElement>(
+        "#process-heading [data-title-char]:not(.title-char--space)",
+    );
+    letters.forEach((letter) => {
+        let reset: number;
+        letter.addEventListener("pointerenter", (event) => {
+            if (event.pointerType === "touch") return;
+            if (letter.classList.contains("is-lit")) {
+                window.clearTimeout(reset);
+                // Restart the bounce only when revisiting a highlighted letter.
+                letter
+                    .querySelector(".title-glyph")!
+                    .getAnimations()
+                    .forEach((hop) => {
+                        hop.currentTime = 0;
+                    });
+            }
+            letter.classList.add("is-lit");
+            reset = window.setTimeout(
+                () => letter.classList.remove("is-lit"),
+                800 + 500,
+            );
         });
-      }
-      letter.classList.add('is-lit');
-      reset = window.setTimeout(() => letter.classList.remove('is-lit'), 800 + 500);
     });
-  });
 </script>
 
 <style>
-  .process {
-    --cream: #fffdf7;
-    --display: 'Fraunces Variable', Georgia, serif;
-    background: #b53d25;
-    color: var(--cream);
-    font-family: 'DM Sans Variable', sans-serif;
-  }
-  .panel {
-    position: relative;
-    display: grid;
-    place-items: center;
-    min-height: 100svh;
-    padding: 8svh 0;
-    box-sizing: border-box;
-    isolation: isolate;
-  }
-  .panel::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: url('../../assets/images/paper.svg');
-    opacity: .08;
-  }
-  .edge { position: absolute; width: 100%; height: clamp(24px, 5svh, 60px); }
-  .top { top: -1px; fill: #461c0f; }
-  .bottom { bottom: -1px; fill: #f6efe0; }
-  .layout {
-    width: min(88%, 143svh, 1600px);
-    display: grid;
-    grid-template-columns: 44% 54%;
-    column-gap: 2%;
-    grid-template-areas: 'intro stage' 'steps stage' 'steps finish';
-    align-items: end;
-    container-type: inline-size;
-  }
-  h2, h3, p, ol { margin: 0; }
-  .intro { grid-area: intro; align-self: start; }
-  .intro p {
-    text-transform: uppercase;
-    font-weight: 800;
-    font-size: clamp(.75rem, 1.21cqw, 1.25rem);
-    letter-spacing: .09em;
-    margin-bottom: 1cqw;
-  }
-  h2, h3, strong {
-    text-transform: uppercase;
-    font-family: var(--display);
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -.035em;
-  }
-  h2 { font-size: 5.22cqw; line-height: .99; }
-  .title-line {
-    display: inline-block;
-    white-space: nowrap;
-    padding: .14em .08em .12em;
-    margin: -.14em -.08em -.12em;
-    overflow: hidden;
-  }
-  .title-char { display: inline-block; transform-origin: 50% 85%; }
-  .title-char--space { pointer-events: none; }
-  .title-glyph { display: inline-block; pointer-events: none; }
-  .title-char.is-lit { color: #e59a38; }
-
-  @media (prefers-reduced-motion: no-preference) {
-    [data-title-char] { transition: color 360ms ease; }
-    .is-lit .title-glyph { animation: title-hop 800ms cubic-bezier(.37, 0, .63, 1) both; }
-  }
-
-  @keyframes title-hop {
-    0%, 100% { transform: translateY(0); }
-    32% { transform: translateY(-.18em); }
-    60% { transform: translateY(.015em); }
-    80% { transform: translateY(-.02em); }
-  }
-
-  .steps { grid-area: steps; position: relative; }
-  ol {
-    list-style: none;
-    padding: 2.8cqw 0 0;
-    display: grid;
-    gap: 1.7cqw;
-  }
-  li { display: grid; grid-template-columns: 4.5cqw 1fr auto; align-items: start; }
-  li img { width: 7cqw; height: auto; align-self: center; }
-  .number { font-size: clamp(.875rem, 1.53cqw, 1.5rem); font-weight: 800; font-variant-numeric: tabular-nums; }
-  h3 { font-size: clamp(1.35rem, 2.72cqw, 2.8rem); }
-  li p { font-size: clamp(.875rem, 1.32cqw, 1.3rem); line-height: 1.3; margin-top: .35em; }
-  .progress {
-    display: none;
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1.1cqw;
-    height: 2px;
-    border-radius: 999px;
-    background: #fffdf738;
-    overflow: hidden;
-    pointer-events: none;
-  }
-  .progress span {
-    display: block;
-    width: 100%;
-    height: 100%;
-    background: var(--cream);
-    transform: scaleX(var(--progress, 0));
-    transform-origin: left center;
-  }
-  .stage {
-    grid-area: stage;
-    position: relative;
-    aspect-ratio: 3 / 2;
-    width: 100%;
-    pointer-events: none;
-  }
-  .stage::before, .shadow {
-    position: absolute;
-    background: radial-gradient(ellipse, #2d0e06b3, transparent 70%);
-    width: 98%;
-    height: 13%;
-    left: 1%;
-    bottom: -4%;
-  }
-  .stage::before { content: ''; }
-  .board {
-    position: absolute;
-    inset: 64% 0 6%;
-    background: url('../../assets/images/donat-board.svg') center / 100% 100% no-repeat;
-  }
-  .shadow {
-    width: 69%;
-    left: 15.5%;
-    bottom: 14%;
-    transform: scale(var(--contact, 1));
-    opacity: var(--contact, 1);
-  }
-  canvas, .poster { position: absolute; width: 100%; height: 100%; inset: 0; }
-  .poster { object-fit: contain; transform: translateY(5%); }
-  .plain { display: none; transform: translateY(-8%); }
-  canvas { visibility: hidden; opacity: 0; }
-  strong {
-    position: absolute;
-    top: -1.3cqw;
-    right: 1%;
-    font-size: 5cqw;
-    text-shadow: 0 .05em .18em #3a190a99;
-  }
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .title-line--finish { padding: .16em .14em .26em; margin: -.16em -.14em -.22em; }
-  .finish {
-    grid-area: finish;
-    position: relative;
-    text-align: right;
-    padding-top: 2.1cqw;
-    --finish-shift: 3.44cqw;
-  }
-  .finish > p, .finish > a { position: relative; top: var(--finish-shift, 0px); }
-  .finish p { font-size: clamp(.94rem, 1.6cqw, 1.6rem); }
-  a {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    display: inline-block;
-    box-sizing: border-box;
-    border: 1.5px solid #fffdf78c;
-    background: transparent;
-    color: var(--cream);
-    font-size: clamp(.9rem, 1.45cqw, 1.4rem);
-    font-weight: 750;
-    text-decoration: none;
-    padding: .85em 1.6em;
-    border-radius: 3em;
-    margin-top: 1em;
-  }
-  a::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: #e59a38;
-    clip-path: circle(0% at 50% 100%);
-    pointer-events: none;
-  }
-  a:focus-visible { outline: 3px solid #ffdf64; outline-offset: 5px; }
-
-  @media (prefers-reduced-motion: no-preference) {
-    [data-animated] .panel { position: sticky; top: 0; }
-    [data-animated]::after { content: ''; display: block; height: 280svh; }
-    [data-animated] li img, [data-animated] .poster:not(.plain) { display: none; }
-    [data-animated] .plain { display: block; opacity: 1; transition: opacity 500ms ease, transform 500ms ease; }
-    [data-animated] canvas {
-      visibility: visible;
-      transition: opacity 900ms cubic-bezier(.215, .61, .355, 1);
+    .process {
+        --cream: #fffdf7;
+        --display: "Fraunces Variable", Georgia, serif;
+        background: #b53d25;
+        color: var(--cream);
+        font-family: "DM Sans Variable", sans-serif;
     }
-    [data-animated][data-ready] canvas { opacity: 1; }
-    [data-animated][data-ready] .plain { opacity: 0; transform: translateY(-8%) scale(1.015); }
-    [data-animated] h3 { color: #ffdcc5; }
-    li { transition: transform 700ms cubic-bezier(.22, 1, .36, 1); }
-    [data-animated] li[aria-current] { transform: translateX(clamp(4px, .75cqw, 11px)); }
-    li h3, .number { transition: color 420ms ease; }
-    [data-animated] li .copy {
-      opacity: .86;
-      transform: translateY(.12em);
-      transition: opacity 700ms cubic-bezier(.22, 1, .36, 1), transform 700ms cubic-bezier(.22, 1, .36, 1);
+    .panel {
+        position: relative;
+        display: grid;
+        place-items: center;
+        min-height: 100svh;
+        padding: 8svh 0;
+        box-sizing: border-box;
+        isolation: isolate;
     }
-    [data-animated] li[aria-current] .copy {
-      opacity: 1;
-      transform: translateY(0);
-      transition-delay: 60ms;
+    /* Same total padding, shifted up to leave room for the arrow controls. */
+    [data-animated] .panel {
+        padding-top: 4svh;
+        padding-bottom: 12svh;
     }
-    li[aria-current] h3 { color: var(--cream); }
-    li[aria-current] .number { color: #ffed80; }
-    [data-animated] .progress { display: block; }
-    [data-animated] .board { transform: translateY(calc(var(--impact, 0) * .45cqw)); }
-    [data-animated] .shadow { transform: scale(calc(var(--contact, 1) + var(--impact, 0) * .04)); }
-    [data-animated] .title-char {
-      opacity: clamp(0, var(--char, 0), 1);
-      transform: translateY(calc((1 - var(--char, 0)) * 118%))
-        rotate(calc((1 - var(--char, 0)) * var(--char-tilt, 0) * 1deg));
+    .panel::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: url("../../assets/images/paper.svg");
+        opacity: 0.08;
     }
-    [data-animated] .finish > p {
-      opacity: var(--caption, 0);
-      transform: translateY(calc((1 - var(--caption, 0)) * .8rem));
+    .edge {
+        position: absolute;
+        width: 100%;
+        height: clamp(24px, 5svh, 60px);
     }
-    [data-animated] .finish > a {
-      opacity: var(--cta, 0);
-      transform: translateY(calc((1 - var(--cta, 0)) * 1rem));
+    .top {
+        top: -1px;
+        fill: #461c0f;
     }
-    [data-animated] .finish:focus-within > p,
-    [data-animated] .finish:focus-within > a { opacity: 1; transform: none; }
-    [data-animated]:not([data-finished]) .finish { pointer-events: none; }
-    a::before { transition: clip-path 900ms cubic-bezier(.4, 0, .2, 1); }
-    a { transition: border-color 300ms ease, color 300ms ease; }
-    a:focus-visible, a:active { border-color: #e59a38; color: #3a2213; }
-    a:focus-visible::before, a:active::before { clip-path: circle(150% at 50% 100%); }
-  }
-
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    a:hover { border-color: #e59a38; color: #3a2213; }
-    a:hover::before { clip-path: circle(150% at 50% 100%); }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    a::before { display: none; }
-    a:focus-visible, a:active { border-color: #e59a38; background: #e59a38; color: #3a2213; }
-  }
-
-  @media (hover: hover) and (prefers-reduced-motion: reduce) {
-    a:hover { border-color: #e59a38; background: #e59a38; color: #3a2213; }
-  }
-
-  @media (prefers-reduced-motion: no-preference) and (max-width: 760px),
-    (prefers-reduced-motion: no-preference) and (max-aspect-ratio: 4/5) {
-    [data-animated] .intro {
-      opacity: calc(1 - .2 * clamp(0, (var(--progress, 0) - .06) * 2.2, 1));
+    .bottom {
+        bottom: -1px;
+        fill: #f6efe0;
     }
-  }
-
-  @media (max-width: 760px), (max-aspect-ratio: 4/5) {
-    .panel { padding: 3svh 0; }
     .layout {
-      --stage-width: min(94%, 47svh);
-      position: relative;
-      width: min(89%, max(300px, 57svh), 560px);
-      grid-template-columns: 100%;
-      grid-template-areas: 'intro' 'stage' 'steps' 'finish';
+        width: min(88%, 143svh, 1600px);
+        display: grid;
+        grid-template-columns: 44% 54%;
+        column-gap: 2%;
+        grid-template-areas: "intro stage" "steps stage" "steps finish";
+        align-items: end;
+        container-type: inline-size;
     }
-    .intro, .finish { text-align: center; }
-    .intro p { font-size: .7rem; margin-bottom: 2cqw; }
-    h2 { font-size: clamp(1.5rem, 4.8svh, 9cqw); }
-    h2 br { display: none; }
-    .stage { width: var(--stage-width); justify-self: center; }
-    .finish { padding-top: 3.2svh; --finish-shift: 0px; }
+    h2,
+    h3,
+    p,
+    ol {
+        margin: 0;
+    }
+    .intro {
+        grid-area: intro;
+        align-self: start;
+    }
+    .intro p {
+        text-transform: uppercase;
+        font-weight: 800;
+        font-size: clamp(0.75rem, 1.21cqw, 1.25rem);
+        letter-spacing: 0.09em;
+        margin-bottom: 1cqw;
+    }
+    h2,
+    h3,
     strong {
-      position: static;
-      display: block;
-      margin-bottom: .8svh;
-      font-size: clamp(1.1rem, 4svh, 8cqw);
+        text-transform: uppercase;
+        font-family: var(--display);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.035em;
     }
-    ol { gap: 1.55svh; padding-top: 2svh; }
-    .progress { bottom: -1.1svh; }
-    li { grid-template-columns: 10cqw 1fr auto; }
-    li img { width: 14cqw; }
-    h3 { font-size: clamp(1.05rem, 5.2cqw, 1.42rem); }
-    li p { font-size: .82rem; margin-top: .2em; }
-    .finish p { font-size: .85rem; }
-    a { margin-top: .65em; }
-  }
-  @media (max-width: 760px) and (max-height: 740px) {
-    .layout { --stage-width: min(92%, 39svh); }
-    ol { padding-top: 1svh; gap: 1.1svh; }
-  }
-  @media (max-width: 760px) and (max-height: 700px) {
-    .finish p { display: none; }
-    a { margin-top: 0; }
-  }
-  @media (max-width: 760px) and (max-height: 600px) {
-    .panel { padding: 4svh 0; }
-    .layout { --stage-width: min(92%, 35svh); }
-  }
+    h2 {
+        font-size: 5.22cqw;
+        line-height: 0.99;
+    }
+    .title-line {
+        display: inline-block;
+        white-space: nowrap;
+        padding: 0.14em 0.08em 0.12em;
+        margin: -0.14em -0.08em -0.12em;
+        overflow: hidden;
+    }
+    .title-char {
+        display: inline-block;
+        transform-origin: 50% 85%;
+    }
+    .title-char--space {
+        pointer-events: none;
+    }
+    .title-glyph {
+        display: inline-block;
+        pointer-events: none;
+    }
+    .title-char.is-lit {
+        color: #e59a38;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        [data-title-char] {
+            transition: color 360ms ease;
+        }
+        .is-lit .title-glyph {
+            animation: title-hop 800ms cubic-bezier(0.37, 0, 0.63, 1) both;
+        }
+    }
+
+    @keyframes title-hop {
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+        32% {
+            transform: translateY(-0.18em);
+        }
+        60% {
+            transform: translateY(0.015em);
+        }
+        80% {
+            transform: translateY(-0.02em);
+        }
+    }
+
+    .steps {
+        grid-area: steps;
+        position: relative;
+    }
+    ol {
+        list-style: none;
+        padding: 2.8cqw 0 0;
+        display: grid;
+        gap: 1.7cqw;
+    }
+    li {
+        display: grid;
+        grid-template-columns: 4.5cqw 1fr auto;
+        align-items: start;
+    }
+    li img {
+        width: 7cqw;
+        height: auto;
+        align-self: center;
+    }
+    .number {
+        font-size: clamp(0.875rem, 1.53cqw, 1.5rem);
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+    h3 {
+        font-size: clamp(1.35rem, 2.72cqw, 2.8rem);
+    }
+    li p {
+        font-size: clamp(0.875rem, 1.32cqw, 1.3rem);
+        line-height: 1.3;
+        margin-top: 0.35em;
+    }
+    .progress {
+        display: none;
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -1.1cqw;
+        height: 2px;
+        border-radius: 999px;
+        background: #fffdf738;
+        overflow: hidden;
+        pointer-events: none;
+    }
+    .progress span {
+        display: block;
+        width: 100%;
+        height: 100%;
+        background: var(--cream);
+        transform: scaleX(var(--progress, 0));
+        transform-origin: left center;
+    }
+    .stage {
+        grid-area: stage;
+        position: relative;
+        aspect-ratio: 3 / 2;
+        width: 100%;
+        pointer-events: none;
+    }
+    .stage::before,
+    .shadow {
+        position: absolute;
+        background: radial-gradient(ellipse, #2d0e06b3, transparent 70%);
+        width: 98%;
+        height: 13%;
+        left: 1%;
+        bottom: -4%;
+    }
+    .stage::before {
+        content: "";
+    }
+    .board {
+        position: absolute;
+        inset: 64% 0 6%;
+        background: url("../../assets/images/donat-board.svg") center / 100%
+            100% no-repeat;
+    }
+    .shadow {
+        width: 69%;
+        left: 15.5%;
+        bottom: 14%;
+        transform: scale(var(--contact, 1));
+        opacity: var(--contact, 1);
+    }
+    canvas,
+    .poster {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        inset: 0;
+    }
+    .poster {
+        object-fit: contain;
+        transform: translateY(5%);
+    }
+    .plain {
+        display: none;
+        transform: translateY(-8%);
+    }
+    canvas {
+        visibility: hidden;
+        opacity: 0;
+    }
+    strong {
+        position: absolute;
+        top: -1.3cqw;
+        right: 1%;
+        font-size: 5cqw;
+        text-shadow: 0 0.05em 0.18em #3a190a99;
+    }
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .title-line--finish {
+        padding: 0.16em 0.14em 0.26em;
+        margin: -0.16em -0.14em -0.22em;
+    }
+    .finish {
+        grid-area: finish;
+        position: relative;
+        text-align: right;
+        padding-top: 2.1cqw;
+        --finish-shift: 3.44cqw;
+    }
+    .finish > p,
+    .finish > a {
+        position: relative;
+        top: var(--finish-shift, 0px);
+    }
+    .finish p {
+        font-size: clamp(0.94rem, 1.6cqw, 1.6rem);
+    }
+    a {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        display: inline-block;
+        box-sizing: border-box;
+        border: 1.5px solid #fffdf78c;
+        background: transparent;
+        color: var(--cream);
+        font-size: clamp(0.9rem, 1.45cqw, 1.4rem);
+        font-weight: 750;
+        text-decoration: none;
+        padding: 0.85em 1.6em;
+        border-radius: 3em;
+        margin-top: 1em;
+    }
+    a::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: #e59a38;
+        clip-path: circle(0% at 50% 100%);
+        pointer-events: none;
+    }
+    a:focus-visible {
+        outline: 3px solid #ffdf64;
+        outline-offset: 5px;
+    }
+    .controls {
+        display: none;
+        position: absolute;
+        right: 32px;
+        bottom: 16px;
+        z-index: 4;
+        gap: 8px;
+    }
+    [data-animated] .controls {
+        display: flex;
+    }
+    .arrow {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 2px solid var(--cream);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--cream);
+        font-family: inherit;
+        font-size: 1.125rem;
+        font-weight: 600;
+        line-height: 1;
+        cursor: pointer;
+        transition:
+            transform 300ms ease-out,
+            opacity 300ms ease-out,
+            background-color 300ms ease-out,
+            border-color 300ms ease-out,
+            color 300ms ease-out;
+    }
+    .arrow:hover:not(:disabled),
+    .arrow:focus-visible:not(:disabled) {
+        background: #e59a38;
+        border-color: #e59a38;
+        color: #3a2213;
+    }
+    .arrow:active:not(:disabled) {
+        transform: scale(0.92);
+    }
+    .arrow:focus-visible {
+        outline: 3px solid #ffdf64;
+        outline-offset: 5px;
+    }
+    .arrow:disabled {
+        opacity: 0.3;
+        pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        [data-animated] .panel {
+            position: sticky;
+            top: 0;
+        }
+        [data-animated]::after {
+            content: "";
+            display: block;
+            height: 280svh;
+        }
+        [data-animated] li img,
+        [data-animated] .poster:not(.plain) {
+            display: none;
+        }
+        [data-animated] .plain {
+            display: block;
+            opacity: 1;
+            transition:
+                opacity 500ms ease,
+                transform 500ms ease;
+        }
+        [data-animated] canvas {
+            visibility: visible;
+            transition: opacity 900ms cubic-bezier(0.215, 0.61, 0.355, 1);
+        }
+        [data-animated][data-ready] canvas {
+            opacity: 1;
+        }
+        [data-animated][data-ready] .plain {
+            opacity: 0;
+            transform: translateY(-8%) scale(1.015);
+        }
+        [data-animated] h3 {
+            color: #ffdcc5;
+        }
+        li {
+            transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        [data-animated] li[aria-current] {
+            transform: translateX(clamp(4px, 0.75cqw, 11px));
+        }
+        li h3,
+        .number {
+            transition: color 420ms ease;
+        }
+        [data-animated] li .copy {
+            opacity: 0.86;
+            transform: translateY(0.12em);
+            transition:
+                opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+                transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        [data-animated] li[aria-current] .copy {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: 60ms;
+        }
+        li[aria-current] h3 {
+            color: var(--cream);
+        }
+        li[aria-current] .number {
+            color: #ffed80;
+        }
+        [data-animated] .progress {
+            display: block;
+        }
+        [data-animated] .board {
+            transform: translateY(calc(var(--impact, 0) * 0.45cqw));
+        }
+        [data-animated] .shadow {
+            transform: scale(calc(var(--contact, 1) + var(--impact, 0) * 0.04));
+        }
+        [data-animated] .title-char {
+            opacity: clamp(0, var(--char, 0), 1);
+            transform: translateY(calc((1 - var(--char, 0)) * 118%))
+                rotate(calc((1 - var(--char, 0)) * var(--char-tilt, 0) * 1deg));
+        }
+        [data-animated] .finish > p {
+            opacity: var(--caption, 0);
+            transform: translateY(calc((1 - var(--caption, 0)) * 0.8rem));
+        }
+        [data-animated] .finish > a {
+            opacity: var(--cta, 0);
+            transform: translateY(calc((1 - var(--cta, 0)) * 1rem));
+        }
+        [data-animated] .finish:focus-within > p,
+        [data-animated] .finish:focus-within > a {
+            opacity: 1;
+            transform: none;
+        }
+        [data-animated]:not([data-finished]) .finish {
+            pointer-events: none;
+        }
+        a::before {
+            transition: clip-path 900ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        a {
+            transition:
+                border-color 300ms ease,
+                color 300ms ease;
+        }
+        a:focus-visible,
+        a:active {
+            border-color: #e59a38;
+            color: #3a2213;
+        }
+        a:focus-visible::before,
+        a:active::before {
+            clip-path: circle(150% at 50% 100%);
+        }
+    }
+
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        a:hover {
+            border-color: #e59a38;
+            color: #3a2213;
+        }
+        a:hover::before {
+            clip-path: circle(150% at 50% 100%);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        a::before {
+            display: none;
+        }
+        a:focus-visible,
+        a:active {
+            border-color: #e59a38;
+            background: #e59a38;
+            color: #3a2213;
+        }
+        .arrow {
+            transition: none;
+        }
+    }
+
+    @media (hover: hover) and (prefers-reduced-motion: reduce) {
+        a:hover {
+            border-color: #e59a38;
+            background: #e59a38;
+            color: #3a2213;
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) and (max-width: 760px),
+        (prefers-reduced-motion: no-preference) and (max-aspect-ratio: 4/5) {
+        [data-animated] .intro {
+            opacity: calc(
+                1 - 0.2 * clamp(0, (var(--progress, 0) - 0.06) * 2.2, 1)
+            );
+        }
+    }
+
+    @media (max-width: 760px), (max-aspect-ratio: 4/5) {
+        .panel {
+            padding: 3svh 0;
+        }
+        [data-animated] .panel {
+            padding-top: 0;
+            padding-bottom: 6svh;
+        }
+        .controls {
+            right: 20px;
+            bottom: 8px;
+        }
+        .layout {
+            --stage-width: min(94%, 47svh);
+            position: relative;
+            width: min(89%, max(300px, 57svh), 560px);
+            grid-template-columns: 100%;
+            grid-template-areas: "intro" "stage" "steps" "finish";
+        }
+        .intro,
+        .finish {
+            text-align: center;
+        }
+        .intro p {
+            font-size: 0.7rem;
+            margin-bottom: 2cqw;
+        }
+        h2 {
+            font-size: clamp(1.5rem, 4.8svh, 9cqw);
+        }
+        h2 br {
+            display: none;
+        }
+        .stage {
+            width: var(--stage-width);
+            justify-self: center;
+        }
+        .finish {
+            padding-top: 3.2svh;
+            --finish-shift: 0px;
+        }
+        strong {
+            position: static;
+            display: block;
+            margin-bottom: 0.8svh;
+            font-size: clamp(1.1rem, 4svh, 8cqw);
+        }
+        ol {
+            gap: 1.55svh;
+            padding-top: 2svh;
+        }
+        .progress {
+            bottom: -1.1svh;
+        }
+        li {
+            grid-template-columns: 10cqw 1fr auto;
+        }
+        li img {
+            width: 14cqw;
+        }
+        h3 {
+            font-size: clamp(1.05rem, 5.2cqw, 1.42rem);
+        }
+        li p {
+            font-size: 0.82rem;
+            margin-top: 0.2em;
+        }
+        .finish p {
+            font-size: 0.85rem;
+        }
+        a {
+            margin-top: 0.65em;
+        }
+    }
+    @media (max-width: 340px) {
+        .controls {
+            right: 12px;
+            flex-direction: column;
+        }
+    }
+    @media (max-width: 760px) and (max-height: 740px) {
+        .layout {
+            --stage-width: min(92%, 39svh);
+        }
+        ol {
+            padding-top: 1svh;
+            gap: 1.1svh;
+        }
+    }
+    @media (max-width: 760px) and (max-height: 700px) {
+        .finish p {
+            display: none;
+        }
+        a {
+            margin-top: 0;
+        }
+    }
+    @media (max-width: 760px) and (max-height: 600px) {
+        .panel {
+            padding: 4svh 0;
+        }
+        .layout {
+            --stage-width: min(92%, 35svh);
+        }
+    }
 </style>

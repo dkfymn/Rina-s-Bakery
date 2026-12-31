@@ -1,19 +1,55 @@
 import type { createProcessScene } from './process-scene';
-import { processTitleReveal, titleCharProgress } from './process-motion';
+import {
+  PROCESS_STEPS, processStep, processStepProgress, processTitleReveal, titleCharProgress,
+} from './process-motion';
 
 export function enhanceProcess(section: HTMLElement) {
   const panel = section.querySelector<HTMLElement>('.panel')!;
   const canvas = panel.querySelector('canvas')!;
   const titleChars = [...section.querySelectorAll<HTMLElement>('[data-title-char]')];
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  if (device.connection?.saveData || (device.deviceMemory ?? 8) <= 2 || device.hardwareConcurrency <= 2) return;
+  const device = navigator as Navigator & {
+    deviceMemory?: number;
+    connection?: { saveData?: boolean; effectiveType?: string };
+  };
+  if (
+    device.connection?.saveData ||
+    /^(slow-2g|2g|3g)$/.test(device.connection?.effectiveType ?? '') ||
+    (device.deviceMemory ?? 8) <= 2 ||
+    device.hardwareConcurrency <= 2
+  ) return;
 
   const events = new AbortController();
   const { signal } = events;
+  const prevButton = section.querySelector<HTMLButtonElement>('[data-process-prev]');
+  const nextButton = section.querySelector<HTMLButtonElement>('[data-process-next]');
+  // Load the scene only once the section is mostly in view, not at the first pixel.
+  const LOAD_RATIO = .15;
   let visible = false;
+  let near = false;
   let loading = false;
   let scene: Awaited<ReturnType<typeof createProcessScene>> | undefined;
+
+  function scrollProgress() {
+    const travel = section.offsetHeight - window.innerHeight;
+    if (travel <= 0) return 0;
+    return Math.min(1, Math.max(0, -section.getBoundingClientRect().top / travel));
+  }
+
+  function updateControls() {
+    const step = processStep(scrollProgress());
+    if (prevButton) prevButton.disabled = step === 0;
+    if (nextButton) nextButton.disabled = step === PROCESS_STEPS - 1;
+  }
+
+  function goToStep(step: number) {
+    const target = Math.min(PROCESS_STEPS - 1, Math.max(0, step));
+    const travel = Math.max(0, section.offsetHeight - window.innerHeight);
+    window.scrollTo({
+      top: section.getBoundingClientRect().top + window.scrollY + processStepProgress(target) * travel,
+      behavior: motion.matches ? 'auto' : 'smooth',
+    });
+  }
 
   function updateTitle() {
     if (!section.hasAttribute('data-animated')) return;
@@ -42,6 +78,7 @@ export function enhanceProcess(section: HTMLElement) {
 
   async function update() {
     if (signal.aborted) return;
+    updateControls();
     if (motion.matches || panel.offsetHeight > window.innerHeight + 1) return reset();
     // Set the distance before the hero's #menu link can start scrolling.
     // Only the layout is prepared offscreen, never the WebGL renderer.
@@ -56,7 +93,7 @@ export function enhanceProcess(section: HTMLElement) {
       section.dataset.ready = '';
       return;
     }
-    if (loading) return;
+    if (!near || loading) return;
     loading = true;
     try {
       const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
@@ -72,18 +109,25 @@ export function enhanceProcess(section: HTMLElement) {
   }
 
   const visibility = new IntersectionObserver(([entry]) => {
-    // Before the hero loads the two sections touch at the viewport edge.
-    visible = entry.intersectionRatio >= .001;
+    visible = entry.isIntersecting;
+    near = entry.intersectionRatio >= LOAD_RATIO;
     update();
-  }, { threshold: .001 });
+  }, { threshold: [0, LOAD_RATIO] });
   const resize = new ResizeObserver(update);
   const removal = new MutationObserver(() => {
     if (!section.isConnected) stop();
   });
   visibility.observe(section);
+  prevButton?.addEventListener('click', () => {
+    goToStep(processStep(scrollProgress()) - 1);
+  }, { signal });
+  nextButton?.addEventListener('click', () => {
+    goToStep(processStep(scrollProgress()) + 1);
+  }, { signal });
   window.addEventListener('scroll', () => {
     if (visible && !section.hasAttribute('data-animated')) update();
     updateTitle();
+    updateControls();
   }, { passive: true, signal });
   resize.observe(panel);
   removal.observe(document.body, { childList: true, subtree: true });

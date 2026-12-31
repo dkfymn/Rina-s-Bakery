@@ -231,14 +231,24 @@ const decorItems = donuts.map((donut) => ({
                                     {Array.from(item.label).map(
                                         (char, index) => (
                                             <span
-                                                class="site-footer__nav-char"
+                                                class:list={[
+                                                    "site-footer__nav-char",
+                                                    {
+                                                        "site-footer__nav-char--space":
+                                                            char === " ",
+                                                    },
+                                                ]}
                                                 style={`--i:${index}`}
                                             >
                                                 <span class="site-footer__nav-char-base">
-                                                    {char}
+                                                    {char === " "
+                                                        ? "\u00A0"
+                                                        : char}
                                                 </span>
                                                 <span class="site-footer__nav-char-roll">
-                                                    {char}
+                                                    {char === " "
+                                                        ? "\u00A0"
+                                                        : char}
                                                 </span>
                                             </span>
                                         ),

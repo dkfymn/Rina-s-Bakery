@@ -18,9 +18,14 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { formatMenuPrice, type MenuItem } from '../data/menu';
+import { canUse3D } from '../lib/device-capabilities';
 import { createFloatingCursor } from './floating-cursor';
 import type { DetailSceneController } from './menu-detail-scene';
-import { runDialogCoveredAction } from './page-transition';
+import {
+  runDialogCoveredAction,
+  runDialogOpenTransition,
+  runDialogSwapTransition,
+} from './page-transition';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -323,10 +328,11 @@ function renderDialogMedia(
   container: HTMLElement,
   item: MenuPayloadItem,
   placeholderTemplate: HTMLTemplateElement | null,
+  immediateSrc?: string,
 ): void {
   if (item.image) {
     const img = document.createElement('img');
-    img.src = item.image;
+    img.src = immediateSrc || item.image;
     img.alt = item.imageAlt ?? `Foto ${item.name} dari Rina's Bakery`;
     img.width = 720;
     img.height = 720;
@@ -336,35 +342,26 @@ function renderDialogMedia(
       renderPlaceholder(container, item.name, placeholderTemplate);
     });
     container.replaceChildren(img);
+
+    if (immediateSrc && immediateSrc !== item.image) {
+      // Keep the loaded card photo on screen, then swap to the sharper source
+      // once it is fully decoded so the product never disappears mid-transition.
+      const full = new Image();
+      full.decoding = 'async';
+      full.addEventListener('load', () => {
+        if (!img.isConnected) return;
+        const swap = () => {
+          if (img.isConnected) img.src = item.image;
+        };
+        full.decode().then(swap).catch(swap);
+      });
+      full.src = item.image;
+    }
     return;
   }
-
   renderPlaceholder(container, item.name, placeholderTemplate);
 }
 
-function setFlipOriginFromCard(shell: HTMLElement, trigger: HTMLButtonElement): void {
-  const card = trigger.closest<HTMLElement>('[data-menu-card]');
-  if (!card) {
-    shell.style.removeProperty('--rb-flip-x');
-    shell.style.removeProperty('--rb-flip-y');
-    shell.style.removeProperty('--rb-flip-sx');
-    shell.style.removeProperty('--rb-flip-sy');
-    return;
-  }
-
-  const cardRect = card.getBoundingClientRect();
-  const vw = window.innerWidth || 1;
-  const vh = window.innerHeight || 1;
-  const dx = cardRect.left + cardRect.width / 2 - vw / 2;
-  const dy = cardRect.top + cardRect.height / 2 - vh / 2;
-  const sx = Math.min(0.96, Math.max(0.75, cardRect.width / Math.min(vw, 1360)));
-  const sy = Math.min(0.96, Math.max(0.75, cardRect.height / vh));
-
-  shell.style.setProperty('--rb-flip-x', `${Math.round(dx * 0.25)}px`);
-  shell.style.setProperty('--rb-flip-y', `${Math.round(dy * 0.25)}px`);
-  shell.style.setProperty('--rb-flip-sx', sx.toFixed(3));
-  shell.style.setProperty('--rb-flip-sy', sy.toFixed(3));
-}
 
 function attachCharHover(
   root: HTMLElement,
@@ -740,9 +737,7 @@ export function initMenuCatalog(): void {
   const mediaContainer = dialog.querySelector<HTMLElement>('[data-dialog-media]');
   const canvasEl = dialog.querySelector<HTMLCanvasElement>('[data-dialog-canvas]');
   const loaderEl = dialog.querySelector<HTMLElement>('[data-dialog-loader]');
-  const loaderPhotoEl = dialog.querySelector<HTMLImageElement>('[data-loader-photo]');
-  const loaderTextEl = dialog.querySelector<HTMLElement>('[data-loader-text]');
-  const loaderBarEl = dialog.querySelector<HTMLElement>('[data-loader-bar]');
+
   const modelNoteEl = dialog.querySelector<HTMLElement>('[data-dialog-3d-note]');
   const statusBadge = dialog.querySelector<HTMLElement>('[data-dialog-status]');
   const titleEl = dialog.querySelector<HTMLElement>('[data-dialog-title]');
@@ -797,6 +792,7 @@ export function initMenuCatalog(): void {
   );
 
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const compactLayoutQuery = window.matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5)');
   let activeTrigger: HTMLButtonElement | null = null;
   let activeItemId = '';
   let savedScrollY = 0;
@@ -807,6 +803,7 @@ export function initMenuCatalog(): void {
   let scrollRafId = 0;
   let loaderHideTimer = 0;
   let loadToken = 0;
+  let settle3DLoad: (() => void) | null = null;
   let activeScene: DetailSceneController | null = null;
   let is3DActive = false;
 
@@ -878,7 +875,7 @@ export function initMenuCatalog(): void {
 
   const hideLoader = () => {
     window.clearTimeout(loaderHideTimer);
-    if (!loaderEl) {
+    if (!loaderEl || loaderEl.hidden) {
       return;
     }
     loaderEl.dataset.state = 'exiting';
@@ -892,6 +889,8 @@ export function initMenuCatalog(): void {
 
   const reset3DState = (itemName = 'produk') => {
     loadToken += 1;
+    settle3DLoad?.();
+    settle3DLoad = null;
     window.clearTimeout(loaderHideTimer);
     is3DActive = false;
     activeScene?.dispose();
@@ -960,112 +959,106 @@ export function initMenuCatalog(): void {
     }
   };
 
-  const mountProduct3D = async (item: MenuPayloadItem) => {
+  const mountProduct3D = (item: MenuPayloadItem): Promise<void> => {
     reset3DState(item.name);
     scrollEl.focus({ preventScroll: true });
     const token = loadToken;
 
     if (!canvasEl || !item.modelUrl || reducedMotionQuery.matches) {
-      return;
+      return Promise.resolve();
     }
 
-    if (loaderEl) {
-      delete loaderEl.dataset.state;
-      loaderEl.hidden = false;
-      if (loaderPhotoEl) {
-        if (item.image) {
-          loaderPhotoEl.src = item.image;
-          loaderPhotoEl.hidden = false;
-        } else {
-          loaderPhotoEl.hidden = true;
-        }
-      }
-      if (loaderTextEl) {
-        loaderTextEl.textContent = `Menyiapkan ${item.name}...`;
-      }
-      if (loaderBarEl) {
-        loaderBarEl.dataset.indeterminate = 'true';
-        loaderBarEl.style.removeProperty('--rb-load-pct');
-      }
-    }
-
-    try {
-      const mod = await import('./menu-detail-scene');
-      if (token !== loadToken || !dialog.open) {
-        return;
-      }
-
-      if (!mod.canUse3D()) {
-        hideLoader();
-        showFallbackNote(
-          'Tampilan foto statis aktif untuk menjaga kelancaran perangkat.',
-        );
-        scrollEl.focus({ preventScroll: true });
-        return;
-      }
-
-      const controller = mod.createDetailScene({
-        canvas: canvasEl,
-        modelUrl: item.modelUrl,
-        onProgress: ({ loaded, total, computable }) => {
-          if (token !== loadToken) {
-            return;
-          }
-          if (computable && total > 0 && loaderBarEl && loaderTextEl) {
-            const pct = Math.min(99, Math.round((loaded / total) * 100));
-            loaderBarEl.dataset.indeterminate = 'false';
-            loaderBarEl.style.setProperty('--rb-load-pct', `${pct}%`);
-            loaderTextEl.textContent = `Menyiapkan ${item.name}... ${pct}%`;
-          }
-        },
-        onReady: () => {
-          if (token !== loadToken || !dialog.open) {
-            controller.dispose();
-            return;
-          }
-          is3DActive = true;
-          canvasEl.hidden = false;
-          canvasEl.dataset.ready = 'true';
-          setModelButtonEnabled(true, item.name);
-          hideLoader();
-          controller.setProgress(
-            Math.min(1, scrollEl.scrollTop / Math.max(scrollEl.clientHeight * 1.15, 480)),
-          );
-          scrollEl.focus({ preventScroll: true });
-        },
-        onError: () => {
-          if (token !== loadToken) {
-            return;
-          }
-          is3DActive = false;
-          activeScene?.dispose();
-          activeScene = null;
-          canvasEl.dataset.ready = 'false';
-          canvasEl.hidden = true;
-          setModelButtonEnabled(false, item.name);
-          hideLoader();
-          showFallbackNote(
-            'Model 3D tidak dapat dimuat. Menampilkan foto produk sebagai gantinya.',
-          );
-          scrollEl.focus({ preventScroll: true });
-        },
-      });
-
-      if (token === loadToken) {
-        activeScene = controller;
-      } else {
-        controller.dispose();
-      }
-    } catch {
-      if (token !== loadToken) {
-        return;
-      }
+    // On compact layouts the dialog shows the product photo immediately and the
+    // 3D model fades in when ready, so a full-screen loader would only block it.
+    if (!canUse3D()) {
       hideLoader();
       showFallbackNote(
-        'Model 3D tidak dapat dimuat. Menampilkan foto produk sebagai gantinya.',
+        'Tampilan foto statis aktif untuk menjaga kelancaran perangkat.',
       );
       scrollEl.focus({ preventScroll: true });
+      return Promise.resolve();
     }
+
+    return (async () => {
+      try {
+        const mod = await import('./menu-detail-scene');
+        if (token !== loadToken || !dialog.open) {
+          return;
+        }
+
+        await new Promise<void>((resolve) => {
+          let settled = false;
+          const settle = () => {
+            if (settled) return;
+            settled = true;
+            if (settle3DLoad === settle) {
+              settle3DLoad = null;
+            }
+            resolve();
+          };
+          settle3DLoad = settle;
+
+          const controller = mod.createDetailScene({
+            canvas: canvasEl!,
+            modelUrl: item.modelUrl!,
+            onProgress: () => {
+              // Loading feedback is handled by the page-transition overlay.
+            },
+            onReady: () => {
+              if (token !== loadToken || !dialog.open) {
+                controller.dispose();
+                settle();
+                return;
+              }
+              is3DActive = true;
+              canvasEl!.hidden = false;
+              canvasEl!.dataset.ready = 'true';
+              setModelButtonEnabled(true, item.name);
+              hideLoader();
+              controller.setProgress(
+                Math.min(1, scrollEl.scrollTop / Math.max(scrollEl.clientHeight * 1.15, 480)),
+              );
+              scrollEl.focus({ preventScroll: true });
+              settle();
+            },
+            onError: () => {
+              if (token !== loadToken) {
+                settle();
+                return;
+              }
+              is3DActive = false;
+              activeScene?.dispose();
+              activeScene = null;
+              canvasEl!.dataset.ready = 'false';
+              canvasEl!.hidden = true;
+              setModelButtonEnabled(false, item.name);
+              hideLoader();
+              showFallbackNote(
+                'Model 3D tidak dapat dimuat. Menampilkan foto produk sebagai gantinya.',
+              );
+              scrollEl.focus({ preventScroll: true });
+              settle();
+            },
+          });
+
+          if (token === loadToken) {
+            activeScene = controller;
+          } else {
+            controller.dispose();
+            settle();
+          }
+        });
+      } catch {
+        if (token !== loadToken) {
+          return;
+        }
+        hideLoader();
+        showFallbackNote(
+          'Model 3D tidak dapat dimuat. Menampilkan foto produk sebagai gantinya.',
+        );
+        scrollEl.focus({ preventScroll: true });
+      }
+    })();
   };
 
   spinButton?.addEventListener('click', () => {
@@ -1073,6 +1066,7 @@ export function initMenuCatalog(): void {
       activeScene.triggerSpin();
     }
   });
+
 
   const canHoverFineDialog = window.matchMedia('(pointer: fine)').matches;
   const enableRelatedCursor = Boolean(
@@ -1270,13 +1264,17 @@ export function initMenuCatalog(): void {
     relatedGridEl.replaceChildren(...nodes);
   };
 
-  const populateDialog = (item: MenuPayloadItem, theme: string) => {
+  const populateDialog = (
+    item: MenuPayloadItem,
+    theme: string,
+    immediateSrc?: string,
+  ) => {
     activeItemId = item.id;
     dialog.dataset.theme = theme;
     const priceText = formatMenuPrice(item.priceIdr, item.unitLabel);
     const statusText = item.available ? 'Tersedia' : 'Tidak tersedia';
 
-    renderDialogMedia(mediaContainer, item, placeholderTemplate);
+    renderDialogMedia(mediaContainer, item, placeholderTemplate, immediateSrc);
     statusBadge.hidden = item.available;
 
     // Pasang item tunggal kiri & kanan hero secara terpisah.
@@ -1371,10 +1369,21 @@ export function initMenuCatalog(): void {
       activeTrigger = matchingTrigger;
     }
 
-    populateDialog(nextItem, nextItem.theme ?? 'gold');
-    scrollEl.scrollTo({ top: 0, behavior: 'instant' });
-    syncDialogScroll();
-    void mountProduct3D(nextItem);
+    const apply = (): Promise<void> => {
+      populateDialog(nextItem, nextItem.theme ?? 'gold');
+      scrollEl.scrollTo({ top: 0, behavior: 'instant' });
+      syncDialogScroll();
+      return mountProduct3D(nextItem);
+    };
+
+    if (!reducedMotionQuery.matches && dialog.open) {
+      // Cover the current detail, swap to the new product, wait for its 3D
+      // model, then lift the stripes to reveal the model directly.
+      void runDialogSwapTransition(dialog, apply);
+      return;
+    }
+
+    void apply();
   };
 
   const isOrderHistoryEntry = (): boolean => {
@@ -1539,30 +1548,35 @@ export function initMenuCatalog(): void {
     });
   };
 
-  const openDialog = (item: MenuPayloadItem, trigger: HTMLButtonElement) => {
-    if (dialog.open || isClosing) {
-      return;
-    }
-
+  const performOpen = (
+    item: MenuPayloadItem,
+    trigger: HTMLButtonElement,
+    viaCover: boolean,
+  ) => {
     hideCursor();
     resetAllCards();
     activeTrigger = trigger;
     savedScrollY = window.scrollY;
     const theme = trigger.dataset.theme ?? item.theme ?? 'gold';
-    populateDialog(item, theme);
-
-    if (!reducedMotionQuery.matches) {
-      setFlipOriginFromCard(shell, trigger);
+    let immediateSrc: string | undefined;
+    if (compactLayoutQuery.matches) {
+      const cardImg = trigger
+        .closest<HTMLElement>('[data-menu-card]')
+        ?.querySelector<HTMLImageElement>('img.rb-menu-img');
+      immediateSrc = cardImg?.currentSrc || cardImg?.src || undefined;
     }
+    populateDialog(item, theme, immediateSrc);
 
     dialog.showModal();
     scrollEl.scrollTop = 0;
     document.documentElement.classList.add('rb-dialog-lock');
     syncDialogScroll();
 
-    if (reducedMotionQuery.matches) {
+    if (reducedMotionQuery.matches || viaCover) {
       dialog.dataset.state = 'open';
     } else {
+      // Flush the card-origin transform before starting the open transition.
+      void dialog.offsetWidth;
       window.requestAnimationFrame(() => {
         dialog.dataset.state = 'open';
         syncDialogScroll();
@@ -1583,7 +1597,30 @@ export function initMenuCatalog(): void {
     );
     hasHistoryEntry = true;
 
-    void mountProduct3D(item);
+    if (!viaCover) {
+      void mountProduct3D(item);
+    }
+  };
+
+  const openDialog = (item: MenuPayloadItem, trigger: HTMLButtonElement) => {
+    if (dialog.open || isClosing) {
+      return;
+    }
+
+    if (!reducedMotionQuery.matches) {
+      // Cover with the striped Rina's Bakery transition, load the 3D model
+      // underneath, then lift the stripes to reveal the model directly.
+      void runDialogOpenTransition(
+        dialog,
+        () => {
+          performOpen(item, trigger, true);
+        },
+        () => mountProduct3D(item),
+      );
+      return;
+    }
+
+    performOpen(item, trigger, false);
   };
 
   const triggers = section.querySelectorAll<HTMLButtonElement>('[data-menu-trigger]');

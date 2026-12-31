@@ -1,7 +1,8 @@
-import { getAvailableMenuItems } from '../data/menu';
+import { formatMenuPrice, getAvailableMenuItems } from '../data/menu';
 import { store } from '../data/store';
 import { whatsappUrl } from '../lib/contact-links';
-import { checkSchedule, orderMessageFrom, orderUrl, todayInJakarta, validQuantity } from '../lib/order-message';
+import { checkSchedule, orderMessageFrom, orderTotal, orderUrl, validQuantity } from '../lib/order-message';
+import { initOrderPickers } from './order-pickers';
 import { navigateWithTransition } from './page-transition';
 
 const draftKey = 'rina-bakery:order:v1';
@@ -21,9 +22,18 @@ export function initOrderForm(form: HTMLFormElement) {
   const hint = form.querySelector<HTMLElement>('#preview-hint')!;
   const hours = form.querySelector<HTMLElement>('#hours-hint')!;
   const errorSummary = form.querySelector<HTMLElement>('[data-errors]')!;
+  const dateTrigger = form.querySelector<HTMLButtonElement>('[data-date-trigger]')!;
+  const timeTrigger = form.querySelector<HTMLButtonElement>('[data-time-trigger]')!;
+  const dateLabel = form.querySelector<HTMLElement>('[data-date-label]')!;
+  const timeLabel = form.querySelector<HTMLElement>('[data-time-label]')!;
+  const datePanel = form.querySelector<HTMLElement>('[data-date-panel]')!;
+  const timePanel = form.querySelector<HTMLElement>('[data-time-panel]')!;
+  const totalRow = form.querySelector<HTMLElement>('[data-order-total]')!;
+  const totalValue = form.querySelector<HTMLElement>('[data-order-total-value]')!;
   const methods = [...form.querySelectorAll<HTMLInputElement>('[name="method"]')];
-  const products = getAvailableMenuItems().map(({ id, name }) => ({
+  const products = getAvailableMenuItems().map(({ id, name, priceIdr }) => ({
     name,
+    priceIdr,
     check: form.querySelector<HTMLInputElement>(`[name="product"][value="${id}"]`)!,
     group: form.querySelector<HTMLElement>(`[data-quantity="${id}"]`)!,
     qty: input(`qty-${id}`),
@@ -33,6 +43,17 @@ export function initOrderForm(form: HTMLFormElement) {
   const controls = [customer, date, time, address, notes, ...products.map(({ qty }) => qty)];
   const section = form.closest<HTMLElement>('section');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const pickers = initOrderPickers({
+    store,
+    dateInput: date,
+    timeInput: time,
+    dateTrigger,
+    dateLabel,
+    datePanel,
+    timeTrigger,
+    timeLabel,
+    timePanel,
+  });
   let submitted = false;
   let initialized = false;
   let generated = '';
@@ -114,9 +135,16 @@ export function initOrderForm(form: HTMLFormElement) {
       field.setCustomValidity(error);
       if (error) firstInvalid ??= field;
       // Explain invalid selections before submit without flagging untouched required fields.
-      const enteredSchedule = (field === date || field === time) && field.value !== '';
       const enteredQuantity = field.type === 'number' && (field.value !== '' || field.validity.badInput);
-      const visible = submitted || enteredSchedule || enteredQuantity ? error : '';
+      const visible = submitted || enteredQuantity ? error : '';
+      if (visible) field.setAttribute('aria-invalid', 'true');
+      else field.removeAttribute('aria-invalid');
+      const message = form.querySelector<HTMLElement>(`#${errorId}`)!;
+      if (message.textContent !== visible) message.textContent = visible;
+    }
+    function validatePicker(field: HTMLElement, errorId: string, error: string, entered: boolean) {
+      if (error) firstInvalid ??= field;
+      const visible = submitted || entered ? error : '';
       if (visible) field.setAttribute('aria-invalid', 'true');
       else field.removeAttribute('aria-invalid');
       const message = form.querySelector<HTMLElement>(`#${errorId}`)!;
@@ -139,13 +167,25 @@ export function initOrderForm(form: HTMLFormElement) {
         ? 'Isi jumlah dengan bilangan bulat minimal 1.' : '');
     }
 
+    const validSelected = selected.filter(({ qty }) => validQuantity(qty.value));
+    const total = orderTotal(
+      validSelected.map(({ priceIdr, qty }) => ({
+        priceIdr,
+        quantity: Number(qty.value),
+      })),
+    );
+    if (validSelected.length > 0) {
+      totalRow.hidden = false;
+      totalValue.textContent = total !== null ? formatMenuPrice(total, null) : 'Harga menyusul';
+    } else {
+      totalRow.hidden = true;
+      totalValue.textContent = '';
+    }
+
     const slot = checkSchedule(store, date.value, time.value);
-    date.min = todayInJakarta();
-    time.min = slot.minTime;
-    time.max = slot.maxTime;
     if (hours.textContent !== slot.hint) hours.textContent = slot.hint;
-    validate(date, 'date-error', slot.dateError);
-    validate(time, 'time-error', slot.timeError);
+    validatePicker(dateTrigger, 'date-error', slot.dateError, date.value !== '');
+    validatePicker(timeTrigger, 'time-error', slot.timeError, time.value !== '');
 
     const method = methods.find(field => field.checked)?.value;
     validate(methods[0], 'method-error', method ? '' : 'Pilih cara terima pesanan.');
@@ -160,9 +200,11 @@ export function initOrderForm(form: HTMLFormElement) {
     const ready = !firstInvalid && selected.length > 0;
     const message = orderMessageFrom({
       name: customer.value,
-      products: selected
-        .filter(({ qty }) => validQuantity(qty.value))
-        .map(({ name, qty }) => ({ name, quantity: Number(qty.value) })),
+      products: validSelected.map(({ name, qty, priceIdr }) => ({
+        name,
+        quantity: Number(qty.value),
+        priceIdr,
+      })),
       day:
         !slot.dateError && Number.isFinite(slot.day.getTime()) ? slot.day : null,
       time: !slot.timeError ? time.value : null,
@@ -179,6 +221,7 @@ export function initOrderForm(form: HTMLFormElement) {
     if (hint.textContent !== instructions) hint.textContent = instructions;
     validate(preview, 'preview-error', ready && !preview.value.trim() ? 'Isi pesan untuk toko.' : '');
     if (!firstInvalid) errorSummary.textContent = '';
+    pickers.sync();
     return firstInvalid;
   }
 

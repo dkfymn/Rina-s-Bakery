@@ -50,9 +50,36 @@ export function validQuantity(value: string) {
   return /^\d+$/.test(value) && Number.isSafeInteger(Number(value)) && Number(value) >= 1;
 }
 
+export type OrderProduct = {
+  name: string;
+  quantity: number;
+  priceIdr?: number | null;
+};
+
+export function orderTotal(
+  products: readonly { quantity: number; priceIdr?: number | null }[],
+): number | null {
+  if (products.length === 0) return null;
+  let total = 0;
+  for (const product of products) {
+    const price = product.priceIdr;
+    if (
+      typeof price !== 'number' ||
+      !Number.isFinite(price) ||
+      price < 0 ||
+      !Number.isSafeInteger(product.quantity) ||
+      product.quantity < 1
+    ) {
+      return null;
+    }
+    total += Math.round(price) * product.quantity;
+  }
+  return total;
+}
+
 export type Order = {
   name: string;
-  products: { name: string; quantity: number }[];
+  products: OrderProduct[];
   day: Date;
   time: string;
   method: 'pickup' | 'cod';
@@ -67,7 +94,7 @@ export type Order = {
  */
 export type OrderDraft = {
   name: string;
-  products: { name: string; quantity: number }[];
+  products: OrderProduct[];
   day: Date | null;
   time: string | null;
   method: 'pickup' | 'cod' | null;

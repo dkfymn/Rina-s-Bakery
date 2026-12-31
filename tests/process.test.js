@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test';
 import {
-  easeOutBack, easeOutBounce, processCameraZoom, processDonutRotation, processDonutScale,
-  processPose, processTitleReveal, titleCharProgress,
+  easeOutBack, easeOutBounce, PROCESS_STEPS, processCameraZoom, processDonutRotation,
+  processDonutScale, processPose, processStep, processStepProgress, processTitleReveal,
+  titleCharProgress,
 } from '../src/scripts/process-motion';
 
 test('scroll selects each step in both directions and can skip to the menu', () => {
@@ -73,6 +74,19 @@ test('title characters reveal in order from scroll and reverse deterministically
   expect(titleCharProgress(.4, 5, 20)).toBe(titleCharProgress(.4, 5, 20));
   expect(easeOutBack(1)).toBe(1);
   expect(easeOutBack(.7)).toBeGreaterThan(1);
+});
+
+test('prev/next targets land on a pose that shows each step', () => {
+  expect(PROCESS_STEPS).toBe(4);
+  for (let step = 0; step < PROCESS_STEPS; step++) {
+    expect(processStep(processStepProgress(step))).toBe(step);
+  }
+  expect(processStepProgress(0)).toBeLessThan(processStepProgress(1));
+  expect(processStepProgress(1)).toBeLessThan(processStepProgress(2));
+  expect(processStepProgress(2)).toBeLessThan(processStepProgress(3));
+  expect(processStepProgress(PROCESS_STEPS - 1)).toBe(1);
+  expect(processStepProgress(-1)).toBe(processStepProgress(0));
+  expect(processStepProgress(PROCESS_STEPS)).toBe(processStepProgress(PROCESS_STEPS - 1));
 });
 
 test('the compressed donut preserves the UV reveal, morph and individual landing poses', async () => {

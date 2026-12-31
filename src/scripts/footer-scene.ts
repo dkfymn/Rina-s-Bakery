@@ -17,6 +17,7 @@ import {
 import type { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import type { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
+import { canUse3D } from '../lib/device-capabilities';
 import donutModelUrl from '../assets/models/donat_cokelatV2-v1.glb?url';
 import kueLumpurModelUrl from '../assets/models/kue_lumpurV2-v2.glb?url';
 import pastelModelUrl from '../assets/models/pastel-whole.glb?url';
@@ -89,27 +90,6 @@ async function getGltfLoader(): Promise<GLTFLoader> {
   return sharedLoader;
 }
 
-function canUse3D(): boolean {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    return false;
-  }
-  const nav = navigator as Navigator & { deviceMemory?: number };
-  if (typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 2) {
-    return false;
-  }
-  if (typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency <= 2) {
-    return false;
-  }
-  try {
-    const test = document.createElement('canvas');
-    const gl = test.getContext('webgl2') || test.getContext('webgl');
-    if (!gl) return false;
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 function disposeMaterial(material: Material): void {
   const record = material as Material & Record<string, unknown>;
